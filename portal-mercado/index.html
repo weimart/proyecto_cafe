@@ -34,8 +34,9 @@
   <link rel="preload" href="./assets/fonts/jost-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/images/hero/bolsa-frente.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="./assets/css/sitio.css?v=7f6cafed">
-  <link rel="stylesheet" href="./assets/css/styles.css?v=ec21c0f2">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=585241df">
 
   <!-- ET:JSONLD:INICIO — lo genera herramientas/web/sincronizar.js desde config.js; no editar a mano -->
   <script type="application/ld+json">
@@ -773,11 +774,11 @@
 
     <!-- ═════════════════ HERO 3D ═════════════════ -->
     <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+      <!-- Fondo fotográfico: cafetal con niebla + mesa de madera con granos (herramientas/web/gen-hero.py) -->
       <div class="hero-fondo" aria-hidden="true">
-        <svg class="cordillera capa-1" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V250L180 140 330 230 520 60 700 220 860 120 1040 250 1220 90 1440 230V420Z"/></svg>
-        <svg class="cordillera capa-2" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V300L220 190 420 290 640 140 820 280 1010 180 1200 300 1440 200V420Z"/></svg>
-        <svg class="cordillera capa-3" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V340L260 260 470 330 700 230 930 330 1150 260 1440 330V420Z"/></svg>
-        <div class="sol"></div>
+        <div class="hero-foto" id="hero-foto"></div>
+        <div class="hero-velo"></div>
+        <div class="hero-mesa"></div>
       </div>
 
       <div class="contenedor hero-rejilla">
@@ -797,36 +798,19 @@
         </div>
 
         <!-- Bolsa en 3D (CSS). Se mueve con el mouse o arrastrándola con el dedo. -->
-        <div class="escena" id="escena" aria-hidden="true">
-          <div class="escena-halo"></div>
+        <!-- Empaque en 3D con las fotos reales de la bolsa. Se gira con el mouse o arrastrándolo. -->
+        <div class="escena" id="escena" role="img" aria-label="Bolsa de Café Origen Caicedo con su etiqueta: Caicedo, Antioquia, 2.000 m, 84,5 puntos">
+          <div class="escena-mesa"></div>
+          <div class="escena-sombra"></div>
           <div class="bolsa" id="bolsa">
-            <div class="cara cara-frente">
-              <div class="bolsa-sello"></div>
-              <div class="etiqueta">
-                <img src="./assets/images/isotipo.png" alt="" width="78" height="78" class="etiqueta-iso">
-                <p class="etiqueta-marca">ESENCIA &amp; TAZA</p>
-                <p class="etiqueta-nombre">Café Origen Caicedo</p>
-                <ul class="etiqueta-datos">
-                  <li><b>2.000</b> m</li><li><b>84,5</b> pts</li><li>Tostión <b>media</b></li>
-                </ul>
-                <div class="etiqueta-perfil">
-                  <span>Acidez</span><i style="--v:.5"></i>
-                  <span>Dulzor</span><i style="--v:.6"></i>
-                  <span>Cuerpo</span><i style="--v:.8"></i>
-                </div>
-              </div>
-            </div>
-            <div class="cara cara-atras"><p>Caicedo · Antioquia · Colombia</p></div>
+            <div class="cara cara-frente"></div>
+            <div class="cara cara-atras"></div>
             <div class="cara cara-izq"></div>
             <div class="cara cara-der"></div>
             <div class="cara cara-arriba"></div>
             <div class="cara cara-abajo"></div>
           </div>
-          <div class="grano g1"></div><div class="grano g2"></div><div class="grano g3"></div>
-          <div class="grano g4"></div><div class="grano g5"></div><div class="grano g6"></div>
-          <div class="grano g7"></div>
-          <div class="vapor"><i></i><i></i><i></i></div>
-          <div class="escena-sombra"></div>
+        </div>
         </div>
       </div>
       <p class="hero-pista" aria-hidden="true">Arrastra la bolsa para girarla</p>
@@ -1295,7 +1279,7 @@
   <script src="./assets/js/config.js?v=d229c66a" defer></script>
   <script src="./assets/js/sitio.js?v=da35ec0c" defer></script>
   <script src="./assets/js/main.js?v=c0775ac2" defer></script>
-  <script src="./assets/js/efectos3d.js?v=e4ea33c4" defer></script>
+  <script src="./assets/js/efectos3d.js?v=316a8335" defer></script>
   <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

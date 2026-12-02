@@ -4,34 +4,40 @@
    botón de WhatsApp) está en sitio.css, que se carga antes que este.
    ============================================================================ */
 
-/* ── Hero 3D ──────────────────────────────────────────────────────────────── */
+/* ── Hero: escena fotográfica + empaque real en 3D ───────────────────────── */
+/* Texturas y fondos: assets/images/hero/ (los genera herramientas/web/gen-hero.py desde fotos reales) */
 .hero {
-  position: relative; overflow: hidden; color: #fff;
-  background:
-    radial-gradient(1200px 600px at 75% 30%, rgba(216, 155, 43, .28), transparent 60%),
-    linear-gradient(180deg, #2A170C 0%, #3B2214 55%, #5A3420 100%);
-  padding: 72px 0 0;
-  min-height: min(760px, calc(100svh - var(--cabecera)));
+  position: relative; overflow: hidden; color: #fff; background: #1a120c;
+  height: clamp(640px, calc(100svh - var(--cabecera) - 40px), 780px);
 }
 .hero-fondo { position: absolute; inset: 0; pointer-events: none; }
-.cordillera { position: absolute; left: -5%; width: 110%; bottom: 0; height: 58%; will-change: transform; transition: transform .6s var(--suave); }
-.cordillera.capa-1 { fill: #4A2B19; opacity: .75; }
-.cordillera.capa-2 { fill: #5B3520; height: 46%; }
-.cordillera.capa-3 { fill: #6E4128; height: 30%; }
-.sol {
-  position: absolute; width: 380px; height: 380px; right: 12%; top: 6%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(240, 196, 107, .55), rgba(216, 155, 43, .12) 55%, transparent 70%);
-  filter: blur(6px); animation: respira 8s ease-in-out infinite;
+.hero-foto {
+  position: absolute; inset: -40px; background: url('../images/hero/fondo-cafetal.webp') center 38% / cover no-repeat;
+  filter: saturate(1.06) brightness(.78) contrast(1.04); transform: scale(1.03); transition: transform 1.2s var(--suave); will-change: transform;
 }
-@keyframes respira { 50% { transform: scale(1.08); opacity: .85; } }
-.hero-rejilla { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: center; min-height: 560px; }
-.hero-copia { padding-bottom: 60px; }
+.hero-velo {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, rgba(22, 13, 7, .9) 0%, rgba(22, 13, 7, .72) 34%, rgba(22, 13, 7, .22) 62%, rgba(22, 13, 7, .05) 100%),
+    linear-gradient(180deg, rgba(22, 13, 7, .45) 0%, transparent 26%);
+}
+.hero-mesa {   /* mesa de madera en primer plano: la bolsa se apoya aquí */
+  position: absolute; left: 0; right: 0; bottom: 0; height: 168px;
+  background: url('../images/hero/mesa.webp') center top / cover no-repeat;
+  box-shadow: inset 0 22px 26px -14px rgba(0, 0, 0, .55);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px); mask-image: linear-gradient(180deg, transparent 0, #000 26px);
+}
+.hero-mesa::before {  /* sombra donde la mesa se une con el fondo */
+  content: ''; position: absolute; left: 0; right: 0; top: -60px; height: 60px; background: linear-gradient(transparent, rgba(10, 6, 3, .45));
+}
+.hero-rejilla { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; height: 100%; }
+.hero-copia { align-self: center; padding: 24px 0 150px; }
 .hero .sobretitulo { color: var(--oro-claro); }
 .hero-titulo {
   color: #fff; font-size: clamp(44px, 7vw, 84px); text-transform: uppercase; letter-spacing: .05em; line-height: 1.02;
-  text-shadow: 0 6px 30px rgba(0, 0, 0, .25);
+  text-shadow: 0 6px 30px rgba(0, 0, 0, .35);
 }
-.hero-texto { font-family: var(--f-lectura); font-size: clamp(17px, 1.6vw, 20px); line-height: 1.65; color: #F3E7D6; margin: 22px 0 30px; max-width: 34em; }
+.hero-texto { font-family: var(--f-lectura); font-size: clamp(17px, 1.6vw, 20px); line-height: 1.65; color: #F3E7D6; margin: 22px 0 30px; max-width: 34em; text-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
 .hero-texto strong { color: var(--oro-claro); font-weight: 500; }
 .hero-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero .btn-primario { background: var(--oro); color: var(--carbon); box-shadow: 0 10px 30px rgba(216, 155, 43, .4); }
@@ -39,86 +45,42 @@
 .sellos { list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 14px; color: #EADBC6; }
 .sellos li { display: flex; align-items: center; gap: 8px; }
 .sellos svg { width: 18px; height: 18px; fill: none; stroke: var(--oro-claro); stroke-width: 1.8; }
-.hero-pista { position: absolute; right: 24px; bottom: 16px; font-size: 12.5px; color: rgba(255, 255, 255, .6); letter-spacing: .08em; }
+.hero-pista { position: absolute; right: 104px; bottom: 16px; font-size: 12.5px; color: rgba(255, 244, 230, .75); letter-spacing: .08em; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
 
-/* La escena 3D */
+/* El empaque: caja de fondo plano con las fotos de la bolsa real en cada cara */
 .escena {
-  --rx: -8deg; --ry: -24deg;
-  position: relative; height: 520px; perspective: 1100px; perspective-origin: 50% 40%;
+  --rx: -6deg; --ry: -24deg;
+  position: relative; height: 100%; perspective: 1300px; perspective-origin: 50% 35%;
   touch-action: pan-y; cursor: grab; user-select: none;
 }
 .escena:active { cursor: grabbing; }
-.escena-halo { position: absolute; left: 50%; top: 46%; width: 420px; height: 420px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(240, 196, 107, .35), transparent 65%); }
-.escena-sombra { position: absolute; left: 50%; bottom: 46px; width: 300px; height: 40px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, .55), transparent 70%); filter: blur(4px); }
+.escena-mesa { display: none; }
+.escena-sombra {   /* sombra de contacto sobre la mesa */
+  position: absolute; left: 50%; bottom: 58px; width: 400px; height: 50px; transform: translateX(-46%);
+  border-radius: 50%; background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, .78), rgba(0, 0, 0, .35) 45%, transparent 72%); filter: blur(5px);
+}
 .bolsa {
-  --w: 250px; --h: 340px; --d: 96px;
-  --c1: #1F4F86; --c2: #173B66; --c3: #10294A;   /* azul de la bolsa real */
-  position: absolute; left: 50%; top: 48%; width: var(--w); height: var(--h);
-  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
-  transform-style: preserve-3d;
+  --w: 300px; --h: 312px; --d: 134px;
+  position: absolute; left: 50%; bottom: 78px; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2);
+  transform-style: preserve-3d; transform-origin: 50% 100% calc(var(--d) / -2);
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transition: transform .9s var(--suave);
-  animation: flota 6s ease-in-out infinite;
 }
 .escena.arrastrando .bolsa { transition: none; }
-@keyframes flota { 50% { translate: 0 -12px; } }
-.cara { position: absolute; backface-visibility: hidden; }
-.cara-frente, .cara-atras { width: var(--w); height: var(--h); border-radius: 10px 10px 14px 14px; }
-.cara-frente {
-  transform: translateZ(calc(var(--d) / 2));
-  background:
-    linear-gradient(100deg, rgba(255, 255, 255, .0) 30%, rgba(255, 255, 255, .16) 46%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(180deg, var(--c1), var(--c2));
-  box-shadow: inset 0 -20px 30px rgba(0, 0, 0, .25), inset 0 2px 0 rgba(255, 255, 255, .15);
-  display: flex; align-items: center; justify-content: center;
+.cara { position: absolute; backface-visibility: hidden; background-repeat: no-repeat; background-size: 100% 100%; }
+.cara-frente, .cara-atras { width: var(--w); height: var(--h); border-radius: 10px; }
+.cara-frente { transform: translateZ(calc(var(--d) / 2)); background-image: url('../images/hero/bolsa-frente.webp'); box-shadow: inset 0 0 22px rgba(0, 20, 30, .28), inset 0 -10px 18px rgba(0, 0, 0, .25); }
+.cara-frente::after {   /* brillo suave del material mate que cambia con el giro */
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .10) 48%, transparent 62%);
 }
-.cara-atras {
-  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
-  background: linear-gradient(180deg, var(--c2), var(--c3));
-  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 40px;
-}
-.cara-atras p { font-family: var(--f-titulo); letter-spacing: .2em; font-size: 11px; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
-.cara-izq, .cara-der { width: var(--d); height: var(--h); left: calc(50% - var(--d) / 2); background: linear-gradient(90deg, var(--c3), var(--c2)); border-radius: 6px; }
-.cara-izq { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
-.cara-der { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(90deg, var(--c2), var(--c3)); }
-.cara-arriba, .cara-abajo { width: var(--w); height: var(--d); top: calc(50% - var(--d) / 2); background: var(--c3); }
-.cara-arriba { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); background: repeating-linear-gradient(90deg, #0E2442 0 6px, #16355d 6px 9px); }
-.cara-abajo { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
-.bolsa-sello { position: absolute; top: 14px; left: 10px; right: 10px; height: 18px; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 4px, transparent 4px 8px); }
-.etiqueta {
-  width: 82%; padding: 14px 14px 12px; border-radius: 6px; text-align: center; color: var(--espresso);
-  background: linear-gradient(180deg, #FFFDF8, #F4EBDD); box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
-}
-.etiqueta-iso { width: 64px; height: 64px; margin: 0 auto 4px; object-fit: contain; }
-.etiqueta-marca { font-family: var(--f-titulo); font-weight: 600; font-size: 12px; letter-spacing: .24em; }
-.etiqueta-nombre { font-family: var(--f-lectura); font-style: italic; font-size: 13.5px; color: var(--cobre-oscuro); margin: 2px 0 8px; }
-.etiqueta-datos { list-style: none; margin: 0 0 8px; padding: 6px 0; display: flex; flex-wrap: wrap; gap: 2px 10px; justify-content: center; white-space: nowrap; border-top: 1px solid #E4D3BC; border-bottom: 1px solid #E4D3BC; font-size: 10.5px; }
-.etiqueta-datos b { font-family: var(--f-ui); font-size: 12px; }
-.etiqueta-perfil { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: center; font-size: 9.5px; text-align: left; }
-.etiqueta-perfil i { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--oro) calc(var(--v) * 100%), #E7D9C4 0); }
-.bolsa.tono-oro { --c1: #C99A3E; --c2: #A87A28; --c3: #7C5818; }
-.bolsa.tono-oro .cara-arriba { background: repeating-linear-gradient(90deg, #6f4e14 0 6px, #8d6920 6px 9px); }
-
-.grano {
-  position: absolute; width: 26px; height: 34px; border-radius: 50% / 46%;
-  background: radial-gradient(circle at 35% 30%, #8A5232, #4A2614 60%, #2C150A);
-  box-shadow: inset -2px -3px 4px rgba(0, 0, 0, .4), 0 8px 14px rgba(0, 0, 0, .35);
-  will-change: transform; transition: transform .5s var(--suave);
-}
-.grano::after { content: ''; position: absolute; left: 50%; top: 12%; bottom: 12%; width: 3px; margin-left: -1.5px; border-radius: 3px; background: #1d0d05; transform: rotate(8deg); box-shadow: 1px 0 0 rgba(255, 255, 255, .08); }
-.g1 { left: 6%;  top: 18%; rotate: -24deg; animation: deriva 7s ease-in-out infinite; }
-.g2 { left: 84%; top: 12%; rotate: 32deg;  scale: .8; animation: deriva 9s ease-in-out -2s infinite; }
-.g3 { left: 90%; top: 62%; rotate: -12deg; scale: 1.15; animation: deriva 8s ease-in-out -4s infinite; }
-.g4 { left: 2%;  top: 70%; rotate: 50deg;  scale: .9; animation: deriva 10s ease-in-out -1s infinite; }
-.g5 { left: 22%; top: 84%; rotate: 80deg;  scale: .7; animation: deriva 6s ease-in-out -3s infinite; }
-.g6 { left: 72%; top: 86%; rotate: -60deg; scale: .75; animation: deriva 7.5s ease-in-out -5s infinite; }
-.g7 { left: 76%; top: 36%; rotate: 14deg;  scale: .55; filter: blur(1.5px); animation: deriva 11s ease-in-out infinite; }
-@keyframes deriva { 50% { translate: 0 -16px; } }
-.vapor { position: absolute; left: 50%; top: 2%; width: 120px; height: 120px; margin-left: -60px; pointer-events: none; }
-.vapor i { position: absolute; bottom: 0; left: 50%; width: 14px; height: 70px; border-radius: 50%; background: linear-gradient(to top, rgba(255, 255, 255, .0), rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)); filter: blur(6px); animation: vapor 4.5s ease-in infinite; opacity: 0; }
-.vapor i:nth-child(2) { left: 32%; animation-delay: 1.5s; }
-.vapor i:nth-child(3) { left: 66%; animation-delay: 3s; }
-@keyframes vapor { 0% { transform: translateY(20px) scaleX(1); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-60px) scaleX(2.4); opacity: 0; } }
+.cara-atras { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); background-image: url('../images/hero/bolsa-espalda.webp'); }
+.cara-izq, .cara-der { width: var(--d); height: var(--h); left: calc(50% - var(--d) / 2); background-image: url('../images/hero/bolsa-lado.webp'); border-radius: 6px; }
+.cara-izq { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); filter: brightness(.82); }
+.cara-der { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); filter: brightness(.68); }
+.cara-arriba, .cara-abajo { width: var(--w); height: var(--d); top: calc(50% - var(--d) / 2); }
+.cara-arriba { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); background: linear-gradient(180deg, #0b5f84, #08506f); border-radius: 6px; }
+.cara-abajo { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); background: #053a52; }
 
 /* ── Cifras ───────────────────────────────────────────────────────────────── */
 .cifras { background: var(--papel); border-bottom: 1px solid var(--linea); }
@@ -454,9 +416,12 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .productos { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 960px) {
-  .hero { padding-top: 36px; min-height: 0; }
+  .hero { height: auto; padding-top: 36px; }
+  .hero-copia { padding: 0; }
+  .hero-velo { background: linear-gradient(180deg, rgba(22, 13, 7, .78) 0%, rgba(22, 13, 7, .55) 45%, rgba(22, 13, 7, .82) 100%); }
+  .hero-mesa { display: none; }
   .hero-rejilla { grid-template-columns: 1fr; min-height: 0; gap: 0; text-align: center; }
-  /* En celular: título → bolsa 3D → texto y botones */
+  /* En celular: título → empaque sobre su mesa → texto y botones */
   .hero-copia { display: contents; }
   .hero .sobretitulo { order: 1; }
   .hero-titulo { order: 2; }
@@ -466,9 +431,11 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .sellos { order: 6; padding-bottom: 8px; }
   .hero-texto { margin-left: auto; margin-right: auto; }
   .hero-acciones, .sellos { justify-content: center; }
-  .escena { height: 360px; margin: -6px 0 -10px; }
-  .bolsa { --w: 190px; --h: 258px; --d: 74px; }
-  .hero-texto { margin-top: 6px; }
+  .escena { height: 380px; margin: 0 -20px 6px; }
+  .escena-mesa { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: url('../images/hero/mesa.webp') center top / cover no-repeat;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 75%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 30px, #000 75%, transparent 100%); }
+  .escena-sombra { bottom: 40px; width: 300px; }
+  .bolsa { --w: 214px; --h: 223px; --d: 96px; bottom: 56px; }
   .hero-pista { position: static; text-align: center; padding: 6px 0 18px; }
   .origen-rejilla, .contacto-rejilla, .calc, .opiniones-caja { grid-template-columns: 1fr; gap: 36px; }
   .opiniones-caja { padding: 30px 22px; margin: 0 16px; width: auto; }
@@ -500,17 +467,11 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .calc-resultado { gap: 6px; }
   .calc-num { font-size: 28px; }
   .consumo { border-radius: 20px; }
-  .escena { height: 300px; }
-  .bolsa { --w: 158px; --h: 214px; --d: 62px; }
-  .etiqueta-marca { letter-spacing: .12em; font-size: 10px; }
-  .etiqueta-nombre { font-size: 11.5px; }
-  .etiqueta-datos { font-size: 9px; }
+  .escena { height: 330px; }
+  .bolsa { --w: 188px; --h: 196px; --d: 84px; bottom: 52px; }
+  .escena-sombra { width: 250px; bottom: 38px; }
   .hero-titulo { font-size: 42px; }
   .hero-texto { font-size: 16.5px; }
-  .etiqueta { padding: 10px 10px 8px; }
-  .etiqueta-iso { width: 48px; height: 48px; }
-  .etiqueta-perfil { display: none; }
-  .g7, .g5 { display: none; }
 }
 
 /* Quien pidió menos movimiento: sin animaciones ni giros */
@@ -518,6 +479,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .anima .revelar { opacity: 1; transform: none; }
   .producto { transform: none !important; }
+  .hero-foto { transform: none; }
 }
 
 /* ── Destino del envío (carrito) y tabla de envíos ────────────────────────── */

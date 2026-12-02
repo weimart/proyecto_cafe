@@ -1,8 +1,9 @@
 /* ============================================================================
    ESENCIA Y TAZA — efectos3d.js
    Movimiento y profundidad, todo con CSS 3D (sin librerías, cumple la CSP):
-     · bolsa 3D del inicio: sigue al mouse y se gira arrastrándola (dedo o mouse)
-     · cordillera y granos en capas que se desplazan (parallax)
+     · empaque 3D del inicio (fotos reales de la bolsa): sigue al mouse y se gira
+       arrastrándolo (dedo o mouse), apoyado sobre la mesa
+     · fondo fotográfico del cafetal que se desplaza un poco (parallax)
      · tarjetas de producto que se inclinan con brillo bajo el puntero
      · aparición al hacer scroll, contadores y medidor de puntaje
    Si la persona pidió «reducir movimiento», solo se muestran los estados finales.
@@ -19,14 +20,13 @@
   function bolsa3d() {
     var escena = $('#escena'), hero = $('#inicio');
     if (!escena) return;
-    var base = { rx: -8, ry: -24 }, rx = base.rx, ry = base.ry;
+    var base = { rx: -6, ry: -24 }, rx = base.rx, ry = base.ry;
     var aplicar = function () { escena.style.setProperty('--rx', rx + 'deg'); escena.style.setProperty('--ry', ry + 'deg'); };
     if (reducido) { aplicar(); return; }
 
-    var capas = $$('.cordillera', hero), granos = $$('.grano', escena);
-    var parallax = function (nx, ny) {   // nx, ny entre -1 y 1
-      capas.forEach(function (c, i) { c.style.transform = 'translate3d(' + (nx * (i + 1) * 8) + 'px,' + (ny * (i + 1) * 4) + 'px,0)'; });
-      granos.forEach(function (g, i) { var k = (i % 3 + 1) * 10; g.style.transform = 'translate3d(' + (nx * k) + 'px,' + (ny * k) + 'px,0)'; });
+    var foto = $('#hero-foto');
+    var parallax = function (nx, ny) {   // nx, ny entre -1 y 1: el fondo se mueve al revés que el mouse
+      if (foto) foto.style.transform = 'scale(1.05) translate3d(' + (-nx * 14) + 'px,' + (-ny * 8) + 'px,0)';
     };
 
     // Seguir el mouse sobre el hero (solo puntero fino y si no se está arrastrando)
@@ -36,7 +36,7 @@
         if (arrastrando) return;
         var r = hero.getBoundingClientRect();
         var nx = (e.clientX - r.left) / r.width * 2 - 1, ny = (e.clientY - r.top) / r.height * 2 - 1;
-        raf(function () { rx = base.rx - ny * 10; ry = base.ry + nx * 28; aplicar(); parallax(nx, ny); });
+        raf(function () { rx = base.rx - ny * 6; ry = base.ry + nx * 30; aplicar(); parallax(nx, ny); });
       });
       hero.addEventListener('pointerleave', function () { if (!arrastrando) { rx = base.rx; ry = base.ry; aplicar(); parallax(0, 0); } });
     }
@@ -51,7 +51,7 @@
     escena.addEventListener('pointermove', function (e) {
       if (!arrastrando) return;
       ry = ry0 + (e.clientX - x0) * 0.6;
-      rx = Math.max(-35, Math.min(25, rx0 - (e.clientY - y0) * 0.3));
+      rx = Math.max(-22, Math.min(8, rx0 - (e.clientY - y0) * 0.25));   // apoyada en la mesa: poco giro vertical
       raf(aplicar);
     });
     var soltar = function () {
