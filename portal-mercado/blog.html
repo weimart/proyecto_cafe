@@ -1,200 +1,189 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blog del Café — Esencia y Taza</title>
-  <meta name="description" content="Aprende sobre preparación de café, variedades, origen y todo el proceso desde el cultivo hasta tu taza. Guías y artículos de Esencia y Taza.">
+  <title>Blog de café | Esencia y Taza</title>
+  <meta name="description" content="Guías de café de Esencia y Taza: métodos de preparación, variedades y el recorrido del grano a la taza. Café de Caicedo, Antioquia.">
+  <link rel="canonical" href="https://esenciaytaza.com/blog.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://esenciaytaza.com/blog.html">
+  <meta property="og:title" content="Blog de café — Esencia y Taza">
+  <meta property="og:description" content="Métodos de preparación, variedades y el recorrido del grano a la taza.">
+  <meta property="og:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3B2214">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/apple-touch-icon.png">
-  <link rel="canonical" href="https://esenciaytaza.com/blog.html">
-  <meta property="og:type"  content="website">
-  <meta property="og:url"   content="https://esenciaytaza.com/blog.html">
-  <meta property="og:title" content="Blog del Café — Esencia y Taza">
-  <meta property="og:description" content="Aprende sobre preparación de café, variedades, origen y todo el proceso desde el cultivo hasta tu taza.">
-  <meta property="og:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
-  <meta name="robots" content="index, follow">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/blog.css">
+  <link rel="preload" href="./assets/fonts/jost-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/css/sitio.css?v=7f6cafed">
+  <link rel="stylesheet" href="./assets/css/blog.css?v=6653c58c">
 </head>
 <body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
+  <a href="#main" class="saltar">Ir al contenido</a>
 
-<!-- NAV -->
-<nav class="blog-nav" aria-label="Navegación principal">
-  <div class="blog-nav-inner">
-    <a href="./index.html" class="blog-nav-logo" aria-label="Esencia y Taza — Inicio">
-      <span class="blog-nav-logo-mark">
-        <img src="./assets/images/isotipo-claro.png" alt="Logo Esencia y Taza" class="blog-nav-logo-img">
-        <span class="blog-nav-vapor" aria-hidden="true"><i></i><i></i><i></i></span>
-      </span>
-      <div class="blog-nav-logo-text">
-        <span class="blog-nav-logo-name">Esencia y Taza</span>
-        <span class="blog-nav-logo-tagline">El arte del origen, tradición que se cultiva</span>
-      </div>
-    </a>
-    <ul class="blog-nav-links" role="list">
-      <li><a href="./index.html">Inicio</a></li>
-      <li><a href="./index.html#nosotros">Nosotros</a></li>
-      <li><a href="./index.html#cafes">Cafés</a></li>
-      <li><a href="./blog.html" class="active">Blog</a></li>
-      <li><a href="./index.html#contacto">Contacto</a></li>
-    </ul>
-    <a href="./index.html#cafes" class="blog-nav-cta">Comprar café</a>
-    <button class="blog-hamburger" id="blog-ham" aria-label="Abrir menú" aria-expanded="false" aria-controls="blog-mobile-menu">
-      <span class="bh-line"></span>
-      <span class="bh-line"></span>
-      <span class="bh-line"></span>
-    </button>
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="./">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="./#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
   </div>
-</nav>
 
-<nav class="blog-mobile-menu" id="blog-mobile-menu" hidden aria-label="Menú móvil">
-  <ul class="blog-mobile-list" role="list">
-    <li><a href="./index.html"           class="blog-mobile-link">Inicio</a></li>
-    <li><a href="./index.html#nosotros"  class="blog-mobile-link">Nosotros</a></li>
-    <li><a href="./index.html#cafes"     class="blog-mobile-link">Cafés</a></li>
-    <li><a href="./blog.html"            class="blog-mobile-link active">Blog</a></li>
-    <li><a href="./index.html#contacto"  class="blog-mobile-link">Contacto</a></li>
-  </ul>
-  <a href="./index.html#cafes" class="blog-mobile-cta">Comprar café →</a>
-</nav>
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="./" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="./assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
 
-<!-- HERO -->
-<header class="blog-hero">
-  <div class="blog-hero-bg" aria-hidden="true"></div>
-  <div class="blog-hero-overlay" aria-hidden="true"></div>
-  <div class="blog-hero-content">
-    <div class="blog-hero-tag">Conocimiento cafetero</div>
-    <h1>El Rincón del Café</h1>
-    <p>Todo lo que necesitas saber sobre el café: métodos de preparación, variedades, origen y el fascinante proceso de la semilla a tu taza.</p>
-    <div class="blog-hero-stats" aria-label="Estadísticas del blog">
-      <div class="blog-stat">
-        <span class="blog-stat-num">3</span>
-        <span class="blog-stat-lbl">Artículos</span>
-      </div>
-      <div class="blog-stat">
-        <span class="blog-stat-num">37</span>
-        <span class="blog-stat-lbl">Min de lectura</span>
-      </div>
-      <div class="blog-stat">
-        <span class="blog-stat-num">100%</span>
-        <span class="blog-stat-lbl">Origen propio</span>
-      </div>
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#origen">Origen</a></li>
+          <li><a href="./#preparar">Preparación</a></li>
+          <li><a href="./#opiniones">Opiniones</a></li>
+          <li><a href="./blog.html" aria-current="page">Blog</a></li>
+          <li><a href="./#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
+
+      <a id="cart-toggle" class="boton-carrito" href="./#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
+
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
     </div>
-  </div>
-</header>
+  </header>
+  <!-- ET:CABECERA:FIN -->
 
-<!-- ARTÍCULOS -->
-<section class="blog-grid-section" aria-labelledby="blog-titulo">
-  <div class="blog-grid-header">
-    <div>
-      <p class="blog-grid-eyebrow">Guías y artículos</p>
-      <h2 class="blog-grid-title" id="blog-titulo">Artículos</h2>
-      <p class="blog-grid-sub">Escritos por una familia de Santa Rosa de Osos, productores de café en Caicedo, Antioquia</p>
+  <main id="main">
+    <header class="pagina-cabeza">
+      <div class="contenedor">
+        <nav class="migas" aria-label="Ruta"><a href="./">Inicio</a><span aria-hidden="true">›</span>Blog</nav>
+        <p class="sobretitulo">Blog</p>
+        <h1>Guías de café</h1>
+        <p class="bajada">Cómo prepararlo, qué variedades hay y por dónde pasa el grano antes de llegar a tu taza. Escrito por el equipo de Esencia y Taza.</p>
+      </div>
+    </header>
+
+    <section class="pagina-cuerpo">
+      <div class="contenedor">
+        <div class="blog-rejilla">
+          <a href="./blog/metodos-preparacion.html" class="blog-tarjeta">
+            <div class="blog-tarjeta-foto">
+              <img src="./assets/images/blog-metodos.jpg" alt="Café filtrado a mano, con vapor saliendo de la taza" width="800" height="533" loading="lazy" decoding="async">
+              <span class="etiqueta-cat">Preparación</span>
+            </div>
+            <div class="blog-tarjeta-cuerpo">
+              <h2>Métodos de preparación: guía completa</h2>
+              <p>Espresso, prensa francesa, V60, AeroPress, Chemex, greca, cold brew y sifón: proporciones, molienda y tiempos de cada uno.</p>
+              <span class="blog-meta">8 métodos · 12 min de lectura</span>
+            </div>
+          </a>
+          <a href="./blog/tipos-de-cafe.html" class="blog-tarjeta">
+            <div class="blog-tarjeta-foto">
+              <img src="./assets/images/blog-variedades.jpg" alt="Granos de café tostados de cerca" width="800" height="610" loading="lazy" decoding="async">
+              <span class="etiqueta-cat">Variedades</span>
+            </div>
+            <div class="blog-tarjeta-cuerpo">
+              <h2>Tipos y variedades de café</h2>
+              <p>Arábica y robusta; Caturra, Castillo, Colombia, Geisha y más. Qué las diferencia y por qué importa la altura.</p>
+              <span class="blog-meta">6 variedades · 10 min de lectura</span>
+            </div>
+          </a>
+          <a href="./blog/del-grano-a-la-taza.html" class="blog-tarjeta">
+            <div class="blog-tarjeta-foto">
+              <img src="./assets/images/blog-proceso.jpg" alt="Cerezas de café verdes y rojas en la rama" width="800" height="534" loading="lazy" decoding="async">
+              <span class="etiqueta-cat">Proceso</span>
+            </div>
+            <div class="blog-tarjeta-cuerpo">
+              <h2>Del grano a la taza</h2>
+              <p>Cultivo, cosecha, beneficio, secado, trilla, tostión, molienda y preparación: las etapas del café, una por una.</p>
+              <span class="blog-meta">9 etapas · 15 min de lectura</span>
+            </div>
+          </a>
+          <a href="./novena.html" class="blog-tarjeta blog-tarjeta-temporada">
+            <div class="blog-tarjeta-foto blog-tarjeta-foto-novena" aria-hidden="true">
+              <span>16 – 24 dic</span>
+            </div>
+            <div class="blog-tarjeta-cuerpo">
+              <h2>Novena de Aguinaldos</h2>
+              <p>El texto completo de las nueve noches, con el villancico de cada una para cantar en familia.</p>
+              <span class="blog-meta">Temporada · 9 noches</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="pagina-cuerpo bloque-compra">
+      <div class="contenedor">
+        <aside class="tarjeta-compra" data-et-compra></aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="./assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#combos">Combos</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#envios">Envíos y pagos</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./novena.html">Novena de Aguinaldos</a></li>
+          <li><a href="./#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
+        </div>
+      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
     </div>
-  </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a> · <a href="./link.html">Enlaces</a></p>
+    </div>
+  </footer>
 
-  <div class="blog-grid">
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
 
-    <!-- Card 1 — Métodos de preparación -->
-    <a href="./blog/metodos-preparacion.html" class="blog-card">
-      <div class="blog-card-img">
-        <img src="./assets/images/blog-metodos.jpg"
-             alt="Preparación de café por goteo — pour over con vapor"
-             class="blog-card-photo"
-             style="object-position: center 50%"
-             loading="lazy" decoding="async"
-             width="600" height="220">
-        <span class="blog-card-badge badge-preparacion">Preparación</span>
-      </div>
-      <div class="blog-card-body">
-        <h3 class="blog-card-title">Métodos de Preparación: Guía Completa</h3>
-        <p class="blog-card-desc">De la cafetera italiana al V60, el AeroPress o el Cold Brew. Descubre cuál se adapta mejor a tu estilo y cómo sacarle el máximo a cada método.</p>
-        <div class="blog-card-footer">
-          <div class="blog-card-meta">
-            <span>8 métodos</span>
-            <span class="blog-card-meta-dot">·</span>
-            <span>12 min</span>
-          </div>
-          <span class="blog-card-read">Leer →</span>
-        </div>
-      </div>
-    </a>
-
-    <!-- Card 2 — Tipos de café -->
-    <a href="./blog/tipos-de-cafe.html" class="blog-card">
-      <div class="blog-card-img">
-        <img src="./assets/images/blog-variedades.jpg"
-             alt="Granos de café tostados — variedades arábica y robusta"
-             class="blog-card-photo"
-             style="object-position: center 40%"
-             loading="lazy" decoding="async"
-             width="600" height="220">
-        <span class="blog-card-badge badge-variedades">Variedades</span>
-      </div>
-      <div class="blog-card-body">
-        <h3 class="blog-card-title">Tipos y Variedades de Café que Debes Conocer</h3>
-        <p class="blog-card-desc">Arábica, Robusta, Caturra, Castillo, Geisha y más. Aprende a distinguir las especies, variedades y qué hace especial al café colombiano de origen.</p>
-        <div class="blog-card-footer">
-          <div class="blog-card-meta">
-            <span>6 variedades</span>
-            <span class="blog-card-meta-dot">·</span>
-            <span>10 min</span>
-          </div>
-          <span class="blog-card-read">Leer →</span>
-        </div>
-      </div>
-    </a>
-
-    <!-- Card 3 — Del grano a la taza -->
-    <a href="./blog/del-grano-a-la-taza.html" class="blog-card">
-      <div class="blog-card-img">
-        <img src="./assets/images/blog-proceso.jpg"
-             alt="Cerezas de café verdes y rojas en la rama — cosecha"
-             class="blog-card-photo"
-             style="object-position: center 55%"
-             loading="lazy" decoding="async"
-             width="600" height="220">
-        <span class="blog-card-badge badge-proceso">Proceso</span>
-      </div>
-      <div class="blog-card-body">
-        <h3 class="blog-card-title">Del Grano a la Taza: El Viaje Completo del Café</h3>
-        <p class="blog-card-desc">Desde la semilla en tierra hasta el vapor en tu taza: cultivo, cosecha, beneficio, tostión, molienda y preparación. El recorrido que pocas personas conocen.</p>
-        <div class="blog-card-footer">
-          <div class="blog-card-meta">
-            <span>9 etapas</span>
-            <span class="blog-card-meta-dot">·</span>
-            <span>15 min</span>
-          </div>
-          <span class="blog-card-read">Leer →</span>
-        </div>
-      </div>
-    </a>
-
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="blog-cta">
-  <div class="blog-cta-bg" aria-hidden="true"></div>
-  <div class="blog-cta-overlay" aria-hidden="true"></div>
-  <div class="blog-cta-inner">
-    <p class="blog-cta-tag">Café de especialidad · Caicedo, Antioquia</p>
-    <h2>Prueba el café que nosotros producimos</h2>
-    <p>Café de origen único tostado artesanalmente, con envío a toda Colombia. Sin intermediarios, directo del cafetal a tu mesa.</p>
-    <a href="./index.html#cafes" class="blog-cta-btn">Ver nuestros cafés →</a>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer class="blog-footer">
-  <p>© <span id="anio"></span> <a href="./index.html">Esencia y Taza</a> — Café artesanal de origen · Santa Rosa de Osos, Antioquia</p>
-  <p><a href="mailto:comercial@esenciaytaza.com">comercial@esenciaytaza.com</a> · <a href="tel:+573022573244">+57 302 257 3244</a></p>
-</footer>
-
-<script src="./assets/js/blog.js" defer></script>
+  <script src="./assets/js/config.js?v=ed05941f" defer></script>
+  <script src="./assets/js/sitio.js?v=da35ec0c" defer></script>
+  <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

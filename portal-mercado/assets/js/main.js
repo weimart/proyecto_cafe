@@ -33,55 +33,27 @@
   var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var foto = function (id) { return './assets/images/product-' + id + '.jpg'; };
 
-  // ── Datos de contacto en la página (desde config) ─────────────────────────
+  // ── Textos de la portada que salen de config (lo común lo pone sitio.js) ──
   var Datos = {
     init: function () {
       var c = ET.contacto;
-      $$('[data-et="telefono"]').forEach(function (e) { e.textContent = c.telefonoVisible; });
-      $$('[data-et="correo"]').forEach(function (e) { e.textContent = c.correo; });
-      $$('[data-et="ciudad"]').forEach(function (e) { e.textContent = c.ciudad; });
-      $$('[data-et="usuario"]').forEach(function (e) { e.textContent = ET.redes.usuario; });
-      $$('[data-et-tel]').forEach(function (e) { e.textContent = c.telefonoVisible; e.href = 'tel:+' + c.whatsapp; });
-      $$('[data-et-correo]').forEach(function (e) { e.textContent = c.correo; e.href = 'mailto:' + c.correo; });
-      var wa = ET.wa(c.mensajeWhatsApp);
-      ['#canal-wa', '#wa-flotante'].forEach(function (s) { var e = $(s); if (e) e.href = wa; });
+      var wa = $('#canal-wa'); if (wa) wa.href = ET.wa(c.mensajeWhatsApp);
       var tel = $('#canal-tel'); if (tel) tel.href = 'tel:+' + c.whatsapp;
       var mail = $('#canal-correo'); if (mail) mail.href = 'mailto:' + c.correo;
-      var ig = $('#red-ig'); if (ig) ig.href = ET.redes.instagram;
-      var tt = $('#red-tt'); if (tt) tt.href = ET.redes.tiktok;
-
       var h = $('#horario');
       if (h) h.innerHTML = ET.horarios.map(function (x) { return '<dt>' + esc(x.dias) + '</dt><dd>' + esc(x.texto) + '</dd>'; }).join('');
 
-      var e = ET.envio, txtEnvio = 'Envío a toda Colombia: ' + cop(e.tarifa) + ', gratis desde ' + cop(e.gratisDesde) + '.';
-      var ne = $('#nota-envio'); if (ne) ne.textContent = txtEnvio + ' Ciudades principales: ' + e.diasCiudades + '; municipios: ' + e.diasMunicipios + '.';
-      var ce = $('#confianza-envio'); if (ce) ce.textContent = cop(e.tarifa) + ' · gratis desde ' + cop(e.gratisDesde) + '. Ciudades principales: ' + e.diasCiudades + '.';
+      var e = ET.envio, za = ET.zona('antioquia'), zn = ET.zona('nacional'), zl = ET.zona('santa-rosa'), ze = ET.zona('especial');
+      var resumen = (zl ? zl.nombre + ' sin costo · ' : '') + 'Antioquia ' + cop(za.tarifa) + ' · resto de Colombia ' + cop(zn.tarifa) +
+        ' · gratis desde ' + cop(e.gratisDesde) + '.';
+      var ne = $('#nota-envio'); if (ne) ne.textContent = 'Envío: ' + resumen + ' Ciudades principales: ' + e.diasCiudades + '; municipios: ' + e.diasMunicipios + '.';
+      var ce = $('#confianza-envio'); if (ce) ce.textContent = resumen + ' Ciudades principales: ' + e.diasCiudades + '.';
       var fe = $('#faq-envio');
-      if (fe) fe.textContent = 'El envío cuesta ' + cop(e.tarifa) + ' a cualquier ciudad de Colombia y es gratis en pedidos desde ' + cop(e.gratisDesde) +
-        '. A ciudades principales tarda ' + e.diasCiudades + ' desde que confirmamos el pedido; a municipios, ' + e.diasMunicipios + '.';
+      if (fe) fe.textContent = 'Depende del destino: ' + resumen.replace(/\.$/, '') +
+        (ze ? ' (en ' + ze.departamentos.join(', ') + ' el envío cuesta ' + cop(ze.tarifa) + ' y no aplica el envío gratis)' : '') +
+        '. Lo ves en el carrito apenas eliges el departamento. A ciudades principales tarda ' + e.diasCiudades + ' desde que confirmamos el pedido; a municipios, ' + e.diasMunicipios + '.';
       var p500 = ET.producto('500g'), ct = $('#cifra-taza');
       if (p500 && ct) ct.textContent = cop(ET.precioTaza(p500));
-      var anio = $('#anio'); if (anio) anio.textContent = new Date().getFullYear();
-    }
-  };
-
-  // ── Barra de avisos (ET.avisos) ────────────────────────────────────────────
-  var Aviso = {
-    init: function () {
-      // La barra viene visible en el HTML (con un texto de respaldo) para que
-      // la página no salte al cargar; aquí se pone el aviso vigente o se oculta.
-      var a = ET.avisoVigente(), bar = $('#aviso');
-      if (!bar) return;
-      if (!a) { bar.hidden = true; return; }
-      var clave = 'et_aviso_' + a.id;
-      try { if (sessionStorage.getItem(clave)) { bar.hidden = true; return; } } catch (_) {}
-      $('#aviso-texto').textContent = a.texto;
-      var en = $('#aviso-enlace');
-      if (a.enlace && a.accion) { en.href = a.enlace; en.textContent = a.accion + ' →'; } else en.remove();
-      $('#aviso-cerrar').addEventListener('click', function () {
-        bar.hidden = true;
-        try { sessionStorage.setItem(clave, '1'); } catch (_) {}
-      });
     }
   };
 
@@ -169,8 +141,16 @@
       render();
     };
     var subtotal = function () { return items.reduce(function (s, i) { return s + i.precio * i.cantidad; }, 0); };
-    var envio = function () { return items.length ? ET.costoEnvio(subtotal()) : 0; };
-    var total = function () { return subtotal() + envio(); };
+    // A dónde va el pedido: lo elige en el carrito o en el checkout; se recuerda.
+    var destino = (function () { try { return JSON.parse(leerLS('et_destino') || 'null') || {}; } catch (_) { return {}; } })();
+    var fijarDestino = function (departamento, ciudad) {
+      destino = { departamento: departamento || '', ciudad: ciudad || '' };
+      guardarLS('et_destino', JSON.stringify(destino));
+      render();
+    };
+    // null = aún no se sabe el destino
+    var envio = function () { return items.length ? ET.costoEnvio(subtotal(), destino.departamento, destino.ciudad) : 0; };
+    var total = function () { return subtotal() + (envio() || 0); };
     var unidades = function () { return items.reduce(function (s, i) { return s + i.cantidad; }, 0); };
 
     var focoPrevio = null;
@@ -197,14 +177,16 @@
     // Sugerencia honesta para llegar al envío gratis: la bolsa más barata que
     // alcanza el umbral, y cuánto cuesta de más frente a pagar el envío.
     var sugerencia = function () {
-      var st = subtotal(), falta = ET.envio.gratisDesde - st;
-      if (!items.length || falta <= 0) return null;
+      var st = subtotal(), falta = ET.envio.gratisDesde - st, en = envio();
+      if (!items.length || falta <= 0 || !en) return null;   // sin destino, gratis o zona sin envío gratis
+      var z = ET.zonaEnvio(destino.departamento, destino.ciudad);
+      if (z.sinEnvioGratis) return null;
       var opciones = ET.catalogo.filter(function (p) { return p.precio >= falta && p.gramos <= 500; })
         .sort(function (a, b) { return a.precio - b.precio; });
       var p = opciones[0];
-      if (!p || p.precio - ET.envio.tarifa > 40000) return null;
+      if (!p || p.precio - en > 40000) return null;
       var tipo = items[items.length - 1].tipo;
-      return { p: p, tipo: tipo, extra: p.precio - ET.envio.tarifa };
+      return { p: p, tipo: tipo, extra: p.precio - en };
     };
 
     var render = function () {
@@ -218,11 +200,13 @@
       // Meta de envío gratis
       var meta = $('#envio-meta'), mt = $('#envio-meta-texto'), barra = $('#envio-barra');
       if (meta) {
-        var falta = ET.envio.gratisDesde - st;
-        meta.classList.toggle('gratis', items.length > 0 && falta <= 0);
+        var falta = ET.envio.gratisDesde - st, zz = destino.departamento ? ET.zonaEnvio(destino.departamento, destino.ciudad) : null;
+        meta.classList.toggle('gratis', items.length > 0 && en === 0);
+        if (zz && (zz.sinEnvioGratis || !zz.tarifa)) falta = 0;
         if (!items.length) mt.innerHTML = 'Envío gratis en pedidos desde <b>' + cop(ET.envio.gratisDesde) + '</b>';
-        else if (falta > 0) mt.innerHTML = 'Te faltan <b>' + cop(falta) + '</b> para el envío gratis';
-        else mt.textContent = '¡Tu envío es gratis! 🎉';
+        else if (zz && zz.sinEnvioGratis) mt.textContent = zz.nombre + ': el envío cuesta ' + cop(zz.tarifa) + '.';
+        else if (en === 0) mt.textContent = zz && !zz.tarifa ? '¡' + zz.nombre + ': te lo entregamos sin costo!' : '¡Tu envío es gratis! 🎉';
+        else mt.innerHTML = 'Te faltan <b>' + cop(falta) + '</b> para el envío gratis';
         barra.style.width = Math.min(100, st / ET.envio.gratisDesde * 100) + '%';
       }
 
@@ -256,7 +240,14 @@
       }
 
       $('#cart-subtotal').textContent = cop(st);
-      $('#cart-envio').textContent = !items.length ? '—' : (en ? cop(en) : 'Gratis');
+      $('#cart-envio').textContent = !items.length ? '—' : (en === null ? 'Elige el destino' : (en ? cop(en) : 'Gratis'));
+      var sel = $('#cart-depto');
+      if (sel) {
+        var v = destino.departamento ? destino.departamento + (ET.zonaEnvio(destino.departamento, destino.ciudad).id === 'santa-rosa' ? '|Santa Rosa de Osos' : '') : '';
+        if (sel.value !== v) sel.value = v;
+      }
+      var zt = $('#cart-zona');
+      if (zt) { var zd = destino.departamento ? ET.zonaEnvio(destino.departamento, destino.ciudad) : null; zt.textContent = zd ? zd.nombre + ' · ' + (zd.texto || '') : 'El envío depende del destino.'; }
       $('#cart-total').textContent = cop(tt);
       ['#cart-pagar', '#cart-checkout'].forEach(function (s) { $(s).disabled = !items.length; });
     };
@@ -270,6 +261,7 @@
     var vaciar = function () { items = []; render(); };
     return { add: add, abrir: abrir, cerrar: cerrar, render: render, vaciar: vaciar,
       subtotal: subtotal, envio: envio, total: total, unidades: unidades,
+      destino: function () { return Object.assign({}, destino); }, fijarDestino: fijarDestino,
       items: function () { return items.map(function (i) { return Object.assign({}, i); }); } };
   })();
 
@@ -444,7 +436,7 @@
         tipo === 'En grano' ? 'En grano, para moler justo antes de preparar.' : 'Molido, listo para tu ' + ({ greca: 'greca', goteo: 'cafetera', prensa: 'prensa', v60: 'filtro', espresso: 'máquina', olla: 'olla' }[resp.metodo] || 'método') + '.',
         porDia ? 'Te dura unos ' + dias + ' días a ' + porDia + (porDia === 1 ? ' taza' : ' tazas') + ' por día.' : tazas + ' tazas de ' + p.gramosPorTaza + ' g por bolsa.',
         'Sale a ' + cop(ET.precioTaza(p)) + ' la taza.',
-        precio >= ET.envio.gratisDesde ? 'El envío es gratis.' : 'Envío ' + cop(ET.envio.tarifa) + ' a toda Colombia.'
+        precio >= ET.envio.gratisDesde ? 'El envío es gratis (excepto destinos especiales).' : 'Envío desde ' + cop(ET.envioDesde()) + '; gratis desde ' + cop(ET.envio.gratisDesde) + '.'
       ];
       cont.innerHTML = '<div class="resultado quiz-anim">' +
         '<img src="' + foto(p.id) + '" alt="Bolsa de café de ' + esc(p.tamano) + '" loading="lazy" width="480" height="560">' +
@@ -511,8 +503,10 @@
     var abrir = function (m) {
       metodo = m || 'wompi';
       var ov = $('#checkout-overlay'); if (!ov) return;
-      var en = Cart.envio();
-      $('#co-total-resumen').textContent = cop(Cart.total()) + (en ? ' (incluye envío ' + cop(en) + ')' : ' (envío gratis)');
+      var dst = Cart.destino();
+      if (dst.departamento && !$('#co-depto').value) $('#co-depto').value = dst.departamento;
+      if (dst.ciudad && !$('#co-ciudad').value) $('#co-ciudad').value = dst.ciudad;
+      resumen();
       focoPrevio = document.activeElement;
       Cart.cerrar(false);
       ov.hidden = false;
@@ -521,6 +515,11 @@
       var pagar = $('#co-btn-pagar'), wa = $('#co-btn-wa');
       if (metodo === 'whatsapp') wa.parentNode.insertBefore(wa, pagar); else pagar.parentNode.insertBefore(pagar, wa);
       setTimeout(function () { $('#co-nombre').focus(); }, 60);
+    };
+    var resumen = function () {
+      var en = Cart.envio(), el = $('#co-total-resumen');
+      el.textContent = en === null ? cop(Cart.subtotal()) + ' + envío (elige el departamento)'
+        : cop(Cart.total()) + (en ? ' (incluye envío ' + cop(en) + ')' : ' (envío gratis)');
     };
     var cerrar = function () {
       var ov = $('#checkout-overlay'); if (!ov || ov.hidden) return;
@@ -618,6 +617,10 @@
       var chk = $('#co-req-factura'), tipo = $('#co-tipo-doc');
       chk.addEventListener('change', function () { $('#co-factura-fields').hidden = !chk.checked; });
       tipo.addEventListener('change', function () { $('#co-razon-field').hidden = tipo.value !== 'NIT'; });
+      // El destino del formulario manda: recalcula el envío al cambiarlo
+      var alDestino = function () { Cart.fijarDestino($('#co-depto').value, $('#co-ciudad').value); resumen(); };
+      $('#co-depto').addEventListener('change', alDestino);
+      $('#co-ciudad').addEventListener('change', alDestino);
       form.addEventListener('click', function (e) { var b = e.target.closest('[data-metodo]'); if (b) metodo = b.dataset.metodo; });
       form.addEventListener('input', function (e) { if (e.target.classList.contains('error') && e.target.value.trim()) e.target.classList.remove('error'); });
 
@@ -626,7 +629,8 @@
         if (e.submitter && e.submitter.dataset.metodo) metodo = e.submitter.dataset.metodo;
         if (!validar(form)) return;
         var items = Cart.items(); if (!items.length) return cerrar();
-        var d = new FormData(form), en = Cart.envio();
+        Cart.fijarDestino($('#co-depto').value, $('#co-ciudad').value);
+        var d = new FormData(form), en = Cart.envio() || 0;
         var ref = 'ET-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
         var pedido = {
           accion: 'nuevo_pedido', idPedido: ref, referencia: ref, metodo: metodo,
@@ -652,35 +656,20 @@
     return { init: init, abrir: abrir, cerrar: cerrar };
   })();
 
-  // ── Navegación ─────────────────────────────────────────────────────────────
-  var Nav = (function () {
-    var lista, ham;
-    var cerrarMenu = function () { if (!lista) return; lista.classList.remove('abierta'); ham.setAttribute('aria-expanded', 'false'); };
-    var init = function () {
-      lista = $('#nav-lista'); ham = $('#nav-hamburger');
-      var cab = $('#cabecera');
-      ham.addEventListener('click', function () {
-        var abierta = lista.classList.toggle('abierta');
-        ham.setAttribute('aria-expanded', String(abierta));
-      });
-      $$('a', lista).forEach(function (a) { a.addEventListener('click', cerrarMenu); });
-      var onScroll = function () { cab.classList.toggle('con-sombra', window.scrollY > 8); };
-      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-      // Enlace activo según la sección visible
+  // ── Enlace activo del menú según la sección visible (menú: sitio.js) ──────
+  var Nav = {
+    init: function () {
+      var lista = $('#nav-lista'); if (!lista || !('IntersectionObserver' in window)) return;
       var enlaces = $$('a[href^="#"]', lista);
-      if ('IntersectionObserver' in window) {
-        var io = new IntersectionObserver(function (ents) {
-          ents.forEach(function (en) {
-            if (!en.isIntersecting) return;
-            enlaces.forEach(function (a) { a.classList.toggle('activo', a.getAttribute('href') === '#' + en.target.id); });
-          });
-        }, { rootMargin: '-45% 0px -50% 0px' });
-        enlaces.forEach(function (a) { var s = $(a.getAttribute('href')); if (s) io.observe(s); });
-      }
-    };
-    return { init: init, cerrar: cerrarMenu };
-  })();
+      var io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          enlaces.forEach(function (a) { a.classList.toggle('activo', a.getAttribute('href') === '#' + en.target.id); });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      enlaces.forEach(function (a) { var sec = $(a.getAttribute('href')); if (sec) io.observe(sec); });
+    }
+  };
 
   // ── Barra de compra fija en celular ────────────────────────────────────────
   var BarraCompra = {
@@ -722,9 +711,23 @@
 
   // ── Arranque ───────────────────────────────────────────────────────────────
   var iniciar = function () {
-    Datos.init(); Aviso.init(); Catalogo.init(); Cart.render(); Quiz.init(); Calculadora.init();
+    Datos.init(); Catalogo.init(); Cart.render(); Quiz.init(); Calculadora.init();
     Checkout.init(); Nav.init(); BarraCompra.init(); Novedades.init();
-    $('#cart-toggle').addEventListener('click', Cart.abrir);
+    $('#cart-toggle').addEventListener('click', function (e) { e.preventDefault(); Cart.abrir(); });
+    // Destino desde el carrito: opciones = departamentos del checkout + entrega local
+    var selD = $('#cart-depto');
+    if (selD) {
+      var opts = $$('#co-depto option').filter(function (o) { return o.value; }).map(function (o) { return o.value; });
+      var zl = ET.zona('santa-rosa');
+      selD.innerHTML = '<option value="">Elige el departamento…</option>' +
+        (zl ? '<option value="Antioquia|Santa Rosa de Osos">' + esc(zl.nombre) + ' (entrega local)</option>' : '') +
+        opts.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + '</option>'; }).join('');
+      selD.addEventListener('change', function () {
+        var par = selD.value.split('|');
+        Cart.fijarDestino(par[0], par[1] || ($('#co-depto').value === par[0] ? $('#co-ciudad').value : ''));
+      });
+      Cart.render();
+    }
     $('#cart-close').addEventListener('click', function () { Cart.cerrar(); });
     $('#cart-overlay').addEventListener('click', function () { Cart.cerrar(); });
     $('#cart-vaciar').addEventListener('click', Cart.vaciar);
@@ -732,7 +735,7 @@
     $('#cart-pagar').addEventListener('click', function () { Checkout.abrir('wompi'); });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
-      Checkout.cerrar(); Cart.cerrar(); Nav.cerrar();
+      Checkout.cerrar(); Cart.cerrar(); if (window.ETSitio) window.ETSitio.cerrarMenu();
     });
     // #carrito en la URL abre el carrito (útil para enlaces desde redes)
     if (location.hash === '#carrito') Cart.abrir();

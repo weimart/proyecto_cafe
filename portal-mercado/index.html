@@ -34,7 +34,8 @@
   <link rel="preload" href="./assets/fonts/jost-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/css/styles.css?v=4cec8b6f">
+  <link rel="stylesheet" href="./assets/css/sitio.css?v=7f6cafed">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=ec21c0f2">
 
   <!-- ET:JSONLD:INICIO — lo genera herramientas/web/sincronizar.js desde config.js; no editar a mano -->
   <script type="application/ld+json">
@@ -167,33 +168,103 @@
           "seller": {
             "@id": "https://esenciaytaza.com/#organizacion"
           },
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": {
-              "@type": "MonetaryAmount",
-              "value": "12000",
-              "currency": "COP"
-            },
-            "shippingDestination": {
-              "@type": "DefinedRegion",
-              "addressCountry": "CO"
-            },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 1,
-                "maxValue": 2,
-                "unitCode": "DAY"
+          "shippingDetails": [
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Antioquia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "10000",
+                "currency": "COP"
               },
-              "transitTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 2,
-                "maxValue": 6,
-                "unitCode": "DAY"
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "ANT"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Destinos especiales",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "35000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "SAP",
+                  "AMA",
+                  "GUA",
+                  "GUV",
+                  "VAU",
+                  "VID"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 8,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Resto de Colombia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "15000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
               }
             }
-          },
+          ],
           "hasMerchantReturnPolicy": {
             "@id": "https://esenciaytaza.com/#devoluciones"
           }
@@ -226,33 +297,103 @@
           "seller": {
             "@id": "https://esenciaytaza.com/#organizacion"
           },
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": {
-              "@type": "MonetaryAmount",
-              "value": "12000",
-              "currency": "COP"
-            },
-            "shippingDestination": {
-              "@type": "DefinedRegion",
-              "addressCountry": "CO"
-            },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 1,
-                "maxValue": 2,
-                "unitCode": "DAY"
+          "shippingDetails": [
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Antioquia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "10000",
+                "currency": "COP"
               },
-              "transitTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 2,
-                "maxValue": 6,
-                "unitCode": "DAY"
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "ANT"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Destinos especiales",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "35000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "SAP",
+                  "AMA",
+                  "GUA",
+                  "GUV",
+                  "VAU",
+                  "VID"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 8,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Resto de Colombia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "15000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
               }
             }
-          },
+          ],
           "hasMerchantReturnPolicy": {
             "@id": "https://esenciaytaza.com/#devoluciones"
           }
@@ -285,33 +426,103 @@
           "seller": {
             "@id": "https://esenciaytaza.com/#organizacion"
           },
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": {
-              "@type": "MonetaryAmount",
-              "value": "12000",
-              "currency": "COP"
-            },
-            "shippingDestination": {
-              "@type": "DefinedRegion",
-              "addressCountry": "CO"
-            },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 1,
-                "maxValue": 2,
-                "unitCode": "DAY"
+          "shippingDetails": [
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Antioquia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "10000",
+                "currency": "COP"
               },
-              "transitTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 2,
-                "maxValue": 6,
-                "unitCode": "DAY"
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "ANT"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Destinos especiales",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "35000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "SAP",
+                  "AMA",
+                  "GUA",
+                  "GUV",
+                  "VAU",
+                  "VID"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 8,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Resto de Colombia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "15000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
               }
             }
-          },
+          ],
           "hasMerchantReturnPolicy": {
             "@id": "https://esenciaytaza.com/#devoluciones"
           }
@@ -344,33 +555,103 @@
           "seller": {
             "@id": "https://esenciaytaza.com/#organizacion"
           },
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": {
-              "@type": "MonetaryAmount",
-              "value": "0",
-              "currency": "COP"
-            },
-            "shippingDestination": {
-              "@type": "DefinedRegion",
-              "addressCountry": "CO"
-            },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 1,
-                "maxValue": 2,
-                "unitCode": "DAY"
+          "shippingDetails": [
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Antioquia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0",
+                "currency": "COP"
               },
-              "transitTime": {
-                "@type": "QuantitativeValue",
-                "minValue": 2,
-                "maxValue": 6,
-                "unitCode": "DAY"
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "ANT"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Destinos especiales",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "35000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "SAP",
+                  "AMA",
+                  "GUA",
+                  "GUV",
+                  "VAU",
+                  "VID"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 8,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Resto de Colombia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
               }
             }
-          },
+          ],
           "hasMerchantReturnPolicy": {
             "@id": "https://esenciaytaza.com/#devoluciones"
           }
@@ -444,10 +725,11 @@
 </head>
 
 <body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
   <a href="#main" class="saltar">Ir al contenido</a>
 
-  <!-- Barra de avisos: el texto sale de ET.avisos (config.js) -->
-  <div class="aviso" id="aviso">
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="">
     <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="#cafes">Comprar →</a></p>
     <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
   </div>
@@ -474,17 +756,18 @@
         </ul>
       </nav>
 
-      <button id="cart-toggle" class="boton-carrito" type="button" aria-label="Abrir carrito" aria-expanded="false" aria-controls="cart-panel">
+      <a id="cart-toggle" class="boton-carrito" href="#carrito" aria-label="Abrir carrito">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span class="boton-carrito-texto">Carrito</span>
         <span class="burbuja" id="cart-count" aria-live="polite">0</span>
-      </button>
+      </a>
 
       <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
         <span></span><span></span><span></span>
       </button>
     </div>
   </header>
+  <!-- ET:CABECERA:FIN -->
 
   <main id="main">
 
@@ -696,7 +979,7 @@
     </section>
 
     <!-- ═════════════════ ENVÍOS Y PAGOS ═════════════════ -->
-    <section class="seccion confianza" aria-labelledby="confianza-titulo">
+    <section class="seccion confianza" id="envios" aria-labelledby="confianza-titulo">
       <div class="contenedor">
         <h2 id="confianza-titulo" class="visualmente-oculto">Envíos, pagos y atención</h2>
         <div class="confianza-rejilla">
@@ -716,6 +999,14 @@
             <h3>Te atiende una persona</h3>
             <p>Escríbenos por WhatsApp y te responde alguien del equipo, en horario de oficina.</p>
           </article>
+        </div>
+        <div class="tabla-envios">
+          <h3>Cuánto cuesta el envío</h3>
+          <div class="tabla-scroll"><table>
+            <thead><tr><th scope="col">Destino</th><th scope="col">Envío</th><th scope="col">Envío gratis</th></tr></thead>
+            <tbody data-et-tabla-envios></tbody>
+          </table></div>
+          <p class="nota-tabla">Lo cobramos por zona y no por kilo: una bolsa o tres pagan lo mismo. Las tarifas salen de comparar Coordinadora, Interrapidísimo, Servientrega y Envía (diciembre de 2026).</p>
         </div>
       </div>
     </section>
@@ -799,6 +1090,7 @@
     </section>
   </main>
 
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
   <footer class="pie">
     <div class="contenedor pie-rejilla">
       <div class="pie-marca">
@@ -812,6 +1104,7 @@
           <li><a href="#cafes">Cafés</a></li>
           <li><a href="#combos">Combos</a></li>
           <li><a href="#quiz">Encuentra tu café</a></li>
+          <li><a href="#envios">Envíos y pagos</a></li>
           <li><a href="./blog.html">Blog</a></li>
           <li><a href="./novena.html">Novena de Aguinaldos</a></li>
           <li><a href="#preguntas">Preguntas frecuentes</a></li>
@@ -825,10 +1118,10 @@
           <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
         </address>
         <div class="pie-redes">
-          <a id="red-ig" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
           </a>
-          <a id="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
           </a>
           <span data-et="usuario">@esenciaytazacafe</span>
@@ -837,10 +1130,15 @@
       <div class="pie-google" data-google-resenas="pie"></div>
     </div>
     <div class="contenedor pie-legal">
-      <p>&copy; <span id="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
-      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a></p>
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a> · <a href="./link.html">Enlaces</a></p>
     </div>
   </footer>
+
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
 
   <!-- Barra de compra fija (celular) -->
   <div class="barra-compra" id="barra-compra" hidden>
@@ -850,9 +1148,6 @@
     <a href="#cafes" class="btn btn-primario" id="barra-cta">Comprar café</a>
   </div>
 
-  <a class="wa-flotante" id="wa-flotante" href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
-  </a>
 
   <!-- ═════════════════ CARRITO ═════════════════ -->
   <div id="cart-overlay" class="velo"></div>
@@ -865,6 +1160,11 @@
     <div class="envio-meta" id="envio-meta">
       <p id="envio-meta-texto">Envío gratis desde $120.000</p>
       <div class="envio-barra"><i id="envio-barra"></i></div>
+    </div>
+    <div class="destino">
+      <label for="cart-depto">¿A dónde lo enviamos?</label>
+      <select id="cart-depto" autocomplete="address-level1"><option value="">Elige el departamento…</option></select>
+      <small id="cart-zona">El envío depende del destino.</small>
     </div>
     <div id="cart-items" class="carrito-items"></div>
     <div id="cart-sugerencia" class="carrito-sugerencia" hidden></div>
@@ -880,7 +1180,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Z"/></svg>
         Pedir por WhatsApp
       </button>
-      <p class="carrito-nota">Pago seguro con Wompi (Bancolombia): tarjeta, PSE o Nequi.</p>
+      <p class="carrito-nota">Pago seguro con Wompi (Bancolombia): tarjeta, PSE o Nequi. <a href="#envios">Tarifas de envío</a></p>
     </div>
   </aside>
 
@@ -992,9 +1292,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/config.js?v=55dfb725" defer></script>
-  <script src="./assets/js/main.js?v=042035f7" defer></script>
+  <script src="./assets/js/config.js?v=ed05941f" defer></script>
+  <script src="./assets/js/sitio.js?v=da35ec0c" defer></script>
+  <script src="./assets/js/main.js?v=c0775ac2" defer></script>
   <script src="./assets/js/efectos3d.js?v=e4ea33c4" defer></script>
-  <script src="./assets/js/resenas-google.js?v=7b7c4d1d" defer></script>
+  <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

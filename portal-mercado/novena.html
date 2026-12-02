@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Novena de Aguinaldos | Esencia &amp; Taza</title>
   <meta name="description" content="La Novena de Aguinaldos completa, con el villancico de cada noche. Del 16 al 24 de diciembre, con café de Caicedo, Antioquia.">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png">
+  <link rel="canonical" href="https://esenciaytaza.com/novena.html">
+  <meta name="theme-color" content="#1C1A19">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32.png">
+  <link rel="stylesheet" href="./assets/css/sitio.css?v=7f6cafed">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Lora:ital,wght@0,400;1,400;1,500&display=swap">
   <style>
     :root { --espresso:#3B2214; --oro:#D89B2B; --oro-texto:#9A6A14; --cobre:#B85E24; --crema:#E8D9C5; --marfil:#FAF7F2; --carbon:#1C1A19; --sutil:#6F5A46; --linea:#E0D2BE; }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--cabecera, 72px) + 76px); }
     body { margin: 0; background: var(--marfil); color: var(--espresso); font: 17px/1.65 "Lora", Georgia, serif; }
     a { color: inherit; }
     .eyebrow { margin: 0; font: 500 12px/1 "Jost", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--cobre); }
@@ -24,7 +27,7 @@
     .hero p.sub { font-style: italic; color: var(--crema); font-size: 19px; max-width: 34ch; margin: 14px auto 0; }
     .hero .fechas { display: inline-block; margin-top: 22px; font: 500 13px "Jost", sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--oro); border-block: 1px solid rgba(216,155,43,.5); padding: 9px 16px; }
     .hero svg { display: block; width: calc(100% + 40px); height: 120px; margin: 36px -20px 0; }
-    nav.noches { position: sticky; top: 0; z-index: 5; background: var(--marfil); border-bottom: 1px solid var(--linea); display: flex; gap: 6px; overflow-x: auto; padding: 10px max(16px, env(safe-area-inset-left)); justify-content: safe center; }
+    nav.noches { position: sticky; top: var(--cabecera, 72px); z-index: 5; background: var(--marfil); border-bottom: 1px solid var(--linea); display: flex; gap: 6px; overflow-x: auto; padding: 10px max(16px, env(safe-area-inset-left)); justify-content: safe center; }
     nav.noches a { flex: 0 0 auto; text-decoration: none; display: grid; justify-items: center; min-width: 52px; padding: 6px 8px; border-radius: 8px; font-family: "Jost", sans-serif; }
     nav.noches a b { font-size: 18px; font-weight: 600; line-height: 1; }
     nav.noches a span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sutil); }
@@ -48,7 +51,7 @@
     .coro .eyebrow { color: var(--oro); margin-bottom: 8px; font-style: normal; }
     .estrofa { margin: 0 0 6px; }
     .estrofa + .ven { margin: 0 0 16px; font-style: italic; color: var(--cobre); font-size: 15px; }
-    .noche { scroll-margin-top: 76px; border: 1px solid var(--linea); border-radius: 8px; background: #fff; overflow: hidden; }
+    .noche { scroll-margin-top: calc(var(--cabecera, 72px) + 76px); border: 1px solid var(--linea); border-radius: 8px; background: #fff; overflow: hidden; }
     .noche:target { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(216,155,43,.25); }
     .noche header { display: flex; gap: 16px; align-items: center; padding: 20px 20px 16px; }
     .noche .num { flex: 0 0 56px; height: 56px; border-radius: 50%; background: var(--carbon); color: var(--oro); display: grid; place-items: center; font: 500 26px "Jost", sans-serif; }
@@ -69,11 +72,58 @@
     footer { text-align: center; font: 13px "Jost", sans-serif; color: var(--sutil); padding: 0 16px 40px; }
     footer p { margin: 4px 0; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero h1, .hero h2 { color: var(--marfil); }
+    .novena-creditos { max-width: 720px; margin: 0 auto; padding: 8px 20px 48px; text-align: center; font-size: 15px; color: var(--sutil); }
+    .novena-creditos a { color: var(--cobre); font-family: "Jost", sans-serif; font-weight: 600; }
   </style>
 </head>
 <body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
+  <a href="#main" class="saltar">Ir al contenido</a>
+
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="./">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="./#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
+  </div>
+
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="./" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="./assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#origen">Origen</a></li>
+          <li><a href="./#preparar">Preparación</a></li>
+          <li><a href="./#opiniones">Opiniones</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
+
+      <a id="cart-toggle" class="boton-carrito" href="./#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
+
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <!-- ET:CABECERA:FIN -->
+
   <header class="hero">
-    <a href="index.html"><img class="logo" src="assets/images/isotipo-claro.png" alt="Esencia &amp; Taza" width="84" height="84"></a>
+    <a href="index.html"><img class="logo" src="./assets/images/isotipo-claro.png" alt="Esencia &amp; Taza" width="84" height="84"></a>
     <p class="eyebrow">Esencia &amp; Taza</p>
     <h1>Novena de Aguinaldos</h1>
     <p class="sub">Nueve noches de oración, villancicos y café de las montañas de Caicedo</p>
@@ -88,7 +138,7 @@
 
   <nav class="noches" aria-label="Noches de la novena"><a href="#noche-1"><b>1</b><span>16 dic</span></a><a href="#noche-2"><b>2</b><span>17 dic</span></a><a href="#noche-3"><b>3</b><span>18 dic</span></a><a href="#noche-4"><b>4</b><span>19 dic</span></a><a href="#noche-5"><b>5</b><span>20 dic</span></a><a href="#noche-6"><b>6</b><span>21 dic</span></a><a href="#noche-7"><b>7</b><span>22 dic</span></a><a href="#noche-8"><b>8</b><span>23 dic</span></a><a href="#noche-9"><b>9</b><span>24 dic</span></a></nav>
 
-  <main>
+  <main id="main">
     <section class="intro">
       <p>Cada noche tiene su villancico. Dale a <em>Escuchar en YouTube</em>: suena el de esa noche, cantado por Los Niños Cantores de Navidad, y después sigue la lista con más villancicos. <a href="https://www.youtube.com/playlist?list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Ver la lista completa</a>.</p>
       <div class="orden">
@@ -327,10 +377,63 @@
     </section>
   </main>
 
-  <footer>
+  <section class="novena-creditos">
     <p>Texto tradicional de la Novena de Aguinaldos, de fray Fernando de Jesús Larrea, con la adaptación de la madre María Ignacia.</p>
-    <p>Esencia &amp; Taza · Café de origen de Caicedo, Antioquia · <a href="https://wa.me/573022573244" target="_blank" rel="noopener">WhatsApp 302 257 3244</a></p>
-    <p>Síguenos en <a href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener">Instagram</a> y <a href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener">TikTok</a>: @esenciaytazacafe</p>
+    <p><a href="./#cafes">Café de Caicedo para la Novena →</a></p>
+  </section>
+
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="./assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#combos">Combos</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#envios">Envíos y pagos</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./novena.html">Novena de Aguinaldos</a></li>
+          <li><a href="./#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
+        </div>
+      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a> · <a href="./link.html">Enlaces</a></p>
+    </div>
   </footer>
+
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
+
+  <script src="./assets/js/config.js?v=ed05941f" defer></script>
+  <script src="./assets/js/sitio.js?v=da35ec0c" defer></script>
+  <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

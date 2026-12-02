@@ -67,11 +67,25 @@ window.ET = (function () {
 
     gramosPorTaza: 15,            // cálculo de tazas y precio por taza (hogar)
 
+    // Envío por zonas (análisis de transportadoras del 2026-12-02, skill
+    // web-envios). gratisDesde, y de cada zona id/tarifa/departamentos/
+    // ciudades/sinEnvioGratis, deben ser IGUALES a ENVIO en pedidos.gs, que es
+    // quien cobra. Se toma la primera zona que coincide; '*' = cualquier otro.
     envio: {
-      tarifa        : 12000,      // = ENVIO.tarifa en pedidos.gs
-      gratisDesde   : 120000,     // = ENVIO.gratisDesde en pedidos.gs
+      gratisDesde   : 99000,      // 3 bolsas de 250 g
       diasCiudades  : '2 a 4 días hábiles',
-      diasMunicipios: '4 a 6 días hábiles'
+      diasMunicipios: '4 a 6 días hábiles',
+      zonas: [
+        { id: 'santa-rosa', nombre: 'Santa Rosa de Osos', tarifa: 0, departamentos: ['Antioquia'], ciudades: ['santa rosa de osos', 'santa rosa'],
+          texto: 'Entrega en el pueblo, sin costo' },
+        { id: 'antioquia', nombre: 'Antioquia', tarifa: 10000, departamentos: ['Antioquia'],
+          texto: 'Medellín y municipios de Antioquia' },
+        { id: 'especial', nombre: 'Destinos especiales', tarifa: 35000, sinEnvioGratis: true,
+          departamentos: ['San Andrés y Providencia', 'Amazonas', 'Guainía', 'Guaviare', 'Vaupés', 'Vichada'],
+          texto: 'Islas y Amazonía/Orinoquía: la transportadora cobra tarifa especial' },
+        { id: 'nacional', nombre: 'Resto de Colombia', tarifa: 15000, departamentos: ['*'],
+          texto: 'Bogotá, Cali, Barranquilla y demás departamentos' }
+      ]
     },
 
     // Catálogo. `tamano` debe ser IDÉNTICO a la clave de PRECIOS en pedidos.gs.
@@ -116,7 +130,7 @@ window.ET = (function () {
         texto: '🎄 ¿Café para la Novena? Pide hasta el 9 de diciembre (ciudades principales).',
         enlace: '#cafes', accion: 'Elegir café' },
       { id: 'navidad-regalo-2026', desde: '2026-12-10', hasta: '2026-12-24',
-        texto: '🎁 Regala café de Caicedo esta Navidad. Envío gratis desde $120.000.',
+        texto: '🎁 Regala café de Caicedo esta Navidad. Envío gratis desde $99.000.',
         enlace: '#combos', accion: 'Ver combos' },
       { id: 'pago-seguro', desde: '', hasta: '',
         texto: '🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.',
@@ -129,6 +143,7 @@ window.ET = (function () {
     //  calificacion / totalResenas: copiar a mano de la ficha (no inventar).
     // Mientras resenaUrl esté vacío no se muestra el botón de Google.
     google: {
+      placeId     : '',       // alternativa a resenaUrl: id del lugar (ChIJ…); arma el enlace de reseña solo
       resenaUrl   : '',
       perfilUrl   : '',
       calificacion: null,     // ej. 4.9
@@ -154,7 +169,34 @@ window.ET = (function () {
   };
   ET.tazas = function (p) { return Math.floor(p.gramos / (p.gramosPorTaza || ET.gramosPorTaza)); };
   ET.precioTaza = function (p) { return Math.round(p.precio / (p.gramos / (p.gramosPorTaza || ET.gramosPorTaza)) / 10) * 10; };
-  ET.costoEnvio = function (subtotal) { return subtotal <= 0 ? 0 : (subtotal >= ET.envio.gratisDesde ? 0 : ET.envio.tarifa); };
+  // Misma lógica que _zonaEnvio/_costoEnvio en pedidos.gs
+  ET.normTxt = function (s) {
+    return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  };
+  ET.zonaEnvio = function (departamento, ciudad) {
+    var d = ET.normTxt(departamento), c = ET.normTxt(ciudad), zs = ET.envio.zonas;
+    for (var i = 0; i < zs.length; i++) {
+      var z = zs[i];
+      var okD = z.departamentos.indexOf('*') >= 0 || z.departamentos.some(function (x) { return ET.normTxt(x) === d; });
+      var okC = !z.ciudades || z.ciudades.some(function (x) { return c === ET.normTxt(x) || c.indexOf(ET.normTxt(x) + ' ') === 0; });
+      if (okD && okC) return z;
+    }
+    return zs[zs.length - 1];
+  };
+  // Sin departamento devuelve null (aún no se sabe a dónde va).
+  ET.costoEnvio = function (subtotal, departamento, ciudad) {
+    if (subtotal <= 0) return 0;
+    if (!departamento) return null;
+    var z = ET.zonaEnvio(departamento, ciudad);
+    if (!z.tarifa) return 0;
+    if (!z.sinEnvioGratis && subtotal >= ET.envio.gratisDesde) return 0;
+    return z.tarifa;
+  };
+  ET.envioDesde = function () {   // tarifa más baja con costo (para textos «desde $X»)
+    return Math.min.apply(null, ET.envio.zonas.map(function (z) { return z.tarifa || Infinity; }));
+  };
+  ET.zona = function (id) { return ET.envio.zonas.filter(function (z) { return z.id === id; })[0]; };
   ET.wa = function (texto) {
     return 'https://wa.me/' + ET.contacto.whatsapp + (texto ? '?text=' + encodeURIComponent(texto) : '');
   };
@@ -171,6 +213,10 @@ window.ET = (function () {
     }
     return null;
   };
+  // Enlace al formulario de reseña: resenaUrl, o el que se arma con placeId
+  if (!ET.google.resenaUrl && /^[A-Za-z0-9_-]{20,}$/.test(ET.google.placeId || '')) {
+    ET.google.resenaUrl = 'https://search.google.com/local/writereview?placeid=' + ET.google.placeId;
+  }
   ET.googleListo = function () {
     return /^https:\/\/(g\.page|www\.google\.com|maps\.app\.goo\.gl|search\.google\.com|goo\.gl)\//.test(ET.google.resenaUrl || '');
   };

@@ -43,15 +43,22 @@ function jsonld(html) {
   const org = D + '/#organizacion';
   const sameAs = [ET.redes.instagram, ET.redes.tiktok];
   if (/^https:\/\//.test(ET.google.perfilUrl || '')) sameAs.push(ET.google.perfilUrl);
-  const envio = (precio) => ({
-    '@type': 'OfferShippingDetails',
-    shippingRate: { '@type': 'MonetaryAmount', value: String(ET.costoEnvio(precio)), currency: ET.pago.moneda },
-    shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'CO' },
-    deliveryTime: {
-      '@type': 'ShippingDeliveryTime',
-      handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
-      transitTime: { '@type': 'QuantitativeValue', minValue: 2, maxValue: 6, unitCode: 'DAY' }
-    }
+  // Un OfferShippingDetails por zona (Google toma el más específico). Códigos ISO 3166-2 sin «CO-».
+  const ISO = { 'Antioquia': 'ANT', 'San Andrés y Providencia': 'SAP', 'Amazonas': 'AMA', 'Guainía': 'GUA', 'Guaviare': 'GUV', 'Vaupés': 'VAU', 'Vichada': 'VID' };
+  const envio = (precio) => ET.envio.zonas.filter((z) => z.tarifa > 0).map((z) => {
+    const deptos = z.departamentos.includes('*') ? null : z.departamentos.map((d) => ISO[d]).filter(Boolean);
+    const valor = (!z.sinEnvioGratis && precio >= ET.envio.gratisDesde) ? 0 : z.tarifa;
+    return {
+      '@type': 'OfferShippingDetails',
+      shippingLabel: z.nombre,
+      shippingRate: { '@type': 'MonetaryAmount', value: String(valor), currency: ET.pago.moneda },
+      shippingDestination: deptos && deptos.length ? { '@type': 'DefinedRegion', addressCountry: 'CO', addressRegion: deptos } : { '@type': 'DefinedRegion', addressCountry: 'CO' },
+      deliveryTime: {
+        '@type': 'ShippingDeliveryTime',
+        handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
+        transitTime: { '@type': 'QuantitativeValue', minValue: z.id === 'antioquia' ? 1 : 2, maxValue: z.id === 'especial' ? 8 : 6, unitCode: 'DAY' }
+      }
+    };
   });
   const cafe = ET.cafe;
   const grafo = [
@@ -106,13 +113,39 @@ const bloque = cabeza + '\n  <script type="application/ld+json">\n' + jsonld(ind
 index = index.slice(0, ini) + bloque + index.slice(fin);
 escribir(INDEX, index);
 
+// ── 1b. Cabecera y pie compartidos (plantillas/) en todas las páginas ──────
+const PLANT = path.join(__dirname, 'plantillas');
+const cabecera = fs.readFileSync(path.join(PLANT, 'cabecera.html'), 'utf8');
+const pie = fs.readFileSync(path.join(PLANT, 'pie.html'), 'utf8');
+function rellenar(tpl, archivo) {
+  const rel = path.relative(WEB, archivo).split(path.sep);
+  // 404.html se sirve en cualquier ruta: necesita rutas absolutas
+  const P = rel[0] === '404.html' ? '/' : (rel.length > 1 ? '../'.repeat(rel.length - 1) : './');
+  const esInicio = rel.length === 1 && rel[0] === 'index.html';
+  const H = esInicio ? '' : P;
+  const esBlog = rel[0] === 'blog' || rel[0] === 'blog.html';
+  return tpl.split('{{P}}').join(P).split('{{H}}').join(H)
+    .split('{{INICIO}}').join(esInicio ? '#inicio' : P)
+    .split('{{ACTUAL_BLOG}}').join(esBlog ? ' aria-current="page"' : '');
+}
+function insertar(html, marca, contenido) {
+  const ini = html.indexOf('<!-- ET:' + marca + ':INICIO'), fin = html.indexOf('<!-- ET:' + marca + ':FIN -->');
+  if (ini < 0 || fin < 0) return html;
+  const cab = html.slice(ini, html.indexOf('-->', ini) + 3);
+  return html.slice(0, ini) + cab + '\n' + contenido + '  ' + html.slice(fin);
+}
+htmls().forEach((archivo) => {
+  const html = fs.readFileSync(archivo, 'utf8');
+  escribir(archivo, insertar(insertar(html, 'CABECERA', rellenar(cabecera, archivo)), 'PIE', rellenar(pie, archivo)));
+});
+
 // ── 2. ?v= por huella de contenido ──────────────────────────────────────────
 htmls().forEach((archivo) => {
   const dir = path.dirname(archivo);
   const html = fs.readFileSync(archivo, 'utf8');
   const nuevo = html.replace(/((?:src|href)=["'])([^"'?#]+\.(?:css|js))\?v=[^"']*(["'])/g, (m, a, ruta, c) => {
     if (/^https?:/.test(ruta)) return m;
-    const abs = path.resolve(dir, ruta);
+    const abs = ruta.startsWith('/') ? path.join(WEB, ruta) : path.resolve(dir, ruta);
     if (!fs.existsSync(abs)) return m;
     return a + ruta + '?v=' + hash(abs) + c;
   });

@@ -1,94 +1,170 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Términos y Condiciones — Esencia y Taza</title>
-  <meta name="description" content="Terminos y condiciones de compra en Esencia y Taza: pedidos, pagos, envios a toda Colombia, cambios y devoluciones.">
-  <meta name="robots" content="index, follow">
+  <title>Términos y condiciones | Esencia y Taza</title>
+  <meta name="description" content="Condiciones de venta de Esencia y Taza: productos, precios, envíos por zona, pagos, retracto y garantía (Ley 1480 de 2011).">
   <link rel="canonical" href="https://esenciaytaza.com/terminos.html">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://esenciaytaza.com/terminos.html">
-  <meta property="og:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3B2214">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    *{ margin:0; padding:0; box-sizing:border-box; }
-    body{ font-family:'Source Sans Pro',sans-serif; background:#FFFAF0; color:#3D2817; line-height:1.7; }
-    .topbar{ background:#3D2817; padding:.75rem 1.5rem; display:flex; align-items:center; gap:1rem; }
-    .topbar a{ color:#D4AF37; text-decoration:none; font-size:.9rem; }
-    .topbar a:hover{ text-decoration:underline; }
-    .topbar span{ color:rgba(255,255,255,.4); }
-    .page{ max-width:720px; margin:0 auto; padding:3rem 1.5rem 5rem; }
-    h1{ font-family:'Playfair Display',serif; font-size:2rem; color:#3D2817; margin-bottom:.4rem; }
-    .fecha{ font-size:.8rem; color:#6B5344; margin-bottom:2.5rem; }
-    h2{ font-family:'Playfair Display',serif; font-size:1.1rem; color:#3D2817; margin:2rem 0 .5rem; }
-    p{ font-size:.95rem; color:#444; margin-bottom:.75rem; }
-    ul{ padding-left:1.3rem; margin-bottom:.75rem; }
-    li{ font-size:.95rem; color:#444; margin-bottom:.3rem; }
-    a{ color:#D4AF37; }
-    hr{ border:none; border-top:1px solid #E8DECC; margin:2rem 0; }
-    .volver{ display:inline-block; margin-top:2.5rem; padding:.65rem 1.4rem;
-             background:#3D2817; color:#fff; text-decoration:none; border-radius:6px;
-             font-size:.9rem; font-weight:600; }
-    .volver:hover{ background:#6B5344; }
-  </style>
+  <link rel="preload" href="./assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/css/sitio.css?v=7f6cafed">
 </head>
 <body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
+  <a href="#main" class="saltar">Ir al contenido</a>
 
-  <div class="topbar">
-    <a href="./index.html">← Volver al inicio</a>
-    <span>|</span>
-    <a href="./privacidad.html">Política de privacidad</a>
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="./">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="./#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
   </div>
 
-  <div class="page">
-    <h1>Términos y Condiciones de Venta</h1>
-    <p class="fecha">Vigentes desde: junio de 2026 &nbsp;·&nbsp; Ley 1480 de 2011 (Colombia)</p>
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="./" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="./assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
 
-    <h2>1. Vendedor</h2>
-    <p><strong>Esencia y Taza</strong> (nombre comercial), Santa Rosa de Osos, Antioquia, Colombia.<br>
-    Contacto: <a href="mailto:comercial@esenciaytaza.com">comercial@esenciaytaza.com</a> &nbsp;·&nbsp;
-    <a href="tel:+573022573244">+57 302 257 3244</a></p>
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#origen">Origen</a></li>
+          <li><a href="./#preparar">Preparación</a></li>
+          <li><a href="./#opiniones">Opiniones</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
 
-    <h2>2. Productos</h2>
-    <p>Café tostado y/o molido de origen Caicedo, Antioquia. Tostado bajo pedido en lotes pequeños. Las características del producto (notas de sabor, apariencia) pueden variar según la cosecha.</p>
+      <a id="cart-toggle" class="boton-carrito" href="./#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
 
-    <h2>3. Proceso de compra</h2>
-    <p>Los pedidos se realizan por WhatsApp o correo electrónico. El contrato de compraventa se perfecciona cuando Esencia y Taza confirma la disponibilidad del producto y el cliente acepta el precio y las condiciones de entrega.</p>
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <!-- ET:CABECERA:FIN -->
 
-    <h2>4. Precios</h2>
-    <p>Todos los precios están expresados en <strong>pesos colombianos (COP)</strong>. El café tostado para consumo humano es un bien excluido de IVA según el Estatuto Tributario colombiano. El envío cuesta $12.000 a cualquier ciudad de Colombia y es gratis en pedidos desde $120.000; el valor se muestra en el carrito antes de pagar.</p>
+  <main id="main">
+    <header class="pagina-cabeza">
+      <div class="contenedor">
+        <nav class="migas" aria-label="Ruta"><a href="./">Inicio</a><span aria-hidden="true">›</span>Términos</nav>
+        <p class="sobretitulo">Ley 1480 de 2011</p>
+        <h1>Términos y condiciones</h1>
+        <p class="bajada">Las condiciones de venta de la tienda: precios, envíos, pagos, retracto y garantía.</p>
+      </div>
+    </header>
 
-    <h2>5. Envíos</h2>
-    <p>Realizamos envíos a todo el territorio colombiano. El tiempo de entrega estimado es de <strong>2 a 5 días hábiles</strong> después de confirmado el pago, según la ciudad de destino.</p>
+    <div class="pagina-cuerpo">
+      <article class="prosa contenedor">
+        <p class="fecha">Vigentes desde junio de 2026 · Actualizados en diciembre de 2026</p>
 
-    <h2>6. Pago</h2>
-    <p>Aceptamos:</p>
-    <ul>
-      <li>Transferencias bancarias</li>
-      <li>Pagos por plataformas habilitadas (Wompi / Bancolombia)</li>
-    </ul>
-    <p>El pago en línea está sujeto a la disponibilidad de la pasarela de pagos.</p>
+        <h2>1. Vendedor</h2>
+        <p><strong>Esencia y Taza</strong> (nombre comercial), Santa Rosa de Osos, Antioquia, Colombia. Contacto: <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a> · <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a>.</p>
 
-    <h2>7. Derecho de retracto</h2>
-    <p>De conformidad con el artículo 47 de la Ley 1480 de 2011, usted tiene <strong>5 días hábiles</strong> a partir de la entrega del producto para ejercer el derecho de retracto, siempre que el producto no haya sido abierto o consumido.</p>
-    <p>Para hacerlo, contáctenos por correo o WhatsApp con el número de pedido.</p>
+        <h2>2. Productos</h2>
+        <p>Café tostado en grano o molido, origen Caicedo, Antioquia, en bolsas de 125 g, 250 g, 500 g y 2,5 kg. Las características de taza pueden variar entre cosechas; la ficha vigente está en la etiqueta y en la tienda.</p>
 
-    <h2>8. Garantía</h2>
-    <p>Garantizamos que el producto llega sellado y en condiciones óptimas. Si recibe un producto con defectos visibles o en mal estado, repórtelo dentro de los <strong>3 días hábiles</strong> siguientes a la recepción con foto del empaque y lote. Procederemos al reenvío o reembolso según corresponda.</p>
+        <h2>3. Cómo se compra</h2>
+        <p>Puedes comprar en la tienda de esenciaytaza.com (pago en línea) o pedir por WhatsApp. La compra queda hecha cuando el pago en línea se aprueba o, si pides por WhatsApp, cuando confirmamos disponibilidad y aceptas el precio y la entrega.</p>
 
-    <h2>9. Ley aplicable y jurisdicción</h2>
-    <p>Estos términos se rigen por la legislación colombiana. Cualquier controversia se resolverá ante las autoridades competentes en Colombia, con sujeción a la <strong>Superintendencia de Industria y Comercio (SIC)</strong> como autoridad de protección al consumidor.<br>
-    <a href="https://www.sic.gov.co" target="_blank" rel="noopener">www.sic.gov.co</a></p>
+        <h2>4. Precios</h2>
+        <p>En pesos colombianos (COP). El café tostado está excluido de IVA según el Estatuto Tributario. El precio que se cobra es el que ves en el carrito antes de pagar, con el envío ya sumado.</p>
 
-    <hr>
-    <a href="./index.html" class="volver">← Volver al inicio</a>
-  </div>
+        <h2>5. Envíos</h2>
+        <p>Enviamos a todo el país. El costo depende del destino y se ve en el carrito al elegir el departamento:</p>
+        <div class="tabla-scroll"><table>
+          <thead><tr><th>Destino</th><th>Envío</th><th>Envío gratis</th></tr></thead>
+          <tbody data-et-tabla-envios></tbody>
+        </table></div>
+        <p>Tiempo estimado después de confirmado el pago: 2 a 4 días hábiles a ciudades principales y 4 a 6 a municipios; los destinos especiales pueden tardar más. Si la transportadora no puede entregar por una dirección incompleta, el reenvío corre por cuenta del comprador.</p>
 
+        <h2>6. Pagos</h2>
+        <ul>
+          <li>En línea con Wompi (Bancolombia): tarjeta de crédito o débito, PSE o Nequi.</li>
+          <li>Transferencia bancaria, cuando el pedido se hace por WhatsApp.</li>
+        </ul>
+
+        <h2>7. Derecho de retracto</h2>
+        <p>Según el artículo 47 de la Ley 1480 de 2011, tienes <strong>5 días hábiles</strong> desde la entrega para retractarte, siempre que la bolsa siga cerrada y sin consumir. Escríbenos por correo o WhatsApp con el número de pedido. El costo de devolución lo asume el comprador.</p>
+
+        <h2>8. Garantía</h2>
+        <p>El café llega sellado y en buen estado. Si recibes una bolsa dañada o un producto distinto al que pediste, avísanos dentro de los <strong>5 días hábiles</strong> siguientes con una foto del empaque: lo reponemos o te devolvemos el dinero.</p>
+
+        <h2>9. Ley aplicable</h2>
+        <p>Estos términos se rigen por la ley colombiana. La autoridad de protección al consumidor es la <strong>Superintendencia de Industria y Comercio</strong>: <a href="https://www.sic.gov.co" target="_blank" rel="noopener">www.sic.gov.co</a>.</p>
+
+        <hr>
+        <p><a href="./privacidad.html">Política de privacidad →</a></p>
+      </article>
+    </div>
+  </main>
+
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="./assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#combos">Combos</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#envios">Envíos y pagos</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./novena.html">Novena de Aguinaldos</a></li>
+          <li><a href="./#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
+        </div>
+      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a> · <a href="./link.html">Enlaces</a></p>
+    </div>
+  </footer>
+
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
+
+  <script src="./assets/js/config.js?v=ed05941f" defer></script>
+  <script src="./assets/js/sitio.js?v=da35ec0c" defer></script>
+  <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

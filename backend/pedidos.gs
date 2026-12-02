@@ -34,10 +34,38 @@ function _secreto(nombre) {
 const PRECIOS = { '125 g': 20000, '250 g': 33000, '500 g': 60000, '2.5 kg': 199999 };
 const TIPOS   = ['En grano', 'Molido'];
 
-// Envío. Debe coincidir con ENVIO en main.js (allí solo se usa para mostrarlo).
-const ENVIO = { tarifa: 12000, gratisDesde: 120000 };
-function _costoEnvio(subtotal) {
-  return subtotal >= ENVIO.gratisDesde ? 0 : ENVIO.tarifa;
+// Envío por zonas (decisión del 2026-12-02, ver skill web-envios). Debe
+// coincidir con ET.envio en config.js, donde solo se MUESTRA: el que se cobra
+// es este. verificar.js compara los dos. La zona sale del departamento (y de
+// la ciudad para la entrega local); se toma la primera zona que coincide.
+const ENVIO = {
+  gratisDesde: 99000,
+  zonas: [
+    { id: 'santa-rosa', tarifa: 0, departamentos: ['Antioquia'], ciudades: ['santa rosa de osos', 'santa rosa'] },
+    { id: 'antioquia', tarifa: 10000, departamentos: ['Antioquia'] },
+    { id: 'especial', tarifa: 35000, sinEnvioGratis: true, departamentos: ['San Andrés y Providencia', 'Amazonas', 'Guainía', 'Guaviare', 'Vaupés', 'Vichada'] },
+    { id: 'nacional', tarifa: 15000, departamentos: ['*'] }
+  ]
+};
+function _normTxt(s) {
+  return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function _zonaEnvio(departamento, ciudad) {
+  const d = _normTxt(departamento), c = _normTxt(ciudad);
+  for (let i = 0; i < ENVIO.zonas.length; i++) {
+    const z = ENVIO.zonas[i];
+    const okDepto = z.departamentos.indexOf('*') >= 0 || z.departamentos.some(function (x) { return _normTxt(x) === d; });
+    const okCiudad = !z.ciudades || z.ciudades.some(function (x) { return c === _normTxt(x) || c.indexOf(_normTxt(x) + ' ') === 0; });
+    if (okDepto && okCiudad) return z;
+  }
+  return ENVIO.zonas[ENVIO.zonas.length - 1];
+}
+function _costoEnvio(subtotal, departamento, ciudad) {
+  const z = _zonaEnvio(departamento, ciudad);
+  if (!z.tarifa) return 0;
+  if (!z.sinEnvioGratis && subtotal >= ENVIO.gratisDesde) return 0;
+  return z.tarifa;
 }
 
 // Límites anti-abuso
@@ -119,7 +147,7 @@ function _validarPedido(d) {
   if (!items.length) throw new Error('Carrito vacío');
 
   const subtotal = items.reduce(function (s, i) { return s + i.precio * i.cantidad; }, 0);
-  const envio    = _costoEnvio(subtotal);
+  const envio    = _costoEnvio(subtotal, d.departamento, d.ciudad);
   const total    = subtotal + envio;
   if (total > TOTAL_MAX_COP) throw new Error('Total inválido');
 

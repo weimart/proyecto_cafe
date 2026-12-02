@@ -102,6 +102,17 @@ function servidor() {
       await page.click('#cart-toggle');
       await page.waitForSelector('#cart-panel.abierto', { timeout: 3000 });
       await page.waitForTimeout(500);
+      pasos.push('carrito sin destino: ' + (await page.textContent('#cart-envio')));
+      // Envío por zonas (deben coincidir con config.js / pedidos.gs)
+      const zonas = [];
+      for (const v of ['Antioquia|Santa Rosa de Osos', 'Antioquia', 'Bogotá D.C.', 'Amazonas']) {
+        await page.selectOption('#cart-depto', v);
+        await page.waitForTimeout(80);
+        zonas.push(v.split('|').pop() + '=' + (await page.textContent('#cart-envio')).trim());
+      }
+      pasos.push('envío por zona: ' + zonas.join(', '));
+      if (!/Santa Rosa de Osos=Gratis/.test(zonas[0]) || !/\$10\.000/.test(zonas[1]) || !/\$15\.000/.test(zonas[2])) throw new Error('las tarifas por zona no son las esperadas');
+      await page.selectOption('#cart-depto', 'Bogotá D.C.');
       pasos.push('carrito: ' + (await page.textContent('#cart-total')) + ' · ' + (await page.textContent('#envio-meta-texto')).trim());
       if (capturas) await page.screenshot({ path: path.join(SALIDA, nombre + '-carrito.png') });
       await page.click('#cart-pagar');
@@ -123,7 +134,30 @@ function servidor() {
       pasos.push('calculadora: ' + (await page.textContent('#calc-g')) + ' g / ' + (await page.textContent('#calc-ml')) + ' ml');
     } catch (e) { pasos.push('✗ ' + e.message.split('\n')[0]); falla = true; }
 
-    informe[nombre] = { cargaMs: carga, kb: Math.round(bytes / 1024), peticiones, ...m, errores, pasos };
+    // Las demás páginas: cargan sin errores, sin desborde, con cabecera y pie comunes
+    const paginas = {};
+    for (const ruta of ['blog.html', 'blog/metodos-preparacion.html', 'blog/tipos-de-cafe.html', 'blog/del-grano-a-la-taza.html', 'novena.html', 'link.html', 'privacidad.html', 'terminos.html', 'gracias.html', '404.html']) {
+      const antes = errores.length;
+      try {
+        await page.goto(new URL(ruta, base).href, { waitUntil: 'networkidle' });
+        await page.waitForTimeout(250);
+        const r = await page.evaluate(() => ({
+          cabecera: !!document.querySelector('header.cabecera .nav-lista'), pie: !!document.querySelector('footer.pie'),
+          desborde: document.documentElement.scrollWidth > window.innerWidth + 1, h1: document.querySelectorAll('h1').length,
+          inicio: !!document.querySelector('.cabecera a.marca[href]')
+        }));
+        const probs = [];
+        if (!r.cabecera || !r.pie) probs.push('sin cabecera/pie común');
+        if (r.desborde) probs.push('desborde horizontal');
+        if (r.h1 !== 1) probs.push(r.h1 + ' h1');
+        if (errores.length > antes) probs.push('errores de consola');
+        paginas[ruta] = probs.length ? '✗ ' + probs.join(', ') : 'ok';
+        if (probs.length) falla = true;
+        if (capturas) await page.screenshot({ path: path.join(SALIDA, nombre + '-' + ruta.replace(/[\/.]/g, '_') + '.png'), fullPage: false });
+      } catch (e) { paginas[ruta] = '✗ ' + e.message.split('\n')[0]; falla = true; }
+    }
+
+    informe[nombre] = { cargaMs: carga, kb: Math.round(bytes / 1024), peticiones, ...m, errores, pasos, paginas };
     if (errores.length) falla = true;
     await ctx.close();
   }

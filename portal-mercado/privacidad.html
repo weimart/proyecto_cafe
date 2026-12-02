@@ -1,94 +1,169 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Política de Privacidad — Esencia y Taza</title>
-  <meta name="description" content="Politica de privacidad de Esencia y Taza: que datos recogemos al procesar tu pedido, para que los usamos y como ejercer tus derechos.">
-  <meta name="robots" content="index, follow">
+  <title>Política de privacidad | Esencia y Taza</title>
+  <meta name="description" content="Cómo trata Esencia y Taza tus datos personales (Ley 1581 de 2012): qué recogemos, para qué y cómo ejercer tus derechos.">
   <link rel="canonical" href="https://esenciaytaza.com/privacidad.html">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://esenciaytaza.com/privacidad.html">
-  <meta property="og:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3B2214">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+Pro:wght@400;600&display=swap" rel="stylesheet">
-  <style>
-    *{ margin:0; padding:0; box-sizing:border-box; }
-    body{ font-family:'Source Sans Pro',sans-serif; background:#FFFAF0; color:#3D2817; line-height:1.7; }
-    .topbar{ background:#3D2817; padding:.75rem 1.5rem; display:flex; align-items:center; gap:1rem; }
-    .topbar a{ color:#D4AF37; text-decoration:none; font-size:.9rem; }
-    .topbar a:hover{ text-decoration:underline; }
-    .topbar span{ color:rgba(255,255,255,.4); }
-    .page{ max-width:720px; margin:0 auto; padding:3rem 1.5rem 5rem; }
-    h1{ font-family:'Playfair Display',serif; font-size:2rem; color:#3D2817; margin-bottom:.4rem; }
-    .fecha{ font-size:.8rem; color:#6B5344; margin-bottom:2.5rem; }
-    h2{ font-family:'Playfair Display',serif; font-size:1.1rem; color:#3D2817; margin:2rem 0 .5rem; }
-    p{ font-size:.95rem; color:#444; margin-bottom:.75rem; }
-    ul{ padding-left:1.3rem; margin-bottom:.75rem; }
-    li{ font-size:.95rem; color:#444; margin-bottom:.3rem; }
-    a{ color:#D4AF37; }
-    hr{ border:none; border-top:1px solid #E8DECC; margin:2rem 0; }
-    .volver{ display:inline-block; margin-top:2.5rem; padding:.65rem 1.4rem;
-             background:#3D2817; color:#fff; text-decoration:none; border-radius:6px;
-             font-size:.9rem; font-weight:600; }
-    .volver:hover{ background:#6B5344; }
-  </style>
+  <link rel="preload" href="./assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/css/sitio.css?v=7f6cafed">
 </head>
 <body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
+  <a href="#main" class="saltar">Ir al contenido</a>
 
-  <div class="topbar">
-    <a href="./index.html">← Volver al inicio</a>
-    <span>|</span>
-    <a href="./terminos.html">Términos y condiciones</a>
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="./">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="./#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
   </div>
 
-  <div class="page">
-    <h1>Política de Privacidad</h1>
-    <p class="fecha">Vigente desde: junio de 2026 &nbsp;·&nbsp; Ley 1581 de 2012 (Colombia)</p>
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="./" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="./assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
 
-    <h2>1. Responsable del tratamiento</h2>
-    <p><strong>Esencia y Taza</strong> (nombre comercial), con domicilio en Santa Rosa de Osos, Antioquia, Colombia.<br>
-    Correo: <a href="mailto:comercial@esenciaytaza.com">comercial@esenciaytaza.com</a> &nbsp;·&nbsp;
-    Tel: <a href="tel:+573022573244">+57 302 257 3244</a></p>
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#origen">Origen</a></li>
+          <li><a href="./#preparar">Preparación</a></li>
+          <li><a href="./#opiniones">Opiniones</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
 
-    <h2>2. Datos que recopilamos</h2>
-    <p>Únicamente los datos que usted nos proporciona voluntariamente al contactarnos por WhatsApp, correo electrónico u otros canales:</p>
-    <ul>
-      <li>Nombre completo</li>
-      <li>Número de teléfono</li>
-      <li>Correo electrónico</li>
-      <li>Dirección de envío</li>
-    </ul>
-    <p>No recopilamos datos de forma automática ni usamos cookies de seguimiento.</p>
+      <a id="cart-toggle" class="boton-carrito" href="./#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
 
-    <h2>3. Finalidad del tratamiento</h2>
-    <ul>
-      <li>Gestión y seguimiento de pedidos.</li>
-      <li>Atención al cliente y servicio posventa.</li>
-      <li>Envío de información sobre productos, únicamente cuando usted lo haya solicitado expresamente.</li>
-    </ul>
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <!-- ET:CABECERA:FIN -->
 
-    <h2>4. Derechos del titular</h2>
-    <p>De acuerdo con el artículo 8 de la Ley 1581 de 2012, usted tiene derecho a <strong>conocer, actualizar, rectificar y suprimir</strong> sus datos personales en cualquier momento.</p>
-    <p>Para ejercer estos derechos escríbanos a <a href="mailto:comercial@esenciaytaza.com">comercial@esenciaytaza.com</a>. Atenderemos su solicitud en un máximo de <strong>15 días hábiles</strong>.</p>
+  <main id="main">
+    <header class="pagina-cabeza">
+      <div class="contenedor">
+        <nav class="migas" aria-label="Ruta"><a href="./">Inicio</a><span aria-hidden="true">›</span>Privacidad</nav>
+        <p class="sobretitulo">Ley 1581 de 2012</p>
+        <h1>Política de privacidad</h1>
+        <p class="bajada">Qué datos recogemos, para qué los usamos y cómo puedes consultarlos, corregirlos o pedir que los borremos.</p>
+      </div>
+    </header>
 
-    <h2>5. Compartición de datos</h2>
-    <p>No vendemos ni cedemos sus datos personales a terceros. Solo los compartimos cuando exista obligación legal o sea estrictamente necesario para la entrega del pedido (transportadoras).</p>
+    <div class="pagina-cuerpo">
+      <article class="prosa contenedor">
+        <p class="fecha">Vigente desde junio de 2026 · Actualizada en diciembre de 2026</p>
 
-    <h2>6. Vigencia</h2>
-    <p>Sus datos se conservarán mientras exista una relación comercial activa o hasta que usted solicite su supresión.</p>
+        <h2>1. Responsable</h2>
+        <p><strong>Esencia y Taza</strong> (nombre comercial), Santa Rosa de Osos, Antioquia, Colombia.<br>
+        Correo: <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a> · Teléfono: <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a></p>
 
-    <h2>7. Autoridad de control</h2>
-    <p>Si considera que sus derechos han sido vulnerados, puede presentar una queja ante la <strong>Superintendencia de Industria y Comercio (SIC)</strong>:<br>
-    <a href="https://www.sic.gov.co" target="_blank" rel="noopener">www.sic.gov.co</a></p>
+        <h2>2. Datos que recogemos</h2>
+        <p>Solo los que nos das al hacer un pedido en la web, escribirnos por WhatsApp o por correo:</p>
+        <ul>
+          <li>Nombre, celular y correo.</li>
+          <li>Dirección, ciudad y departamento de envío.</li>
+          <li>Tipo y número de documento y razón social, solo si pides factura electrónica.</li>
+        </ul>
+        <p>Los pagos en línea los procesa <strong>Wompi</strong> (Bancolombia): nosotros no vemos ni guardamos los datos de tu tarjeta ni de tu cuenta.</p>
+        <p>No usamos cookies de seguimiento ni de publicidad. Tu carrito, el destino del envío y las tazas al día que elijas se guardan solo en tu navegador (almacenamiento local) para que no los pierdas; puedes borrarlos limpiando los datos del sitio.</p>
 
-    <hr>
-    <a href="./index.html" class="volver">← Volver al inicio</a>
-  </div>
+        <h2>3. Para qué los usamos</h2>
+        <ul>
+          <li>Preparar, enviar y hacer seguimiento a tu pedido.</li>
+          <li>Emitir el comprobante o la factura electrónica.</li>
+          <li>Atenderte antes y después de la compra.</li>
+          <li>Enviarte novedades por WhatsApp, solo si nos lo pides.</li>
+        </ul>
 
+        <h2>4. Con quién los compartimos</h2>
+        <p>No vendemos ni cedemos tus datos. Los compartimos solo con quien es necesario para cumplir tu pedido: la transportadora que lo entrega y la pasarela de pagos Wompi. Los pedidos se guardan en nuestras hojas de cálculo de Google, con acceso restringido al equipo.</p>
+
+        <h2>5. Tus derechos</h2>
+        <p>Según el artículo 8 de la Ley 1581 de 2012 puedes <strong>conocer, actualizar, rectificar y pedir que borremos</strong> tus datos, y revocar tu autorización. Escríbenos a <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>: respondemos en máximo <strong>15 días hábiles</strong>.</p>
+
+        <h2>6. Cuánto tiempo los guardamos</h2>
+        <p>Mientras tengamos una relación comercial activa, el tiempo que exija la ley para soportes contables, o hasta que pidas borrarlos.</p>
+
+        <h2>7. Autoridad</h2>
+        <p>Si crees que no respetamos tus derechos puedes quejarte ante la <strong>Superintendencia de Industria y Comercio (SIC)</strong>: <a href="https://www.sic.gov.co" target="_blank" rel="noopener">www.sic.gov.co</a>.</p>
+
+        <hr>
+        <p><a href="./terminos.html">Términos y condiciones de venta →</a></p>
+      </article>
+    </div>
+  </main>
+
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="./assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#combos">Combos</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#envios">Envíos y pagos</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./novena.html">Novena de Aguinaldos</a></li>
+          <li><a href="./#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
+        </div>
+      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a> · <a href="./link.html">Enlaces</a></p>
+    </div>
+  </footer>
+
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
+
+  <script src="./assets/js/config.js?v=ed05941f" defer></script>
+  <script src="./assets/js/sitio.js?v=da35ec0c" defer></script>
+  <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

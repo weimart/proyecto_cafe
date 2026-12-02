@@ -45,6 +45,7 @@ ET.avisos.forEach((a) => {
 });
 if (!ET.avisoVigente()) ojo('hoy no hay ningún aviso vigente (la barra superior no se muestra)');
 const g = ET.google;
+if (g.placeId && !/^[A-Za-z0-9_-]{20,}$/.test(g.placeId)) mal('google.placeId no tiene forma de id de lugar (ChIJ…)');
 if (g.resenaUrl && !ET.googleListo()) mal('google.resenaUrl no es un enlace de Google válido (g.page/r/…/review)');
 if (g.calificacion != null && !(g.calificacion > 0 && g.calificacion <= 5)) mal('google.calificacion debe estar entre 0 y 5');
 if (g.calificacion != null && !(g.totalResenas > 0)) mal('google.calificacion sin totalResenas');
@@ -53,7 +54,7 @@ if (g.revisado && fecha.test(g.revisado)) {
   const dias = (Date.parse(ET.hoyISO()) - Date.parse(g.revisado)) / 864e5;
   if (dias > 45) ojo('las cifras de Google tienen ' + Math.round(dias) + ' días: vuelve a copiarlas de la ficha');
 }
-if (!g.resenaUrl) ojo('google.resenaUrl vacío: el botón «Califica en Google» no se muestra (falta verificar el Perfil de Empresa)');
+if (!g.resenaUrl && !g.placeId) ojo('google.resenaUrl vacío: el botón «Califica en Google» no se muestra (falta verificar el Perfil de Empresa)');
 
 // ── backend/pedidos.gs ───────────────────────────────────────────────────────
 const B = leerBackend();
@@ -66,7 +67,16 @@ else {
   if (B.PRECIOS) Object.keys(B.PRECIOS).forEach((t) => { if (!ET.producto(t)) ojo('pedidos.gs vende «' + t + '», que no está en la web'); });
   const tw = ET.molienda.map((m) => m.id).sort().join('|'), tb = (B.TIPOS || []).slice().sort().join('|');
   if (tw !== tb) mal('moliendas distintas: web [' + tw + '] ≠ servidor [' + tb + ']');
-  if (!B.ENVIO || B.ENVIO.tarifa !== ET.envio.tarifa || B.ENVIO.gratisDesde !== ET.envio.gratisDesde) mal('regla de envío distinta entre config.js y pedidos.gs');
+  // Envío por zonas: deben ser idénticos los campos que deciden el cobro
+  const clave = (z) => JSON.stringify({ id: z.id, tarifa: z.tarifa, departamentos: z.departamentos, ciudades: z.ciudades || null, sinEnvioGratis: !!z.sinEnvioGratis });
+  if (!B.ENVIO || !Array.isArray(B.ENVIO.zonas)) mal('pedidos.gs no tiene ENVIO con zonas (¿versión vieja?)');
+  else {
+    if (B.ENVIO.gratisDesde !== ET.envio.gratisDesde) mal('envío gratis: web ' + ET.envio.gratisDesde + ' ≠ servidor ' + B.ENVIO.gratisDesde);
+    const zw = ET.envio.zonas.map(clave).join('\n'), zb = B.ENVIO.zonas.map(clave).join('\n');
+    if (zw !== zb) mal('zonas de envío distintas entre config.js y pedidos.gs (el servidor cobraría otra cifra)');
+  }
+  const ult = ET.envio.zonas[ET.envio.zonas.length - 1];
+  if (!ult || ult.departamentos.indexOf('*') < 0) mal('la última zona de envío debe tener departamentos [\'*\'] (resto del país)');
   if (B.CLIENT_TOKEN && B.CLIENT_TOKEN !== ET.pago.clientToken) mal('clientToken distinto entre config.js y pedidos.gs');
 }
 
@@ -74,6 +84,12 @@ else {
 htmls().forEach((archivo) => {
   const rel = path.relative(WEB, archivo), dir = path.dirname(archivo);
   const html = fs.readFileSync(archivo, 'utf8');
+  // Cabecera y pie compartidos en todas las páginas (salvo el archivo de verificación de Google)
+  if (!/^google[0-9a-f]+\.html$/.test(path.basename(archivo))) {
+    ['CABECERA', 'PIE'].forEach((m) => { if (html.indexOf('<!-- ET:' + m + ':INICIO') < 0) mal(rel + ': no tiene las marcas ET:' + m + ' (cabecera/pie compartidos)'); });
+    if (!/assets\/css\/sitio\.css/.test(html)) mal(rel + ': no carga sitio.css');
+    if (!/assets\/js\/sitio\.js/.test(html)) mal(rel + ': no carga sitio.js');
+  }
   if (/\son[a-z]+\s*=\s*["']/i.test(html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''))) mal(rel + ': tiene manejadores en línea (onclick=…), la CSP los bloquea');
   const scripts = html.match(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>[\s\S]*?<\/script>/g) || [];
   scripts.forEach(() => mal(rel + ': tiene un <script> en línea, la CSP (script-src \'self\') lo bloquea'));

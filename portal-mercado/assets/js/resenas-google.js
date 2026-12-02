@@ -71,7 +71,6 @@
       var p = panel(c.getAttribute('data-google-resenas'));
       if (p) c.appendChild(p);
     });
-    return;
   }
 
   // gracias.html: debajo de los botones de la compra
