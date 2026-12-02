@@ -101,9 +101,10 @@ window.ET = (function () {
       { id: '500g',  tamano: '500 g',  gramos: 500,  precio: 60000,
         insignia: 'Mejor precio por taza', uso: 'Para la casa',
         desc: 'Para la casa entera. Es la bolsa con el menor precio por taza del hogar.' },
-      { id: '2500g', tamano: '2.5 kg', gramos: 2500, precio: 199999, gramosPorTaza: 10,
+      { id: '2500g', tamano: '2.5 kg', gramos: 2500, precio: 240000, gramosPorTaza: 10,
         insignia: 'Para negocios', uso: 'Cafeterías y oficinas',
-        desc: 'Para cafeterías, restaurantes y oficinas: 250 tazas de 10 g. Envío gratis.' }
+        // Precio desde 2026-12-02. El envío va incluido porque pasa de envio.gratisDesde (skill web-envios).
+        desc: 'Para cafeterías, restaurantes y oficinas: 250 tazas de 10 g. Envío incluido a toda Colombia, salvo destinos especiales.' }
     ],
 
     molienda: [
