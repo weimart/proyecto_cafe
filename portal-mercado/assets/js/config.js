@@ -1,0 +1,179 @@
+/* ============================================================================
+   ESENCIA Y TAZA — config.js
+   TODOS los parámetros de la tienda en un solo lugar. Las páginas los leen de
+   aquí (window.ET); no repitas estos datos en el HTML ni en otros JS.
+
+   Después de cambiar algo:
+     node herramientas/web/sincronizar.js   (datos para Google + caché ?v=)
+     node herramientas/web/verificar.js     (revisa que todo cuadre)
+
+   OJO — tres datos viven también en el servidor (backend/pedidos.gs), que es
+   quien cobra: los PRECIOS por tamaño, los TIPOS de molienda y la regla de
+   ENVÍO. Si los cambias aquí, cámbialos allá y publica una versión nueva del
+   Apps Script; verificar.js avisa si no coinciden.
+   ============================================================================ */
+window.ET = (function () {
+  'use strict';
+
+  var ET = {
+    actualizado: '2026-12-02',
+
+    marca: {
+      nombre : 'Esencia y Taza',
+      eslogan: 'El arte del origen, tradición que se cultiva',
+      lema   : 'El origen en cada taza.',
+      dominio: 'https://esenciaytaza.com'
+    },
+
+    contacto: {
+      whatsapp       : '573022573244',          // sin + ni espacios (para wa.me)
+      telefonoVisible: '+57 302 257 3244',
+      correo         : 'comercial@esenciaytaza.com',
+      ciudad         : 'Santa Rosa de Osos, Antioquia, Colombia',
+      mensajeWhatsApp: 'Hola Esencia y Taza, quiero información sobre el café.'
+    },
+
+    horarios: [
+      { dias: 'Lunes a viernes', texto: '8:00 a. m. – 12:30 p. m. y 1:30 – 5:00 p. m.' },
+      { dias: 'Sábado',          texto: '8:00 a. m. – 2:00 p. m.' },
+      { dias: 'Domingo y festivos', texto: 'Respondemos el siguiente día hábil' }
+    ],
+
+    // Lo mismo, en el formato que entiende Google (datos estructurados)
+    horariosSchema: [
+      { dias: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], abre: '08:00', cierra: '12:30' },
+      { dias: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], abre: '13:30', cierra: '17:00' },
+      { dias: ['Saturday'], abre: '08:00', cierra: '14:00' }
+    ],
+
+    redes: {
+      usuario  : '@esenciaytazacafe',
+      instagram: 'https://instagram.com/esenciaytazacafe',
+      tiktok   : 'https://tiktok.com/@esenciaytazacafe'
+    },
+
+    // Ficha del café — sale de la calcomanía vigente (oct 2026). Solo datos
+    // verificables: no agregues notas de sabor sin confirmarlas con el dueño.
+    cafe: {
+      nombre    : 'Café Origen Caicedo',
+      origen    : 'Caicedo, Antioquia',
+      region    : 'Occidente antioqueño',
+      altitud   : 2000,                                  // m s. n. m.
+      variedades: ['Caturra', 'Castillo', 'Colombia'],
+      tostion   : 'Media',
+      puntaje   : 84.5,                                  // escala de especialidad: desde 80
+      perfil    : { acidez: 2.5, dulzor: 3, cuerpo: 4 }   // sobre 5
+    },
+
+    gramosPorTaza: 15,            // cálculo de tazas y precio por taza (hogar)
+
+    envio: {
+      tarifa        : 12000,      // = ENVIO.tarifa en pedidos.gs
+      gratisDesde   : 120000,     // = ENVIO.gratisDesde en pedidos.gs
+      diasCiudades  : '2 a 4 días hábiles',
+      diasMunicipios: '4 a 6 días hábiles'
+    },
+
+    // Catálogo. `tamano` debe ser IDÉNTICO a la clave de PRECIOS en pedidos.gs.
+    // `insignia`: texto corto sobre la foto (sale de las ventas reales).
+    // `gramosPorTaza` propio: solo para la bolsa de negocios.
+    catalogo: [
+      { id: '125g',  tamano: '125 g',  gramos: 125,  precio: 20000,
+        insignia: 'Para probar', uso: 'Para conocerlo',
+        desc: 'La forma de probar Caicedo antes de pedir más. Alcanza para una semana de una taza diaria.' },
+      { id: '250g',  tamano: '250 g',  gramos: 250,  precio: 33000, destacado: true,
+        insignia: 'El más pedido', uso: 'Consumo diario',
+        desc: 'La bolsa que más se pide: 6 de cada 10 bolsas vendidas son de 250 g. Dos semanas de café para una persona.' },
+      { id: '500g',  tamano: '500 g',  gramos: 500,  precio: 60000,
+        insignia: 'Mejor precio por taza', uso: 'Para la casa',
+        desc: 'Para la casa entera. Es la bolsa con el menor precio por taza del hogar.' },
+      { id: '2500g', tamano: '2.5 kg', gramos: 2500, precio: 199999, gramosPorTaza: 10,
+        insignia: 'Para negocios', uso: 'Cafeterías y oficinas',
+        desc: 'Para cafeterías, restaurantes y oficinas: 250 tazas de 10 g. Envío gratis.' }
+    ],
+
+    molienda: [
+      { id: 'En grano', texto: 'En grano', ayuda: 'Si tienes molino: conserva mejor el aroma.' },
+      { id: 'Molido',   texto: 'Molido',   ayuda: 'Listo para greca, goteo o prensa.' }
+    ],
+    moliendaPorDefecto: 'En grano',   // 8 de cada 10 bolsas vendidas son en grano
+
+    // Combos: solo agrupan productos del catálogo al precio normal (el servidor
+    // no conoce descuentos). `items[].id` = id del catálogo.
+    combos: [
+      { id: 'duo', nombre: 'Dúo para regalar', desc: 'Una para ti y otra para regalar.',
+        items: [{ id: '250g', tipo: 'En grano', cantidad: 2 }] },
+      { id: 'despensa', nombre: 'Despensa del mes', desc: 'Café para todo el mes en casa y el envío sale gratis.',
+        items: [{ id: '500g', tipo: 'En grano', cantidad: 2 }] },
+      { id: 'descubre', nombre: 'Grano y molido', desc: 'Prueba las dos moliendas y quédate con la tuya.',
+        items: [{ id: '250g', tipo: 'En grano', cantidad: 1 }, { id: '250g', tipo: 'Molido', cantidad: 1 }] }
+    ],
+
+    // Barra de avisos. Se muestra el primero vigente (fechas inclusivas, hora de
+    // Colombia). Deja `hasta` vacío para un aviso sin fecha de fin.
+    avisos: [
+      { id: 'navidad-envio-2026', desde: '2026-12-01', hasta: '2026-12-09',
+        texto: '🎄 ¿Café para la Novena? Pide hasta el 9 de diciembre (ciudades principales).',
+        enlace: '#cafes', accion: 'Elegir café' },
+      { id: 'navidad-regalo-2026', desde: '2026-12-10', hasta: '2026-12-24',
+        texto: '🎁 Regala café de Caicedo esta Navidad. Envío gratis desde $120.000.',
+        enlace: '#combos', accion: 'Ver combos' },
+      { id: 'pago-seguro', desde: '', hasta: '',
+        texto: '🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.',
+        enlace: '#cafes', accion: 'Comprar' }
+    ],
+
+    // Reseñas de Google. Se llenan cuando Google verifique el Perfil de Empresa:
+    //  resenaUrl : Perfil → «Pedir opiniones» → enlace (https://g.page/r/XXXX/review)
+    //  perfilUrl : enlace público de la ficha en Maps (https://maps.app.goo.gl/XXXX)
+    //  calificacion / totalResenas: copiar a mano de la ficha (no inventar).
+    // Mientras resenaUrl esté vacío no se muestra el botón de Google.
+    google: {
+      resenaUrl   : '',
+      perfilUrl   : '',
+      calificacion: null,     // ej. 4.9
+      totalResenas: null,     // ej. 23
+      revisado    : ''        // fecha en que se copiaron las cifras, ej. '2026-12-15'
+    },
+
+    pago: {
+      wompiPublicKey: 'pub_prod_i8kgq0AwhbR6ZGuKKrvH1Nh6Fq8EnXZn',
+      moneda        : 'COP',
+      redirectUrl   : 'https://esenciaytaza.com/gracias.html',
+      pedidosUrl    : 'https://script.google.com/macros/s/AKfycbwVbUa59Zlb-pD5dsLEKqw4AnnKBQdvQI3YhVgRAl4ZUwEC-hxhzafSXsrcJIB2FwU/exec',
+      // NO es un secreto (viaja en el JS público): solo filtra bots. = CLIENT_TOKEN en pedidos.gs
+      clientToken   : 'et_cli_v1_9f3a2b7c1d'
+    }
+  };
+
+  // ── Utilidades derivadas (no son parámetros) ─────────────────────────────
+  ET.cop = function (v) { return '$' + Math.round(v).toLocaleString('es-CO'); };
+  ET.producto = function (id) {
+    for (var i = 0; i < ET.catalogo.length; i++) if (ET.catalogo[i].id === id || ET.catalogo[i].tamano === id) return ET.catalogo[i];
+    return null;
+  };
+  ET.tazas = function (p) { return Math.floor(p.gramos / (p.gramosPorTaza || ET.gramosPorTaza)); };
+  ET.precioTaza = function (p) { return Math.round(p.precio / (p.gramos / (p.gramosPorTaza || ET.gramosPorTaza)) / 10) * 10; };
+  ET.costoEnvio = function (subtotal) { return subtotal <= 0 ? 0 : (subtotal >= ET.envio.gratisDesde ? 0 : ET.envio.tarifa); };
+  ET.wa = function (texto) {
+    return 'https://wa.me/' + ET.contacto.whatsapp + (texto ? '?text=' + encodeURIComponent(texto) : '');
+  };
+  ET.hoyISO = function () {
+    // Fecha de hoy en Colombia (UTC-5, sin horario de verano)
+    var d = new Date(Date.now() - 5 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  };
+  ET.avisoVigente = function () {
+    var hoy = ET.hoyISO();
+    for (var i = 0; i < ET.avisos.length; i++) {
+      var a = ET.avisos[i];
+      if ((!a.desde || a.desde <= hoy) && (!a.hasta || hoy <= a.hasta)) return a;
+    }
+    return null;
+  };
+  ET.googleListo = function () {
+    return /^https:\/\/(g\.page|www\.google\.com|maps\.app\.goo\.gl|search\.google\.com|goo\.gl)\//.test(ET.google.resenaUrl || '');
+  };
+
+  return ET;
+})();

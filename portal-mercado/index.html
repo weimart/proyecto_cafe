@@ -1,84 +1,115 @@
 <!DOCTYPE html>
-<html lang="es" dir="ltr">
+<html lang="es-CO" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <!-- ═══════════════════════════════════════════════
-       SEO PRIMARIO — palabras clave estratégicas
-  ════════════════════════════════════════════════ -->
-  <title>Esencia y Taza | Café Artesanal Origen Caicedo</title>
-  <meta name="description" content="Café 100% colombiano de Caicedo, Antioquia. Tostado bajo pedido, sin intermediarios. 125 g desde $20.000. Envíos a toda Colombia.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Esencia y Taza | Café de especialidad de Caicedo, Antioquia</title>
+  <meta name="description" content="Café de especialidad de Caicedo, Antioquia: 2.000 m, 84,5 puntos, tostión media. En grano o molido desde $20.000. Pago seguro con Wompi y envío a toda Colombia.">
   <meta name="author" content="Esencia y Taza">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-  <meta name="theme-color" content="#3D2817">
+  <meta name="theme-color" content="#3B2214">
   <meta name="geo.region" content="CO-ANT">
   <meta name="geo.placename" content="Santa Rosa de Osos, Antioquia, Colombia">
   <link rel="canonical" href="https://esenciaytaza.com/">
 
-  <!-- ═══════════════════════════════════════════════
-       OPEN GRAPH (Facebook, WhatsApp, LinkedIn)
-  ════════════════════════════════════════════════ -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CO">
   <meta property="og:site_name" content="Esencia y Taza">
   <meta property="og:url" content="https://esenciaytaza.com/">
-  <meta property="og:title" content="Esencia y Taza — Café Artesanal de Origen, Caicedo Antioquia">
-  <meta property="og:description" content="Café 100% colombiano, tostado bajo pedido. Del cafetal de Caicedo directo a tu taza. Envíos a toda Colombia.">
+  <meta property="og:title" content="Esencia y Taza — Café de especialidad de Caicedo, Antioquia">
+  <meta property="og:description" content="2.000 m · 84,5 puntos · tostión media. En grano o molido, con envío a toda Colombia.">
   <meta property="og:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Esencia y Taza — Café artesanal de origen Caicedo, Antioquia">
-
-  <!-- ═══════════════════════════════════════════════
-       TWITTER / X CARD
-  ════════════════════════════════════════════════ -->
+  <meta property="og:image:alt" content="Esencia y Taza — Café de origen Caicedo, Antioquia">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Esencia y Taza — Café Artesanal de Origen Colombia">
-  <meta name="twitter:description" content="Café 100% colombiano de Caicedo, Antioquia. Tostado bajo pedido, envíos a toda Colombia.">
+  <meta name="twitter:title" content="Esencia y Taza — Café de especialidad de Caicedo">
+  <meta name="twitter:description" content="2.000 m · 84,5 puntos · tostión media. Envío a toda Colombia.">
   <meta name="twitter:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
 
-  <!-- ═══════════════════════════════════════════════
-       FAVICON
-  ════════════════════════════════════════════════ -->
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/apple-touch-icon.png">
 
-  <!-- ═══════════════════════════════════════════════
-       FUENTES
-  ════════════════════════════════════════════════ -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="./assets/fonts/jost-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./assets/css/styles.css?v=4cec8b6f">
 
-  <!-- ═══════════════════════════════════════════════
-       HOJA DE ESTILOS
-  ════════════════════════════════════════════════ -->
-  <link rel="stylesheet" href="./assets/css/styles.css?v=20261021">
-
-  <!-- ═══════════════════════════════════════════════
-       PRELOAD — condicional por breakpoint
-  ════════════════════════════════════════════════ -->
-  <link rel="preload" as="image" href="./assets/images/hero-banner-mobile.jpg" media="(max-width: 767px)">
-  <link rel="preload" as="image" href="./assets/images/hero-banner.jpg"       media="(min-width: 768px)">
-
-  <!-- ═══════════════════════════════════════════════
-       SCHEMA.ORG — Datos estructurados para Google
-  ════════════════════════════════════════════════ -->
+  <!-- ET:JSONLD:INICIO — lo genera herramientas/web/sincronizar.js desde config.js; no editar a mano -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
-        "@id": "https://esenciaytaza.com/#organization",
+        "@type": [
+          "Organization",
+          "Store"
+        ],
+        "@id": "https://esenciaytaza.com/#organizacion",
         "name": "Esencia y Taza",
         "url": "https://esenciaytaza.com/",
+        "slogan": "El arte del origen, tradición que se cultiva",
         "logo": "https://esenciaytaza.com/assets/images/logo-grande.png",
+        "image": "https://esenciaytaza.com/assets/images/og-image.jpg",
+        "description": "Café de especialidad de Caicedo, Antioquia: 2.000 m, 84,5 puntos, tostión media. En grano o molido, con envío a toda Colombia.",
+        "telephone": "+573022573244",
+        "email": "comercial@esenciaytaza.com",
+        "priceRange": "$$",
+        "currenciesAccepted": "COP",
+        "paymentAccepted": "Tarjeta de crédito, tarjeta débito, PSE, Nequi, transferencia",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Santa Rosa de Osos",
+          "addressRegion": "Antioquia",
+          "addressCountry": "CO"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 6.6483,
+          "longitude": -75.4617
+        },
+        "areaServed": {
+          "@type": "Country",
+          "name": "Colombia"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "opens": "08:00",
+            "closes": "12:30"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday"
+            ],
+            "opens": "13:30",
+            "closes": "17:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+              "Saturday"
+            ],
+            "opens": "08:00",
+            "closes": "14:00"
+          }
+        ],
         "contactPoint": {
           "@type": "ContactPoint",
-          "telephone": "+57-302-257-3244",
+          "telephone": "+573022573244",
           "email": "comercial@esenciaytaza.com",
           "contactType": "customer service",
           "availableLanguage": "Spanish",
@@ -90,188 +121,13 @@
         ]
       },
       {
-        "@type": "LocalBusiness",
-        "@id": "https://esenciaytaza.com/#business",
-        "name": "Esencia y Taza",
-        "description": "Café artesanal 100% colombiano, cultivado en Caicedo, Antioquia, tostado bajo pedido y enviado sin intermediarios a toda Colombia.",
-        "url": "https://esenciaytaza.com/",
-        "telephone": "+57-302-257-3244",
-        "email": "comercial@esenciaytaza.com",
-        "priceRange": "$$",
-        "servesCuisine": "Café artesanal",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Santa Rosa de Osos",
-          "addressRegion": "Antioquia",
-          "addressCountry": "CO"
-        },
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": "6.6483",
-          "longitude": "-75.4617"
-        },
-        "openingHoursSpecification": [
-          {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"],
-            "opens": "08:00", "closes": "12:30"
-          },
-          {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"],
-            "opens": "13:30", "closes": "17:00"
-          },
-          {
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Saturday"],
-            "opens": "08:00", "closes": "14:00"
-          }
-        ],
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Café Origen Caicedo",
-          "itemListElement": [
-            { "@type": "Offer", "name": "Café Origen Caicedo 125 g", "price": "20000", "priceCurrency": "COP" },
-            { "@type": "Offer", "name": "Café Origen Caicedo 250 g", "price": "33000", "priceCurrency": "COP" },
-            { "@type": "Offer", "name": "Café Origen Caicedo 500 g", "price": "60000", "priceCurrency": "COP" },
-            { "@type": "Offer", "name": "Café Origen Caicedo 2.5 kg", "price": "199999", "priceCurrency": "COP" }
-          ]
-        }
-      },
-      {
         "@type": "WebSite",
-        "@id": "https://esenciaytaza.com/#website",
+        "@id": "https://esenciaytaza.com/#sitio",
         "url": "https://esenciaytaza.com/",
         "name": "Esencia y Taza",
-        "description": "Café artesanal de origen, Caicedo Antioquia — Envíos a toda Colombia",
         "inLanguage": "es-CO",
-        "publisher": { "@id": "https://esenciaytaza.com/#organization" }
-      }
-    ]
-  }
-  </script>
-
-  <!-- ═══════════════════════════════════════════════
-       SCHEMA.ORG — Productos individuales + FAQPage
-  ════════════════════════════════════════════════ -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        "@id": "https://esenciaytaza.com/#cafe-125g",
-        "name": "Café Origen Caicedo 125 g — Esencia y Taza",
-        "description": "Café artesanal 100% colombiano de Caicedo, Antioquia. Tueste medio, ideal para probar. Perfil de taza: cuerpo alto, dulzor medio y acidez media.",
-        "brand": { "@type": "Brand", "name": "Esencia y Taza" },
-        "image": "https://esenciaytaza.com/assets/images/product-125g.jpg",
-        "sku": "ET-125G",
-        "offers": {
-          "@type": "Offer",
-          "priceCurrency": "COP",
-          "price": "20000",
-          "availability": "https://schema.org/InStock",
-          "url": "https://esenciaytaza.com/#cafes",
-          "itemCondition": "https://schema.org/NewCondition",
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": { "@type": "MonetaryAmount", "value": "12000", "currency": "COP" },
-            "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "CO" },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2, "unitCode": "DAY" },
-              "transitTime":  { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 6, "unitCode": "DAY" }
-            }
-          },
-          "hasMerchantReturnPolicy": { "@id": "https://esenciaytaza.com/#devoluciones" },
-          "seller": { "@id": "https://esenciaytaza.com/#organization" }
-        }
-      },
-      {
-        "@type": "Product",
-        "@id": "https://esenciaytaza.com/#cafe-250g",
-        "name": "Café Origen Caicedo 250 g — Esencia y Taza",
-        "description": "Café artesanal 100% colombiano de Caicedo, Antioquia. Tueste medio para consumo diario. Dulzura natural del grano de altura.",
-        "brand": { "@type": "Brand", "name": "Esencia y Taza" },
-        "image": "https://esenciaytaza.com/assets/images/product-250g.jpg",
-        "sku": "ET-250G",
-        "offers": {
-          "@type": "Offer",
-          "priceCurrency": "COP",
-          "price": "33000",
-          "availability": "https://schema.org/InStock",
-          "url": "https://esenciaytaza.com/#cafes",
-          "itemCondition": "https://schema.org/NewCondition",
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": { "@type": "MonetaryAmount", "value": "12000", "currency": "COP" },
-            "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "CO" },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2, "unitCode": "DAY" },
-              "transitTime":  { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 6, "unitCode": "DAY" }
-            }
-          },
-          "hasMerchantReturnPolicy": { "@id": "https://esenciaytaza.com/#devoluciones" },
-          "seller": { "@id": "https://esenciaytaza.com/#organization" }
-        }
-      },
-      {
-        "@type": "Product",
-        "@id": "https://esenciaytaza.com/#cafe-500g",
-        "name": "Café Origen Caicedo 500 g — Esencia y Taza",
-        "description": "El más pedido. Café artesanal de Caicedo, Antioquia. Tueste medio para consumo semanal en casa. Cuerpo alto y dulzor medio.",
-        "brand": { "@type": "Brand", "name": "Esencia y Taza" },
-        "image": "https://esenciaytaza.com/assets/images/product-500g.jpg",
-        "sku": "ET-500G",
-        "offers": {
-          "@type": "Offer",
-          "priceCurrency": "COP",
-          "price": "60000",
-          "availability": "https://schema.org/InStock",
-          "url": "https://esenciaytaza.com/#cafes",
-          "itemCondition": "https://schema.org/NewCondition",
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": { "@type": "MonetaryAmount", "value": "12000", "currency": "COP" },
-            "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "CO" },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2, "unitCode": "DAY" },
-              "transitTime":  { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 6, "unitCode": "DAY" }
-            }
-          },
-          "hasMerchantReturnPolicy": { "@id": "https://esenciaytaza.com/#devoluciones" },
-          "seller": { "@id": "https://esenciaytaza.com/#organization" }
-        }
-      },
-      {
-        "@type": "Product",
-        "@id": "https://esenciaytaza.com/#cafe-2500g",
-        "name": "Café Origen Caicedo 2.5 kg — Esencia y Taza",
-        "description": "Lote mayorista para cafeterías y restaurantes. Café artesanal de Caicedo, Antioquia. Tueste medio bajo pedido.",
-        "brand": { "@type": "Brand", "name": "Esencia y Taza" },
-        "image": "https://esenciaytaza.com/assets/images/product-2500g.jpg",
-        "sku": "ET-2500G",
-        "offers": {
-          "@type": "Offer",
-          "priceCurrency": "COP",
-          "price": "199999",
-          "availability": "https://schema.org/InStock",
-          "url": "https://esenciaytaza.com/#cafes",
-          "itemCondition": "https://schema.org/NewCondition",
-          "shippingDetails": {
-            "@type": "OfferShippingDetails",
-            "shippingRate": { "@type": "MonetaryAmount", "value": "0", "currency": "COP" },
-            "shippingDestination": { "@type": "DefinedRegion", "addressCountry": "CO" },
-            "deliveryTime": {
-              "@type": "ShippingDeliveryTime",
-              "handlingTime": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2, "unitCode": "DAY" },
-              "transitTime":  { "@type": "QuantitativeValue", "minValue": 2, "maxValue": 6, "unitCode": "DAY" }
-            }
-          },
-          "hasMerchantReturnPolicy": { "@id": "https://esenciaytaza.com/#devoluciones" },
-          "seller": { "@id": "https://esenciaytaza.com/#organization" }
+        "publisher": {
+          "@id": "https://esenciaytaza.com/#organizacion"
         }
       },
       {
@@ -285,38 +141,298 @@
         "merchantReturnLink": "https://esenciaytaza.com/terminos.html"
       },
       {
+        "@type": "Product",
+        "@id": "https://esenciaytaza.com/#cafe-125g",
+        "name": "Café Origen Caicedo 125 g — Esencia y Taza",
+        "description": "La forma de probar Caicedo antes de pedir más. Alcanza para una semana de una taza diaria. Caicedo, Antioquia, 2.000 m, Caturra, Castillo, Colombia. Tostión media. En grano o molido.",
+        "image": "https://esenciaytaza.com/assets/images/product-125g.jpg",
+        "sku": "ET-125G",
+        "brand": {
+          "@type": "Brand",
+          "name": "Esencia y Taza"
+        },
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 125,
+          "unitCode": "GRM"
+        },
+        "countryOfOrigin": "CO",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://esenciaytaza.com/#cafes",
+          "priceCurrency": "COP",
+          "price": "20000",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://esenciaytaza.com/#organizacion"
+          },
+          "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingRate": {
+              "@type": "MonetaryAmount",
+              "value": "12000",
+              "currency": "COP"
+            },
+            "shippingDestination": {
+              "@type": "DefinedRegion",
+              "addressCountry": "CO"
+            },
+            "deliveryTime": {
+              "@type": "ShippingDeliveryTime",
+              "handlingTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 1,
+                "maxValue": 2,
+                "unitCode": "DAY"
+              },
+              "transitTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 2,
+                "maxValue": 6,
+                "unitCode": "DAY"
+              }
+            }
+          },
+          "hasMerchantReturnPolicy": {
+            "@id": "https://esenciaytaza.com/#devoluciones"
+          }
+        }
+      },
+      {
+        "@type": "Product",
+        "@id": "https://esenciaytaza.com/#cafe-250g",
+        "name": "Café Origen Caicedo 250 g — Esencia y Taza",
+        "description": "La bolsa que más se pide: 6 de cada 10 bolsas vendidas son de 250 g. Dos semanas de café para una persona. Caicedo, Antioquia, 2.000 m, Caturra, Castillo, Colombia. Tostión media. En grano o molido.",
+        "image": "https://esenciaytaza.com/assets/images/product-250g.jpg",
+        "sku": "ET-250G",
+        "brand": {
+          "@type": "Brand",
+          "name": "Esencia y Taza"
+        },
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 250,
+          "unitCode": "GRM"
+        },
+        "countryOfOrigin": "CO",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://esenciaytaza.com/#cafes",
+          "priceCurrency": "COP",
+          "price": "33000",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://esenciaytaza.com/#organizacion"
+          },
+          "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingRate": {
+              "@type": "MonetaryAmount",
+              "value": "12000",
+              "currency": "COP"
+            },
+            "shippingDestination": {
+              "@type": "DefinedRegion",
+              "addressCountry": "CO"
+            },
+            "deliveryTime": {
+              "@type": "ShippingDeliveryTime",
+              "handlingTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 1,
+                "maxValue": 2,
+                "unitCode": "DAY"
+              },
+              "transitTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 2,
+                "maxValue": 6,
+                "unitCode": "DAY"
+              }
+            }
+          },
+          "hasMerchantReturnPolicy": {
+            "@id": "https://esenciaytaza.com/#devoluciones"
+          }
+        }
+      },
+      {
+        "@type": "Product",
+        "@id": "https://esenciaytaza.com/#cafe-500g",
+        "name": "Café Origen Caicedo 500 g — Esencia y Taza",
+        "description": "Para la casa entera. Es la bolsa con el menor precio por taza del hogar. Caicedo, Antioquia, 2.000 m, Caturra, Castillo, Colombia. Tostión media. En grano o molido.",
+        "image": "https://esenciaytaza.com/assets/images/product-500g.jpg",
+        "sku": "ET-500G",
+        "brand": {
+          "@type": "Brand",
+          "name": "Esencia y Taza"
+        },
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 500,
+          "unitCode": "GRM"
+        },
+        "countryOfOrigin": "CO",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://esenciaytaza.com/#cafes",
+          "priceCurrency": "COP",
+          "price": "60000",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://esenciaytaza.com/#organizacion"
+          },
+          "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingRate": {
+              "@type": "MonetaryAmount",
+              "value": "12000",
+              "currency": "COP"
+            },
+            "shippingDestination": {
+              "@type": "DefinedRegion",
+              "addressCountry": "CO"
+            },
+            "deliveryTime": {
+              "@type": "ShippingDeliveryTime",
+              "handlingTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 1,
+                "maxValue": 2,
+                "unitCode": "DAY"
+              },
+              "transitTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 2,
+                "maxValue": 6,
+                "unitCode": "DAY"
+              }
+            }
+          },
+          "hasMerchantReturnPolicy": {
+            "@id": "https://esenciaytaza.com/#devoluciones"
+          }
+        }
+      },
+      {
+        "@type": "Product",
+        "@id": "https://esenciaytaza.com/#cafe-2500g",
+        "name": "Café Origen Caicedo 2.5 kg — Esencia y Taza",
+        "description": "Para cafeterías, restaurantes y oficinas: 250 tazas de 10 g. Envío gratis. Caicedo, Antioquia, 2.000 m, Caturra, Castillo, Colombia. Tostión media. En grano o molido.",
+        "image": "https://esenciaytaza.com/assets/images/product-2500g.jpg",
+        "sku": "ET-2500G",
+        "brand": {
+          "@type": "Brand",
+          "name": "Esencia y Taza"
+        },
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 2500,
+          "unitCode": "GRM"
+        },
+        "countryOfOrigin": "CO",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://esenciaytaza.com/#cafes",
+          "priceCurrency": "COP",
+          "price": "199999",
+          "availability": "https://schema.org/InStock",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://esenciaytaza.com/#organizacion"
+          },
+          "shippingDetails": {
+            "@type": "OfferShippingDetails",
+            "shippingRate": {
+              "@type": "MonetaryAmount",
+              "value": "0",
+              "currency": "COP"
+            },
+            "shippingDestination": {
+              "@type": "DefinedRegion",
+              "addressCountry": "CO"
+            },
+            "deliveryTime": {
+              "@type": "ShippingDeliveryTime",
+              "handlingTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 1,
+                "maxValue": 2,
+                "unitCode": "DAY"
+              },
+              "transitTime": {
+                "@type": "QuantitativeValue",
+                "minValue": 2,
+                "maxValue": 6,
+                "unitCode": "DAY"
+              }
+            }
+          },
+          "hasMerchantReturnPolicy": {
+            "@id": "https://esenciaytaza.com/#devoluciones"
+          }
+        }
+      },
+      {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "¿Cuál es la diferencia entre café en grano y café molido?",
+            "name": "¿Grano o molido? ¿Cuál pido?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "El café en grano conserva mejor sus aromas hasta el momento de preparación, ideal si tienes molino en casa. El café molido está listo para usar directamente en tu método favorito (prensa francesa, goteo, espresso). Lo molemos justo antes de enviarlo para garantizar máxima frescura."
+              "text": "Si tienes molino, pide en grano: guarda mejor el aroma hasta el momento de prepararlo. Si no, pide molido, listo para greca, cafetera de goteo o prensa francesa. ¿Dudas? Haz el test de 3 preguntas."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Cuánto tarda el envío a mi ciudad?",
+            "name": "¿Cuánto me dura una bolsa?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Los envíos a las principales ciudades de Colombia (Medellín, Bogotá, Cali, Barranquilla) tardan entre 2 y 4 días hábiles desde que confirmamos tu pedido. A municipios y zonas apartadas puede tomar 4–6 días. El envío cuesta $12.000 a cualquier ciudad de Colombia y es gratis en pedidos desde $120.000."
+              "text": "Con 15 g por taza: la de 125 g da 8 tazas, la de 250 g da 16 y la de 500 g da 33. La de 2,5 kg, pensada para negocios, da 250 tazas de 10 g. En la tienda puedes poner cuántas tazas toman en casa y te decimos los días."
             }
           },
           {
             "@type": "Question",
-            "name": "¿De dónde viene el café de Esencia y Taza?",
+            "name": "¿Cuánto cuesta el envío y cuánto tarda?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Nuestro café crece en los cafetales de Caicedo, Antioquia, un municipio de altura donde las condiciones de suelo y clima producen granos de carácter único. Somos una familia de Santa Rosa de Osos que lleva ese sabor directo del árbol a tu taza, sin intermediarios."
+              "text": "El envío cuesta $12.000 a cualquier ciudad de Colombia y es gratis en pedidos desde $120.000. A ciudades principales tarda de 2 a 4 días hábiles desde que confirmamos el pedido; a municipios, de 4 a 6."
             }
           },
           {
             "@type": "Question",
-            "name": "¿Puedo hacer pedidos al por mayor o para negocios?",
+            "name": "¿Cómo pago? ¿Es seguro?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Sí. Tenemos la presentación de 2.5 kg pensada para cafeterías, restaurantes y negocios. También podemos coordinar pedidos de mayor volumen con tueste personalizado. Contáctanos por WhatsApp al +57 302 257 3244 para más información."
+              "text": "Puedes pagar en línea con Wompi, la pasarela de Bancolombia: tarjeta de crédito o débito, PSE o Nequi. Nosotros no vemos ni guardamos los datos de tu tarjeta. Si prefieres, pide por WhatsApp y paga por transferencia."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿De dónde viene el café?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "De Caicedo, en el Occidente antioqueño, a 2.000 metros. Es una mezcla de las variedades Caturra, Castillo y Colombia, de tostión media, con 84,5 puntos de taza."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Venden al por mayor o para negocios?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. La bolsa de 2,5 kg es para cafeterías, restaurantes y oficinas, con envío gratis. Para volúmenes mayores, escríbenos por WhatsApp."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo cambiar o devolver mi pedido?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Si tu pedido llega en mal estado o no es lo que pediste, escríbenos dentro de los 5 días siguientes a la entrega. Las condiciones están en los términos y condiciones."
             }
           }
         ]
@@ -324,570 +440,560 @@
     ]
   }
   </script>
+  <!-- ET:JSONLD:FIN -->
 </head>
 
 <body>
-  <!-- Skip to main content -->
-  <a href="#main" class="skip-to-main">Ir al contenido principal</a>
+  <a href="#main" class="saltar">Ir al contenido</a>
 
-  <!-- ANNOUNCEMENT BAR -->
-  <div id="announcement-bar" class="announcement-bar" role="status">
-    🔒 Pagos seguros en línea con <strong>Wompi</strong> — Tarjeta de crédito, débito, PSE y Nequi
-    <button id="close-announcement" class="announcement-close" aria-label="Cerrar aviso">✕</button>
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js) -->
+  <div class="aviso" id="aviso">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
   </div>
 
-  <!-- HEADER -->
-  <header role="banner" class="header">
-    <nav role="navigation" aria-label="Navegación principal" class="navbar">
-      <div class="container">
-        <div class="navbar-content">
-          <a href="#inicio" class="navbar-logo" aria-label="Esencia y Taza - Inicio">
-            <span class="logo-mark">
-              <img src="./assets/images/isotipo.png" alt="Logo Esencia y Taza — Café artesanal de origen Caicedo, Antioquia" class="logo-img">
-              <span class="logo-vapor" aria-hidden="true"><i></i><i></i><i></i></span>
-            </span>
-            <span class="logo-texto">
-              <span class="logo-text">Esencia y Taza</span>
-              <span class="logo-slogan">El arte del origen, tradición que se cultiva</span>
-            </span>
-          </a>
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="#inicio" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="./assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
 
-          <ul class="navbar-menu">
-            <li><a href="#inicio" class="navbar-link navbar-link--active">Inicio</a></li>
-            <li><a href="#nosotros" class="navbar-link">Nosotros</a></li>
-            <li><a href="#cafes" class="navbar-link">Cafés</a></li>
-            <li><a href="./blog.html" class="navbar-link">Blog</a></li>
-            <li><a href="#contacto" class="navbar-link">Contacto</a></li>
-            <li><a href="#faq" class="navbar-link">FAQ</a></li>
-          </ul>
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="#cafes">Cafés</a></li>
+          <li><a href="#quiz">Encuentra tu café</a></li>
+          <li><a href="#origen">Origen</a></li>
+          <li><a href="#preparar">Preparación</a></li>
+          <li><a href="#opiniones">Opiniones</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
 
-          <button id="cart-toggle" class="btn btn-primary btn-sm btn-cart" aria-label="Ver carrito" aria-expanded="false" aria-controls="cart-panel">
-            🛒 Carrito (<span id="cart-count">0</span>)
-          </button>
+      <button id="cart-toggle" class="boton-carrito" type="button" aria-label="Abrir carrito" aria-expanded="false" aria-controls="cart-panel">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </button>
 
-          <button id="nav-hamburger" class="nav-hamburger" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-mobile-menu">
-            <span class="ham-line"></span>
-            <span class="ham-line"></span>
-            <span class="ham-line"></span>
-          </button>
-        </div>
-      </div>
-    </nav>
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </header>
 
-  <!-- MENÚ MÓVIL (drawer oculto por defecto) -->
-  <nav id="nav-mobile-menu" class="nav-mobile" aria-label="Menú móvil" hidden>
-    <ul class="nav-mobile-list" role="list">
-      <li><a href="#inicio"   class="nav-mobile-link">Inicio</a></li>
-      <li><a href="#nosotros" class="nav-mobile-link">Nosotros</a></li>
-      <li><a href="#cafes"    class="nav-mobile-link">Cafés</a></li>
-      <li><a href="./blog.html" class="nav-mobile-link">Blog</a></li>
-      <li><a href="#contacto" class="nav-mobile-link">Contacto</a></li>
-      <li><a href="#faq"      class="nav-mobile-link">FAQ</a></li>
-    </ul>
-    <a href="#cafes" class="nav-mobile-cta" id="nav-mobile-comprar">🛒 Comprar café</a>
-  </nav>
+  <main id="main">
 
-  <!-- MAIN CONTENT -->
-  <main id="main" role="main">
+    <!-- ═════════════════ HERO 3D ═════════════════ -->
+    <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+      <div class="hero-fondo" aria-hidden="true">
+        <svg class="cordillera capa-1" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V250L180 140 330 230 520 60 700 220 860 120 1040 250 1220 90 1440 230V420Z"/></svg>
+        <svg class="cordillera capa-2" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V300L220 190 420 290 640 140 820 280 1010 180 1200 300 1440 200V420Z"/></svg>
+        <svg class="cordillera capa-3" viewBox="0 0 1440 420" preserveAspectRatio="none"><path d="M0 420V340L260 260 470 330 700 230 930 330 1150 260 1440 330V420Z"/></svg>
+        <div class="sol"></div>
+      </div>
 
-    <!-- SECTION 1: HERO -->
-    <section id="inicio" class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title" class="visually-hidden">Café Artesanal 100% Colombiano — El Origen en Cada Taza, Caicedo, Antioquia</h1>
-      <div class="hero-img-wrap">
-        <picture>
-          <source media="(max-width: 767px)" srcset="./assets/images/hero-banner-mobile.jpg">
-          <img
-            src="./assets/images/hero-banner.jpg"
-            alt="Esencia y Taza — El origen en cada taza. Café de especialidad de Caicedo, Antioquia. Origen único, tueste artesanal."
-            class="hero-img"
-            width="2400" height="1018"
-            fetchpriority="high">
-        </picture>
-        <div class="hero-banner-cta">
-          <a href="#cafes" class="btn btn-primary">Ver nuestros cafés</a>
-          <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza,%20quiero%20más%20información" target="_blank" rel="noopener" class="btn btn-secondary">Escríbenos por WhatsApp</a>
+      <div class="contenedor hero-rejilla">
+        <div class="hero-copia">
+          <p class="sobretitulo" data-et="hero-sobretitulo">Caicedo, Antioquia · 2.000 m</p>
+          <h1 id="hero-titulo" class="hero-titulo">El origen<br>en cada taza.</h1>
+          <p class="hero-texto">Café de especialidad de <strong>84,5 puntos</strong>, cultivado a 2.000 metros en el Occidente antioqueño. Caturra, Castillo y Colombia, de tostión media. En grano o molido.</p>
+          <div class="hero-acciones">
+            <a href="#cafes" class="btn btn-primario btn-grande">Elegir mi café</a>
+            <a href="#quiz" class="btn btn-fantasma btn-grande">¿Cuál me conviene?</a>
+          </div>
+          <ul class="sellos" aria-label="Garantías de compra">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Pago seguro Wompi · PSE · Nequi</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Envío a toda Colombia</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9Z"/><path d="M12 7v10"/></svg>Grano o molido</li>
+          </ul>
         </div>
-        <a href="#cafes" class="hero-wm-btn">🛒 Comprar ahora</a>
+
+        <!-- Bolsa en 3D (CSS). Se mueve con el mouse o arrastrándola con el dedo. -->
+        <div class="escena" id="escena" aria-hidden="true">
+          <div class="escena-halo"></div>
+          <div class="bolsa" id="bolsa">
+            <div class="cara cara-frente">
+              <div class="bolsa-sello"></div>
+              <div class="etiqueta">
+                <img src="./assets/images/isotipo.png" alt="" width="78" height="78" class="etiqueta-iso">
+                <p class="etiqueta-marca">ESENCIA &amp; TAZA</p>
+                <p class="etiqueta-nombre">Café Origen Caicedo</p>
+                <ul class="etiqueta-datos">
+                  <li><b>2.000</b> m</li><li><b>84,5</b> pts</li><li>Tostión <b>media</b></li>
+                </ul>
+                <div class="etiqueta-perfil">
+                  <span>Acidez</span><i style="--v:.5"></i>
+                  <span>Dulzor</span><i style="--v:.6"></i>
+                  <span>Cuerpo</span><i style="--v:.8"></i>
+                </div>
+              </div>
+            </div>
+            <div class="cara cara-atras"><p>Caicedo · Antioquia · Colombia</p></div>
+            <div class="cara cara-izq"></div>
+            <div class="cara cara-der"></div>
+            <div class="cara cara-arriba"></div>
+            <div class="cara cara-abajo"></div>
+          </div>
+          <div class="grano g1"></div><div class="grano g2"></div><div class="grano g3"></div>
+          <div class="grano g4"></div><div class="grano g5"></div><div class="grano g6"></div>
+          <div class="grano g7"></div>
+          <div class="vapor"><i></i><i></i><i></i></div>
+          <div class="escena-sombra"></div>
+        </div>
+      </div>
+      <p class="hero-pista" aria-hidden="true">Arrastra la bolsa para girarla</p>
+    </section>
+
+    <!-- ═════════════════ CIFRAS ═════════════════ -->
+    <section class="cifras" aria-label="El café en cifras">
+      <div class="contenedor cifras-rejilla">
+        <div class="cifra"><span class="cifra-num" data-contar="2000" data-miles="1">2.000</span><span class="cifra-txt">metros sobre el nivel del mar</span></div>
+        <div class="cifra"><span class="cifra-num" data-contar="84.5" data-dec="1">84,5</span><span class="cifra-txt">puntos de taza · especialidad desde 80</span></div>
+        <div class="cifra"><span class="cifra-num">3</span><span class="cifra-txt">variedades: Caturra, Castillo y Colombia</span></div>
+        <div class="cifra"><span class="cifra-num" id="cifra-taza">$1.800</span><span class="cifra-txt">por taza en la bolsa de 500 g</span></div>
       </div>
     </section>
 
-    <!-- SECTION 2: ABOUT -->
-    <section id="nosotros" class="section section-origin" aria-labelledby="about-title">
-      <div class="container">
-        <h2 id="about-title">Nuestro Origen</h2>
-        <div class="origin-content">
-          <div class="origin-image">
-            <img src="./assets/images/origen-cafetal.jpg" alt="Cerezas de café maduras en el cafetal — Esencia y Taza, origen Caicedo, Antioquia" loading="lazy" decoding="async" class="origin-img-placeholder">
-          </div>
-          <article class="origin-text">
-            <h3>Caicedo, Antioquia</h3>
-            <p>En las montañas de Caicedo, Antioquia, nuestros cafetales crecen bajo condiciones de altura que dan vida a granos de carácter único.</p>
-            <p>Somos una familia de Santa Rosa de Osos que lleva ese sabor auténtico, sin intermediarios, directo del cafetal a tu mesa. Tostamos en lotes pequeños para que recibas tu café fresco.</p>
+    <!-- ═════════════════ TIENDA ═════════════════ -->
+    <section class="seccion tienda" id="cafes" aria-labelledby="tienda-titulo">
+      <div class="contenedor">
+        <header class="seccion-cabeza">
+          <p class="sobretitulo">La tienda</p>
+          <h2 id="tienda-titulo">Elige tu bolsa</h2>
+          <p class="seccion-intro">Un solo café, cuatro tamaños. Elige grano o molido y mira cuánto te dura.</p>
+        </header>
 
-            <div class="stats">
-              <div class="stat-box">
-                <div class="stat-number">Caicedo</div>
-                <div class="stat-label">Origen del grano</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-number">100%</div>
-                <div class="stat-label">Colombiano</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-number">Fresco</div>
-                <div class="stat-label">Tostado bajo pedido</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-number">Directo</div>
-                <div class="stat-label">Sin intermediarios</div>
-              </div>
+        <div class="consumo" role="group" aria-labelledby="consumo-etq">
+          <span id="consumo-etq" class="consumo-etq">En tu casa toman</span>
+          <div class="paso">
+            <button type="button" class="paso-btn" data-consumo="-1" aria-label="Una taza menos">−</button>
+            <output id="consumo-valor" class="paso-valor" aria-live="polite">2</output>
+            <button type="button" class="paso-btn" data-consumo="1" aria-label="Una taza más">+</button>
+          </div>
+          <span class="consumo-etq">tazas al día</span>
+        </div>
+
+        <div class="productos" id="products-grid">
+          <noscript>
+            <p class="seccion-intro">Para ver precios y comprar en línea activa JavaScript, o
+              <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza,%20quiero%20hacer%20un%20pedido">pídenos por WhatsApp</a>.</p>
+          </noscript>
+        </div>
+
+        <div class="combos" id="combos">
+          <h3 class="combos-titulo">Combos listos <span>al precio de siempre, en un clic</span></h3>
+          <div class="combos-rejilla" id="combos-rejilla"></div>
+        </div>
+
+        <p class="nota-envio" id="nota-envio"></p>
+      </div>
+    </section>
+
+    <!-- ═════════════════ QUIZ ═════════════════ -->
+    <section class="seccion quiz" id="quiz" aria-labelledby="quiz-titulo">
+      <div class="contenedor quiz-caja">
+        <header class="seccion-cabeza">
+          <p class="sobretitulo">En 3 preguntas</p>
+          <h2 id="quiz-titulo">Encuentra tu café</h2>
+          <p class="seccion-intro">Te decimos qué bolsa y qué molienda te convienen, y cuánto te va a durar.</p>
+        </header>
+        <div class="quiz-progreso" aria-hidden="true"><i id="quiz-barra"></i></div>
+        <div id="quiz-pasos" class="quiz-pasos" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ═════════════════ ORIGEN ═════════════════ -->
+    <section class="seccion origen" id="origen" aria-labelledby="origen-titulo">
+      <div class="contenedor origen-rejilla">
+        <div class="origen-visual">
+          <div class="montana3d" id="montana3d" aria-hidden="true">
+            <svg viewBox="0 0 400 260" class="m-capa m-atras"><path d="M0 260 70 150 120 190 205 60 280 175 330 130 400 200V260Z"/></svg>
+            <svg viewBox="0 0 400 260" class="m-capa m-medio"><path d="M0 260 90 175 150 205 230 105 300 200 360 165 400 210V260Z"/></svg>
+            <svg viewBox="0 0 400 260" class="m-capa m-frente"><path d="M0 260 60 215 130 235 210 170 290 230 350 205 400 235V260Z"/></svg>
+            <div class="m-marca"><span>2.000 m</span></div>
+          </div>
+          <figure class="origen-foto">
+            <img src="./assets/images/origen-cafetal.jpg" alt="Cerezas de café maduras en una rama del cafetal" width="1200" height="900" loading="lazy" decoding="async">
+            <figcaption>Cerezas maduras: de aquí sale el grano.</figcaption>
+          </figure>
+        </div>
+
+        <div class="origen-texto">
+          <p class="sobretitulo">El origen</p>
+          <h2 id="origen-titulo">Caicedo, Antioquia</h2>
+          <p class="lectura">Caicedo está en el Occidente antioqueño. Nuestro café crece a 2.000 metros: a esa altura el grano madura despacio y llega a la taza con cuerpo.</p>
+          <p class="lectura">Somos una familia de Santa Rosa de Osos. Desde aquí empacamos y despachamos cada pedido a toda Colombia.</p>
+
+          <div class="ficha" aria-label="Ficha de cata">
+            <h3 class="ficha-titulo">Ficha de taza</h3>
+            <div class="medidor">
+              <svg viewBox="0 0 120 70" class="medidor-svg" aria-hidden="true">
+                <path d="M10 62a50 50 0 0 1 100 0" class="medidor-pista"/>
+                <path d="M10 62a50 50 0 0 1 100 0" class="medidor-valor" id="medidor-valor"/>
+              </svg>
+              <p class="medidor-num"><span id="medidor-num">84,5</span><small>puntos</small></p>
+              <p class="medidor-nota">Escala de 80 a 100: desde 80 es café de especialidad.</p>
             </div>
+            <dl class="barras" id="barras">
+              <div><dt>Acidez</dt><dd><span class="barra" style="--v:.5"></span><b>2,5/5</b></dd></div>
+              <div><dt>Dulzor</dt><dd><span class="barra" style="--v:.6"></span><b>3/5</b></dd></div>
+              <div><dt>Cuerpo</dt><dd><span class="barra" style="--v:.8"></span><b>4/5</b></dd></div>
+            </dl>
+            <ul class="fichas-chips">
+              <li><b>Variedades</b> Caturra · Castillo · Colombia</li>
+              <li><b>Tostión</b> Media</li>
+              <li><b>Altura</b> 2.000 m s. n. m.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════════ PREPARACIÓN ═════════════════ -->
+    <section class="seccion preparar" id="preparar" aria-labelledby="preparar-titulo">
+      <div class="contenedor">
+        <header class="seccion-cabeza">
+          <p class="sobretitulo">Calculadora</p>
+          <h2 id="preparar-titulo">¿Cuánto café le pongo?</h2>
+          <p class="seccion-intro">Elige cómo lo preparas y cuántas tazas. Te damos los gramos y el agua.</p>
+        </header>
+        <div class="calc">
+          <div class="metodos" role="radiogroup" aria-label="Método de preparación" id="metodos"></div>
+          <div class="calc-panel">
+            <div class="calc-tazas">
+              <label for="calc-tazas">Tazas</label>
+              <input type="range" id="calc-tazas" min="1" max="8" value="2">
+              <output id="calc-tazas-v">2</output>
+            </div>
+            <div class="calc-resultado">
+              <div class="calc-dato"><span class="calc-num" id="calc-g">30</span><span class="calc-uni">g de café</span></div>
+              <div class="calc-dato"><span class="calc-num" id="calc-ml">480</span><span class="calc-uni">ml de agua</span></div>
+              <div class="calc-dato"><span class="calc-num" id="calc-cuch">5</span><span class="calc-uni">cucharadas rasas*</span></div>
+            </div>
+            <p class="calc-consejo" id="calc-consejo"></p>
+            <p class="calc-nota">*Una cucharada rasa de café molido pesa unos 6 g. Proporciones de referencia: ajústalas a tu gusto. <a href="./blog/metodos-preparacion.html">Guía completa de métodos →</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════════ OPINIONES (Google) ═════════════════ -->
+    <section class="seccion opiniones" id="opiniones" aria-labelledby="opiniones-titulo">
+      <div class="contenedor opiniones-caja">
+        <div class="opiniones-texto">
+          <p class="sobretitulo">Opiniones</p>
+          <h2 id="opiniones-titulo">¿Ya lo probaste?</h2>
+          <p class="lectura">Cuéntalo en Google. Tu opinión ayuda a que más personas encuentren café de Caicedo cuando buscan <em>Esencia y Taza</em>.</p>
+        </div>
+        <!-- Lo llena resenas-google.js con lo que haya en ET.google -->
+        <div class="opiniones-panel" data-google-resenas></div>
+      </div>
+    </section>
+
+    <!-- ═════════════════ ENVÍOS Y PAGOS ═════════════════ -->
+    <section class="seccion confianza" aria-labelledby="confianza-titulo">
+      <div class="contenedor">
+        <h2 id="confianza-titulo" class="visualmente-oculto">Envíos, pagos y atención</h2>
+        <div class="confianza-rejilla">
+          <article class="tarjeta-confianza">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+            <h3>Envío a toda Colombia</h3>
+            <p id="confianza-envio">$12.000 · gratis desde $120.000. Ciudades principales: 2 a 4 días hábiles.</p>
+          </article>
+          <article class="tarjeta-confianza">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+            <h3>Paga como prefieras</h3>
+            <p>En línea con Wompi (tarjeta, PSE, Nequi) o por WhatsApp con transferencia.</p>
+            <div class="medios" aria-label="Medios de pago"><span>VISA</span><span>Mastercard</span><span>PSE</span><span>Nequi</span></div>
+          </article>
+          <article class="tarjeta-confianza">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Z"/></svg>
+            <h3>Te atiende una persona</h3>
+            <p>Escríbenos por WhatsApp y te responde alguien del equipo, en horario de oficina.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3: PRODUCTS -->
-    <section id="cafes" class="section section-products">
-      <div class="container">
-        <h2>Nuestro Café</h2>
-        <p class="section-subtitle">Café Origen Caicedo, disponible en grano o molido. Elige tu presentación.</p>
-
-        <div class="products-grid" id="products-grid">
-          <!-- Las tarjetas se generan dinámicamente desde main.js (PRESENTACIONES).
-               Sin JavaScript se ve este aviso; los precios no se repiten aquí. -->
-          <noscript>
-            <p class="section-subtitle">Para ver precios y comprar en línea activa JavaScript, o
-              <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza,%20quiero%20hacer%20un%20pedido" target="_blank" rel="noopener">pídenos por WhatsApp</a>.</p>
-          </noscript>
+    <!-- ═════════════════ PREGUNTAS ═════════════════ -->
+    <section class="seccion preguntas" id="preguntas" aria-labelledby="preguntas-titulo">
+      <div class="contenedor preguntas-caja">
+        <header class="seccion-cabeza">
+          <p class="sobretitulo">Antes de pedir</p>
+          <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+        </header>
+        <div class="faq">
+          <details>
+            <summary>¿Grano o molido? ¿Cuál pido?</summary>
+            <p>Si tienes molino, pide <strong>en grano</strong>: guarda mejor el aroma hasta el momento de prepararlo. Si no, pide <strong>molido</strong>, listo para greca, cafetera de goteo o prensa francesa. ¿Dudas? Haz el <a href="#quiz">test de 3 preguntas</a>.</p>
+          </details>
+          <details>
+            <summary>¿Cuánto me dura una bolsa?</summary>
+            <p>Con 15 g por taza: la de 125 g da 8 tazas, la de 250 g da 16 y la de 500 g da 33. La de 2,5 kg, pensada para negocios, da 250 tazas de 10 g. En la tienda puedes poner cuántas tazas toman en casa y te decimos los días.</p>
+          </details>
+          <details>
+            <summary>¿Cuánto cuesta el envío y cuánto tarda?</summary>
+            <p id="faq-envio">El envío cuesta $12.000 a cualquier ciudad de Colombia y es gratis en pedidos desde $120.000. A ciudades principales tarda de 2 a 4 días hábiles desde que confirmamos el pedido; a municipios, de 4 a 6.</p>
+          </details>
+          <details>
+            <summary>¿Cómo pago? ¿Es seguro?</summary>
+            <p>Puedes pagar en línea con Wompi, la pasarela de Bancolombia: tarjeta de crédito o débito, PSE o Nequi. Nosotros no vemos ni guardamos los datos de tu tarjeta. Si prefieres, pide por WhatsApp y paga por transferencia.</p>
+          </details>
+          <details>
+            <summary>¿De dónde viene el café?</summary>
+            <p>De Caicedo, en el Occidente antioqueño, a 2.000 metros. Es una mezcla de las variedades Caturra, Castillo y Colombia, de tostión media, con 84,5 puntos de taza.</p>
+          </details>
+          <details>
+            <summary>¿Venden al por mayor o para negocios?</summary>
+            <p>Sí. La bolsa de 2,5 kg es para cafeterías, restaurantes y oficinas, con envío gratis. Para volúmenes mayores, <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza%2C%20quiero%20informaci%C3%B3n%20para%20mi%20negocio" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</p>
+          </details>
+          <details>
+            <summary>¿Puedo cambiar o devolver mi pedido?</summary>
+            <p>Si tu pedido llega en mal estado o no es lo que pediste, escríbenos dentro de los 5 días siguientes a la entrega. Las condiciones están en los <a href="./terminos.html">términos y condiciones</a>.</p>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 5: CONTACT -->
-    <section id="contacto" class="section section-contact">
-      <div class="container">
-
-        <div class="contact-intro">
-          <h2>Contáctanos</h2>
-          <p>Te atendemos personalmente. Escríbenos por cualquier canal.</p>
+    <!-- ═════════════════ CONTACTO ═════════════════ -->
+    <section class="seccion contacto" id="contacto" aria-labelledby="contacto-titulo">
+      <div class="contenedor contacto-rejilla">
+        <div>
+          <p class="sobretitulo">Hablemos</p>
+          <h2 id="contacto-titulo">¿Te ayudamos con tu pedido?</h2>
+          <p class="lectura">Pedidos especiales, regalos de empresa o una duda sobre la molienda: escríbenos.</p>
+          <div class="canales">
+            <a class="canal canal-wa" id="canal-wa" href="https://wa.me/573022573244" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Z"/></svg>
+              <span><b>WhatsApp</b><small data-et="telefono">+57 302 257 3244</small></span>
+            </a>
+            <a class="canal" id="canal-correo" href="mailto:comercial@esenciaytaza.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+              <span><b>Correo</b><small data-et="correo">comercial@esenciaytaza.com</small></span>
+            </a>
+            <a class="canal" id="canal-tel" href="tel:+573022573244">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.4 2.1L9.1 9.7a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.4c.8.3 1.7.6 2.6.7a2 2 0 0 1 1.7 2Z"/></svg>
+              <span><b>Teléfono</b><small data-et="telefono">+57 302 257 3244</small></span>
+            </a>
+          </div>
+          <dl class="horario" id="horario"></dl>
         </div>
 
-        <div class="contact-layout">
-
-          <!-- Formulario -->
-          <div class="contact-card">
-            <div class="contact-card-header">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-              <span>Escríbenos un mensaje</span>
-            </div>
-            <form id="contact-form" class="contact-form" novalidate>
-              <div class="form-group">
-                <label for="cf-nombre">Nombre</label>
-                <input id="cf-nombre" name="Nombre" type="text" placeholder="Tu nombre completo" required maxlength="100" autocomplete="name">
-              </div>
-              <div class="form-group">
-                <label for="cf-email">Correo electrónico</label>
-                <input id="cf-email" name="Correo" type="email" placeholder="tu@correo.com" required maxlength="120" autocomplete="email">
-              </div>
-              <div class="form-group">
-                <label for="cf-mensaje">Mensaje o pedido</label>
-                <textarea id="cf-mensaje" name="Mensaje" rows="4" placeholder="Cuéntanos qué necesitas…" required maxlength="2000"></textarea>
-              </div>
-              <button type="submit" class="btn-enviar">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                Enviar a nuestro correo
-              </button>
-              <p class="form-nota">Se abrirá tu app de correo con el mensaje listo para enviar.</p>
-            </form>
-          </div>
-
-          <!-- Canales directos -->
-          <div class="contact-canales">
-            <p class="canales-titulo">O contáctanos directo</p>
-
-            <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza,%20quiero%20hacer%20un%20pedido" target="_blank" rel="noopener" class="canal-item canal-wa">
-              <span class="canal-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
-              </span>
-              <span class="canal-texto">
-                <strong>WhatsApp</strong>
-                <small>+57 302 257 3244</small>
-              </span>
-              <svg class="canal-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </a>
-
-            <a href="mailto:comercial@esenciaytaza.com" class="canal-item canal-mail">
-              <span class="canal-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
-              </span>
-              <span class="canal-texto">
-                <strong>Correo electrónico</strong>
-                <small>comercial@esenciaytaza.com</small>
-              </span>
-              <svg class="canal-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </a>
-
-            <a href="tel:+573022573244" class="canal-item canal-tel">
-              <span class="canal-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 3.1 4.2 2 2 0 0 1 5.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.6a2 2 0 0 1-.4 2.1L9.1 9.7a16 16 0 0 0 6.2 6.2l1.3-1.3a2 2 0 0 1 2.1-.4c.8.3 1.7.6 2.6.7A2 2 0 0 1 22 16.9z"/></svg>
-              </span>
-              <span class="canal-texto">
-                <strong>Teléfono</strong>
-                <small>+57 302 257 3244</small>
-              </span>
-              <svg class="canal-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-            </a>
-
-            <div class="contact-horario">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>
-                Lun–Vie: 8:00 am – 12:30 pm / 1:30 pm – 5:00 pm<br>
-                Sábado: 8:00 am – 2:00 pm
-              </span>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 5: FAQ -->
-    <section id="faq" class="section section-faq" aria-labelledby="faq-title">
-      <div class="container">
-        <h2 id="faq-title">Preguntas Frecuentes</h2>
-        <p class="section-subtitle">Todo lo que necesitas saber antes de tu primer pedido.</p>
-
-        <div class="faq-list">
-
-          <details class="faq-item">
-            <summary class="faq-pregunta">¿Cuál es la diferencia entre café en grano y café molido?</summary>
-            <div class="faq-respuesta">
-              <p>El café <strong>en grano</strong> conserva mejor sus aromas y sabores hasta el momento de preparación — ideal si tienes molino en casa o en tu cafetería. El café <strong>molido</strong> está listo para usar directamente en tu método favorito (prensa francesa, goteo, espresso). Lo molemos justo antes de enviarlo para que llegue lo más fresco posible.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-pregunta">¿Cuánto tarda el envío a mi ciudad?</summary>
-            <div class="faq-respuesta">
-              <p>A las principales ciudades de Colombia (Medellín, Bogotá, Cali, Barranquilla) el envío tarda entre <strong>2 y 4 días hábiles</strong> desde que confirmamos tu pedido. A municipios y zonas apartadas puede tomar 4–6 días. El envío cuesta <strong>$12.000</strong> a cualquier ciudad de Colombia y es <strong>gratis en pedidos desde $120.000</strong>; lo ves sumado en el carrito antes de pagar.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-pregunta">¿De dónde viene el café de Esencia y Taza?</summary>
-            <div class="faq-respuesta">
-              <p>Nuestro café crece en los cafetales de <strong>Caicedo, Antioquia</strong>, un municipio de altura donde las condiciones de suelo y clima producen granos de carácter único. Somos una familia de <strong>Santa Rosa de Osos</strong> que lleva ese sabor directo del árbol a tu taza, sin intermediarios, tostando en lotes pequeños bajo pedido.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary class="faq-pregunta">¿Puedo hacer pedidos al por mayor o para negocios?</summary>
-            <div class="faq-respuesta">
-              <p>¡Claro! Tenemos la presentación de <strong>2.5 kg</strong> pensada para cafeterías, restaurantes y negocios. También podemos coordinar pedidos de mayor volumen con tueste personalizado. Escríbenos por WhatsApp al <a href="https://wa.me/573022573244" target="_blank" rel="noopener">+57 302 257 3244</a> y con gusto te asesoramos.</p>
-            </div>
-          </details>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- NEWSLETTER -->
-    <section class="section-newsletter" aria-labelledby="newsletter-title">
-      <div class="newsletter-inner">
-        <span class="newsletter-tag">Novedades</span>
-        <h2 id="newsletter-title">Mantente al tanto de nuestros cafés</h2>
-        <p>Recibe por WhatsApp cuando haya cosechas nuevas, lotes especiales o descuentos exclusivos.</p>
-        <form class="newsletter-form" id="newsletter-form" novalidate>
-          <div class="newsletter-row">
-            <input type="text"  id="nl-nombre"   name="nombre"   placeholder="Tu nombre"          required maxlength="80"  autocomplete="given-name">
-            <input type="tel"   id="nl-telefono" name="telefono" placeholder="WhatsApp (Colombia)" required maxlength="20" inputmode="tel" pattern="\+?[0-9]{7,15}" autocomplete="tel">
-          </div>
-          <button type="submit" class="newsletter-submit">Quiero enterarme primero ☕</button>
+        <form class="novedades" id="newsletter-form" novalidate>
+          <h3>Novedades por WhatsApp</h3>
+          <p>Te escribimos cuando haya cosecha nueva, combos de temporada o descuentos. Nada más.</p>
+          <label for="nl-nombre">Tu nombre</label>
+          <input type="text" id="nl-nombre" name="nombre" required maxlength="80" autocomplete="given-name">
+          <label for="nl-telefono">Tu WhatsApp</label>
+          <input type="tel" id="nl-telefono" name="telefono" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="300 123 4567">
+          <p class="campo-error" id="nl-error" role="alert"></p>
+          <button type="submit" class="btn btn-primario">Quiero enterarme</button>
+          <small>Se abre WhatsApp con el mensaje listo. Puedes salirte cuando quieras.</small>
         </form>
-        <p class="newsletter-nota">Sin spam. Solo avisamos cuando hay algo que vale la pena.</p>
       </div>
     </section>
-
   </main>
 
-  <!-- FOOTER -->
-  <footer role="contentinfo" class="footer">
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-column">
-          <img src="./assets/images/isotipo-claro.png" alt="Esencia y Taza — Café artesanal de Caicedo, Antioquia" class="footer-logo" loading="lazy" decoding="async">
-          <h3>Esencia y Taza</h3>
-          <p>Café artesanal cultivado en Caicedo, Antioquia, por una familia de Santa Rosa de Osos.</p>
-          <address>
-            Santa Rosa de Osos, Antioquia<br>
-            <a href="tel:+573022573244">+57 302 257 3244</a><br>
-            <a href="mailto:comercial@esenciaytaza.com">comercial@esenciaytaza.com</a>
-          </address>
-        </div>
-
-        <div class="footer-column">
-          <h4>Navegación</h4>
-          <ul role="list">
-            <li><a href="#nosotros">Nosotros</a></li>
-            <li><a href="#cafes">Cafés</a></li>
-            <li><a href="./blog.html">Blog</a></li>
-            <li><a href="#contacto">Contacto</a></li>
-            <li><a href="#faq">Preguntas frecuentes</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-column">
-          <h4>Síguenos</h4>
-          <div class="footer-redes">
-            <a href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1" fill="currentColor"/></svg>
-            </a>
-            <a href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
-            </a>
-          </div>
-          <p class="footer-handle">@esenciaytazacafe</p>
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="./assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="#cafes">Cafés</a></li>
+          <li><a href="#combos">Combos</a></li>
+          <li><a href="#quiz">Encuentra tu café</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a id="red-ig" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a id="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
         </div>
       </div>
-
-      <div class="footer-legal">
-        <a href="./privacidad.html" class="legal-link">Política de privacidad</a>
-        <span class="legal-sep">·</span>
-        <a href="./terminos.html" class="legal-link">Términos y condiciones</a>
-      </div>
-
-      <div class="footer-medios" aria-label="Medios de pago aceptados">
-        <span class="footer-medios-label">Medios de pago</span>
-        <div class="footer-medios-icons">
-          <span class="medio-pago">VISA</span>
-          <span class="medio-pago">Mastercard</span>
-          <span class="medio-pago">PSE</span>
-          <span class="medio-pago">Nequi</span>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <div class="footer-bottom-contacto">
-          <a href="mailto:comercial@esenciaytaza.com">comercial@esenciaytaza.com</a>
-          <span>·</span>
-          <a href="tel:+573022573244">+57 302 257 3244</a>
-        </div>
-        <p class="footer-bottom-copy">
-          &copy; <span id="anio"></span> Esencia y Taza — Café artesanal de origen.
-          Santa Rosa de Osos, Antioquia, Colombia.
-        </p>
-      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span id="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a></p>
     </div>
   </footer>
 
-  <!-- CARRITO (panel lateral) -->
-  <div id="cart-overlay" class="cart-overlay"></div>
-  <aside id="cart-panel" class="cart-panel" aria-label="Carrito de compras">
-    <div class="cart-header">
-      <h3>Tu pedido</h3>
-      <div class="cart-header-btns">
-        <button id="cart-vaciar" class="cart-vaciar" aria-label="Vaciar carrito" title="Vaciar carrito" hidden>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="3 6 5 6 21 6"/>
-            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-            <path d="M10 11v6M14 11v6"/>
-            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-          </svg>
-        </button>
-        <button id="cart-close" class="cart-close" aria-label="Cerrar carrito">×</button>
-      </div>
+  <!-- Barra de compra fija (celular) -->
+  <div class="barra-compra" id="barra-compra" hidden>
+    <button type="button" class="barra-compra-carrito" id="barra-carrito">
+      <span id="barra-cantidad">0</span> · <strong id="barra-total">$0</strong>
+    </button>
+    <a href="#cafes" class="btn btn-primario" id="barra-cta">Comprar café</a>
+  </div>
+
+  <a class="wa-flotante" id="wa-flotante" href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+
+  <!-- ═════════════════ CARRITO ═════════════════ -->
+  <div id="cart-overlay" class="velo"></div>
+  <aside id="cart-panel" class="carrito" aria-label="Carrito de compras" aria-hidden="true">
+    <div class="carrito-cabeza">
+      <h2>Tu pedido</h2>
+      <button id="cart-vaciar" class="carrito-vaciar" type="button" hidden>Vaciar</button>
+      <button id="cart-close" class="cerrar" type="button" aria-label="Cerrar carrito">×</button>
     </div>
-    <div id="cart-items" class="cart-items"></div>
-    <div class="cart-footer">
-      <div class="cart-total-row cart-envio-row">
-        <span>Envío</span>
-        <span id="cart-envio">—</span>
-      </div>
-      <div class="cart-total-row">
-        <span>Total</span>
-        <strong id="cart-total">$0</strong>
-      </div>
-      <button id="cart-pagar" class="btn-pagar" disabled>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+    <div class="envio-meta" id="envio-meta">
+      <p id="envio-meta-texto">Envío gratis desde $120.000</p>
+      <div class="envio-barra"><i id="envio-barra"></i></div>
+    </div>
+    <div id="cart-items" class="carrito-items"></div>
+    <div id="cart-sugerencia" class="carrito-sugerencia" hidden></div>
+    <div class="carrito-pie">
+      <div class="fila-total"><span>Subtotal</span><span id="cart-subtotal">$0</span></div>
+      <div class="fila-total"><span>Envío</span><span id="cart-envio">—</span></div>
+      <div class="fila-total fila-total-grande"><span>Total</span><strong id="cart-total">$0</strong></div>
+      <button id="cart-pagar" class="btn btn-primario btn-bloque" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
         Pagar en línea
       </button>
-      <button id="cart-checkout" class="btn-checkout" disabled>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2z"/></svg>
+      <button id="cart-checkout" class="btn btn-wa btn-bloque" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2Z"/></svg>
         Pedir por WhatsApp
       </button>
-      <p class="cart-nota">Envío a toda Colombia: $12.000, gratis desde $120.000. Pago en línea seguro con Wompi (Bancolombia).</p>
+      <p class="carrito-nota">Pago seguro con Wompi (Bancolombia): tarjeta, PSE o Nequi.</p>
     </div>
   </aside>
 
-  <!-- BOTÓN SCROLL TO TOP -->
-  <button id="scroll-top" class="scroll-top" aria-label="Volver al inicio" hidden>↑</button>
-
-  <!-- BARRA FLOTANTE DE REDES (visible siempre) -->
-  <div class="redes-flotantes" aria-label="Redes sociales">
-    <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza" target="_blank" rel="noopener" class="flot flot-wa" aria-label="WhatsApp">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
-    </a>
-    <a href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" class="flot flot-ig" aria-label="Instagram">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1" fill="#fff"/></svg>
-    </a>
-    <a href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" class="flot flot-tt" aria-label="TikTok">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
-    </a>
-  </div>
-
-  <!-- MODAL CHECKOUT (datos de envío + factura) -->
-  <div id="checkout-overlay" class="co-overlay" hidden aria-modal="true" role="dialog" aria-label="Datos de envío">
-    <div class="co-modal">
-      <button id="co-close" class="co-close" aria-label="Cerrar">✕</button>
-      <h2 class="co-title">Datos de envío y factura</h2>
-      <p class="co-subtitle">Los necesitamos para entregar tu café y emitir el comprobante.</p>
+  <!-- ═════════════════ CHECKOUT ═════════════════ -->
+  <div id="checkout-overlay" class="modal-velo" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="co-titulo">
+      <button id="co-close" class="cerrar" type="button" aria-label="Cerrar">×</button>
+      <h2 class="modal-titulo" id="co-titulo">¿A dónde te lo enviamos?</h2>
+      <p class="modal-sub">Con estos datos despachamos tu café y emitimos el comprobante.</p>
+      <ol class="pasos-compra" aria-label="Pasos de la compra">
+        <li class="hecho">Carrito</li><li class="actual">Envío</li><li>Pago</li>
+      </ol>
 
       <form id="co-form" novalidate autocomplete="on">
-
-        <!-- DATOS PERSONALES -->
-        <fieldset class="co-fieldset">
-          <legend class="co-legend">Datos del cliente</legend>
-          <div class="co-field">
-            <label for="co-nombre">Nombre completo *</label>
-            <input id="co-nombre" name="nombre" type="text" placeholder="Ej: María García López" required autocomplete="name">
+        <fieldset>
+          <legend>Tus datos</legend>
+          <div class="campo">
+            <label for="co-nombre">Nombre completo</label>
+            <input id="co-nombre" name="nombre" type="text" required autocomplete="name" maxlength="100">
           </div>
-          <div class="co-row2">
-            <div class="co-field">
-              <label for="co-email">Correo electrónico *</label>
-              <input id="co-email" name="email" type="email" placeholder="tu@correo.com" required autocomplete="email">
+          <div class="fila2">
+            <div class="campo">
+              <label for="co-email">Correo</label>
+              <input id="co-email" name="email" type="email" required autocomplete="email" maxlength="120" inputmode="email">
             </div>
-            <div class="co-field">
-              <label for="co-tel">Teléfono / Celular *</label>
-              <input id="co-tel" name="telefono" type="tel" placeholder="300 123 4567" required autocomplete="tel">
+            <div class="campo">
+              <label for="co-tel">Celular</label>
+              <input id="co-tel" name="telefono" type="tel" required autocomplete="tel" maxlength="20" inputmode="tel" placeholder="300 123 4567">
             </div>
           </div>
         </fieldset>
 
-        <!-- DIRECCIÓN DE ENVÍO -->
-        <fieldset class="co-fieldset">
-          <legend class="co-legend">Dirección de envío</legend>
-          <div class="co-row2">
-            <div class="co-field">
-              <label for="co-depto">Departamento *</label>
+        <fieldset>
+          <legend>Dirección de envío</legend>
+          <div class="fila2">
+            <div class="campo">
+              <label for="co-depto">Departamento</label>
               <select id="co-depto" name="departamento" required autocomplete="address-level1">
-                <option value="">Seleccionar…</option>
-                <option>Antioquia</option><option>Atlántico</option><option>Bogotá D.C.</option>
-                <option>Bolívar</option><option>Boyacá</option><option>Caldas</option>
-                <option>Caquetá</option><option>Casanare</option><option>Cauca</option>
-                <option>Cesar</option><option>Chocó</option><option>Córdoba</option>
-                <option>Cundinamarca</option><option>Guainía</option><option>Guaviare</option>
-                <option>Huila</option><option>La Guajira</option><option>Magdalena</option>
-                <option>Meta</option><option>Nariño</option><option>Norte de Santander</option>
-                <option>Putumayo</option><option>Quindío</option><option>Risaralda</option>
-                <option>San Andrés y Providencia</option><option>Santander</option>
-                <option>Sucre</option><option>Tolima</option><option>Valle del Cauca</option>
-                <option>Vaupés</option><option>Vichada</option><option>Arauca</option><option>Amazonas</option>
+                <option value="">Elige…</option>
+                <option>Amazonas</option><option>Antioquia</option><option>Arauca</option><option>Atlántico</option>
+                <option>Bogotá D.C.</option><option>Bolívar</option><option>Boyacá</option><option>Caldas</option>
+                <option>Caquetá</option><option>Casanare</option><option>Cauca</option><option>Cesar</option>
+                <option>Chocó</option><option>Córdoba</option><option>Cundinamarca</option><option>Guainía</option>
+                <option>Guaviare</option><option>Huila</option><option>La Guajira</option><option>Magdalena</option>
+                <option>Meta</option><option>Nariño</option><option>Norte de Santander</option><option>Putumayo</option>
+                <option>Quindío</option><option>Risaralda</option><option>San Andrés y Providencia</option>
+                <option>Santander</option><option>Sucre</option><option>Tolima</option><option>Valle del Cauca</option>
+                <option>Vaupés</option><option>Vichada</option>
               </select>
             </div>
-            <div class="co-field">
-              <label for="co-ciudad">Ciudad / Municipio *</label>
-              <input id="co-ciudad" name="ciudad" type="text" placeholder="Ej: Medellín" required autocomplete="address-level2">
+            <div class="campo">
+              <label for="co-ciudad">Ciudad o municipio</label>
+              <input id="co-ciudad" name="ciudad" type="text" required autocomplete="address-level2" maxlength="80">
             </div>
           </div>
-          <div class="co-field">
-            <label for="co-dir">Dirección *</label>
-            <input id="co-dir" name="direccion" type="text" placeholder="Ej: Calle 10 # 5-23, Barrio El Centro" required autocomplete="street-address">
+          <div class="campo">
+            <label for="co-dir">Dirección</label>
+            <input id="co-dir" name="direccion" type="text" required autocomplete="street-address" maxlength="160" placeholder="Calle 10 # 5-23, barrio">
           </div>
-          <div class="co-field">
-            <label for="co-comp">Apartamento / Casa / Referencia</label>
-            <input id="co-comp" name="complemento" type="text" placeholder="Ej: Apto 301, Torre B">
+          <div class="campo">
+            <label for="co-comp">Apartamento, casa o referencia <span class="opcional">(opcional)</span></label>
+            <input id="co-comp" name="complemento" type="text" maxlength="120">
           </div>
         </fieldset>
 
-        <!-- FACTURA ELECTRÓNICA -->
-        <fieldset class="co-fieldset">
-          <legend class="co-legend">Factura electrónica</legend>
-          <label class="co-toggle">
+        <fieldset>
+          <legend>Factura electrónica</legend>
+          <label class="interruptor">
             <input id="co-req-factura" type="checkbox" name="factura">
-            <span>Requiero factura electrónica</span>
+            <span>Necesito factura electrónica</span>
           </label>
-          <div id="co-factura-fields" class="co-factura-fields" hidden>
-            <div class="co-row2">
-              <div class="co-field">
-                <label for="co-tipo-doc">Tipo de documento *</label>
-                <select id="co-tipo-doc" name="tipoDoc" autocomplete="off">
-                  <option value="">Seleccionar…</option>
+          <div id="co-factura-fields" hidden>
+            <div class="fila2">
+              <div class="campo">
+                <label for="co-tipo-doc">Tipo de documento</label>
+                <select id="co-tipo-doc" name="tipoDoc">
+                  <option value="">Elige…</option>
                   <option value="CC">Cédula de ciudadanía</option>
                   <option value="NIT">NIT</option>
                   <option value="CE">Cédula de extranjería</option>
                   <option value="PAS">Pasaporte</option>
                 </select>
               </div>
-              <div class="co-field">
-                <label for="co-num-doc">Número de documento *</label>
-                <input id="co-num-doc" name="numeroDoc" type="text" placeholder="Sin puntos ni guiones" autocomplete="off">
+              <div class="campo">
+                <label for="co-num-doc">Número</label>
+                <input id="co-num-doc" name="numeroDoc" type="text" inputmode="numeric" maxlength="20" placeholder="Sin puntos ni guiones">
               </div>
             </div>
-            <div class="co-field" id="co-razon-field" hidden>
-              <label for="co-razon">Razón social *</label>
-              <input id="co-razon" name="razonSocial" type="text" placeholder="Nombre de la empresa">
+            <div class="campo" id="co-razon-field" hidden>
+              <label for="co-razon">Razón social</label>
+              <input id="co-razon" name="razonSocial" type="text" maxlength="120">
             </div>
           </div>
         </fieldset>
 
-        <!-- RESUMEN PEDIDO -->
-        <div class="co-resumen">
+        <p class="campo-error" id="co-error" role="alert"></p>
+        <div class="resumen-pago">
           <span>Total a pagar</span>
           <strong id="co-total-resumen">$0</strong>
         </div>
-
-        <!-- BOTONES -->
-        <div class="co-actions">
-          <button type="submit" id="co-btn-pagar" class="co-btn co-btn-pagar" data-metodo="wompi">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-            Pagar en línea
-          </button>
-          <button type="submit" id="co-btn-wa" class="co-btn co-btn-wa" data-metodo="whatsapp">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2z"/></svg>
-            Pedir por WhatsApp
-          </button>
+        <div class="modal-acciones">
+          <button type="submit" id="co-btn-pagar" class="btn btn-primario btn-bloque" data-metodo="wompi">Pagar en línea con Wompi</button>
+          <button type="submit" id="co-btn-wa" class="btn btn-wa btn-bloque" data-metodo="whatsapp">Pedir por WhatsApp</button>
         </div>
-
+        <p class="modal-legal">Al continuar aceptas la <a href="./privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (Ley 1581 de 2012). Solo usamos tus datos para este pedido.</p>
       </form>
     </div>
   </div>
 
-  <!-- POPUP BIENVENIDA -->
-  <div id="popup-overlay" class="popup-overlay" hidden>
-    <div class="popup-card" role="dialog" aria-modal="true" aria-label="Bienvenida Esencia y Taza">
-      <!-- Imagen del flyer como fondo completo -->
-      <img data-src="./assets/images/popup-promo.jpg"
-           alt="Café artesanal Esencia y Taza — Promoción de bienvenida, café de origen Caicedo Antioquia"
-           class="popup-img-full"
-           width="600" height="434"
-           decoding="async">
-      <!-- Área transparente sobre la X del flyer -->
-      <button id="popup-close" class="popup-hit-x" aria-label="Cerrar"></button>
-      <!-- Área transparente sobre el botón naranja del flyer -->
-      <a href="#cafes" id="popup-cta" class="popup-hit-btn" aria-label="Pruébalo Ahora"></a>
-    </div>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- BANNER COOKIES / PRIVACIDAD (Ley 1581 + GDPR) -->
-  <div id="cookie-banner" class="cookie-banner" role="alertdialog" aria-label="Aviso de privacidad" hidden>
-    <div class="cookie-content">
-      <p>
-        <strong>Usamos datos mínimos</strong> para gestionar tus pedidos (nombre, correo, dirección de envío)
-        y solo cuando nos haces un pedido. Cómo los tratamos y cómo ejercer tus derechos está en nuestra
-        <a href="./privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a> —
-        Ley 1581 de 2012.
-      </p>
-      <div class="cookie-btns">
-        <button id="cookie-aceptar" class="cookie-btn cookie-btn--ok">Entendido</button>
-        <a href="./privacidad.html" class="cookie-btn cookie-btn--info">Más información</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Scripts -->
-  <script src="./assets/js/main.js?v=20261021c" defer></script>
-<script src="./assets/js/resenas-google.js?v=20261021" defer></script>
+  <script src="./assets/js/config.js?v=55dfb725" defer></script>
+  <script src="./assets/js/main.js?v=042035f7" defer></script>
+  <script src="./assets/js/efectos3d.js?v=e4ea33c4" defer></script>
+  <script src="./assets/js/resenas-google.js?v=7b7c4d1d" defer></script>
 </body>
 </html>

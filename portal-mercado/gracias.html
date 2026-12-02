@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pedido confirmado — Esencia y Taza</title>
-  <meta name="description" content="Confirmacion de pedido en Esencia y Taza. Gracias por tu compra de cafe de origen Caicedo, Antioquia.">
+  <meta name="description" content="Confirmación de pedido en Esencia y Taza. Gracias por tu compra de café de origen Caicedo, Antioquia.">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://esenciaytaza.com/gracias.html">
   <meta property="og:type" content="website">
@@ -13,22 +13,23 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/images/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/images/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
+    @font-face { font-family: 'Jost'; font-weight: 500 700; font-display: swap; src: url('./assets/fonts/jost-medium.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('./assets/fonts/inter-regular.woff2') format('woff2'); }
+    @font-face { font-family: 'Inter'; font-weight: 600 800; font-display: swap; src: url('./assets/fonts/inter-semibold.woff2') format('woff2'); }
     :root {
-      --cafe:   #3D2817;
-      --gold:   #C8962E;
-      --cream:  #FAF5EE;
-      --text:   #2C1A0E;
-      --medium: #6B4226;
+      --cafe:   #3B2214;
+      --gold:   #D89B2B;
+      --cream:  #FAF7F2;
+      --text:   #3B2214;
+      --medium: #6F5A46;
       --green:  #2E7D32;
       --radius: 12px;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
     body {
-      font-family: 'Source Sans Pro', sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       background: var(--cream);
       color: var(--text);
       min-height: 100vh;
@@ -43,7 +44,7 @@
       margin-bottom: 2rem; text-decoration: none; color: var(--cafe);
     }
     .gr-header img { height: 44px; }
-    .gr-header span { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; }
+    .gr-header span { font-family: 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; font-size: 1.3rem; font-weight: 700; }
 
     /* Card */
     .gr-card {
@@ -64,7 +65,7 @@
     }
     .gr-status.pending { background: #E65100; }
     .gr-status-icon { font-size: 3rem; line-height: 1; margin-bottom: 0.5rem; }
-    .gr-status h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 0.3rem; }
+    .gr-status h1 { font-family: 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; font-size: 1.6rem; margin-bottom: 0.3rem; }
     .gr-status p  { font-size: 0.95rem; opacity: .9; }
 
     /* Body */
@@ -126,6 +127,20 @@
       .gr-status h1 { font-size: 1.3rem; }
       .gr-body { padding: 1.1rem; }
     }
+
+    /* Reseñas de Google (resenas-google.js) y recordatorio de recompra */
+    .resena-google { margin-top: 1.4rem; padding: 1.1rem; border-radius: var(--radius); background: #FFF8EC; border: 1px solid #EAD9BF; text-align: center; }
+    .resena-google > p { font-size: .92rem; margin-bottom: .8rem; color: var(--medium); }
+    .g-panel { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+    .g-nota { display: flex; align-items: center; gap: .7rem; }
+    .g-num { font-family: 'Jost', sans-serif; font-size: 2.2rem; }
+    .g-estrellas { --p: 100%; position: relative; display: inline-block; color: #E2D2BA; letter-spacing: 2px; font-size: 1.2rem; }
+    .g-estrellas::before { content: '★★★★★'; position: absolute; inset: 0; width: var(--p); overflow: hidden; color: var(--gold); }
+    .g-meta, .g-aviso { font-size: .8rem; color: var(--medium); }
+    .g-boton { display: inline-flex; align-items: center; gap: .6rem; padding: .75rem 1.2rem; border-radius: 999px; background: #fff; color: var(--cafe); font-weight: 700; text-decoration: none; border: 1px solid #E6D8C4; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .g-boton.secundario { box-shadow: none; background: none; }
+    .g-logo { width: 20px; height: 20px; }
+    .gr-btn-recordar { background: #FFF8EC; color: var(--cafe); border: 1px solid #EAD9BF; }
   </style>
 </head>
 <body>
@@ -192,6 +207,9 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2z"/></svg>
         Confirmar por WhatsApp
       </a>
+      <a id="gr-btn-recordar" href="#" class="gr-btn gr-btn-recordar" target="_blank" rel="noopener noreferrer" hidden>
+        ⏰ <span id="gr-recordar-txt">Avísenme cuando se me esté acabando</span>
+      </a>
       <button type="button" class="gr-btn gr-btn-print">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         Imprimir / Guardar comprobante
@@ -207,7 +225,8 @@
   Para dudas escríbenos a <strong>comercial@esenciaytaza.com</strong> o al WhatsApp.
 </p>
 
-<script src="./assets/js/gracias.js?v=20261021b" defer></script>
-<script src="./assets/js/resenas-google.js?v=20261021" defer></script>
+<script src="./assets/js/config.js?v=55dfb725" defer></script>
+<script src="./assets/js/gracias.js?v=b464ca53" defer></script>
+<script src="./assets/js/resenas-google.js?v=7b7c4d1d" defer></script>
 </body>
 </html>

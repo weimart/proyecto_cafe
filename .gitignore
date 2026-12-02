@@ -20,3 +20,6 @@ entregas/
 *.zip
 .env
 .claude/settings.local.json
+
+# Salida de herramientas/web/auditar.js (capturas)
+herramientas/web/salida/

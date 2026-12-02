@@ -1,868 +1,742 @@
 /* ============================================================================
-   ESENCIA Y TAZA - MAIN.JS (versión de mercado)
-   Productos dinámicos + carrito funcional (preparado para Wompi)
-   =========================================================================== */
+   ESENCIA Y TAZA — main.js (v3)
+   Tienda: catálogo, combos, carrito, test «Encuentra tu café», calculadora de
+   preparación y pago (Wompi / WhatsApp). Todos los datos salen de config.js
+   (window.ET). Los efectos 3D están aparte, en efectos3d.js.
 
-const WHATSAPP = '573022573244';
+   Contrato con el servidor (backend/pedidos.gs), NO cambiarlo sin cambiar allá:
+     POST text/plain JSON { accion:'nuevo_pedido', metodo:'wompi'|'whatsapp',
+       items:[{tamano:'250 g', tipo:'En grano', cantidad:N}], datos del cliente,
+       token } → para Wompi responde { ok, firma, montoEnCentavos, referencia, total }
+   El servidor recalcula precios y envío: lo de aquí solo se MUESTRA.
+   ============================================================================ */
+(function () {
+  'use strict';
+  var ET = window.ET;
+  if (!ET) { console.error('Falta config.js'); return; }
 
-const PEDIDOS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwVbUa59Zlb-pD5dsLEKqw4AnnKBQdvQI3YhVgRAl4ZUwEC-hxhzafSXsrcJIB2FwU/exec';
-
-// Token compartido con los Apps Script. NO es un secreto (viaja en este JS público);
-// solo sirve para que los endpoints rechacen bots y peticiones directas triviales.
-// Debe coincidir con CLIENT_TOKEN en pedidos.gs.
-const CLIENT_TOKEN = 'et_cli_v1_9f3a2b7c1d';
-
-// ── Utilidades de seguridad ──────────────────────────────────────────────────
-// Escapa caracteres peligrosos antes de insertar texto en HTML.
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
-  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-));
-// Quita caracteres de control (incluye CR/LF, que permiten inyección de cabeceras en mailto:).
-const limpiarTexto = (s, max) => String(s == null ? '' : s)
-  .replace(/\p{Cc}+/gu, ' ')
-  .trim()
-  .slice(0, max || 500);
-
-// El monto y la firma de integridad los calcula pedidos.gs (no el navegador).
-const WOMPI = {
-  publicKey  : 'pub_prod_i8kgq0AwhbR6ZGuKKrvH1Nh6Fq8EnXZn',
-  currency   : 'COP'
-};
-
-// Envío. Aquí solo se usa para MOSTRARLO: el que se cobra lo calcula
-// pedidos.gs (ENVIO). Si cambias la regla, cámbiala en los dos sitios.
-const ENVIO = { tarifa: 12000, gratisDesde: 120000 };
-const costoEnvio = (subtotal) => (subtotal >= ENVIO.gratisDesde ? 0 : ENVIO.tarifa);
-
-// ── Catálogo: Café Origen Caicedo, presentaciones (grano o molido) ─────────
-const PRESENTACIONES = [
-  { id: '125g',  tamano: '125 g',  precio: 20000,
-    desc: 'Ideal para descubrir el perfil de taza de Caicedo. Cuerpo alto, dulzor medio y acidez media, con tueste medio. Perfecto en espresso o prensa francesa.',
-    tueste: 'Tueste medio', uso: 'Ideal para probar' },
-  { id: '250g',  tamano: '250 g',  precio: 33000,
-    desc: 'Para tu consumo diario de café en casa. Tueste medio que realza la dulzura natural del grano de altura, ideal para espresso, V60 o prensa francesa.',
-    tueste: 'Tueste medio', uso: 'Consumo diario' },
-  { id: '500g',  tamano: '500 g',  precio: 60000, destacado: true,
-    desc: 'El favorito de nuestros clientes. Abastece el consumo semanal de tu hogar con granos seleccionados de Caicedo, tostados bajo pedido a precio justo.',
-    tueste: 'Tueste medio', uso: 'Consumo semanal' },
-  { id: '2500g', tamano: '2.5 kg', precio: 199999,
-    desc: 'Para cafeterías, restaurantes y familias grandes. Lote artesanal tostado bajo pedido con precio mayorista y la misma calidad de origen Caicedo.',
-    tueste: 'Tueste medio', uso: 'Negocios y cafeterías' }
-];
-
-const formatoCOP = (v) => '$' + v.toLocaleString('es-CO');
-
-// ============================================================================
-// MÓDULO: Carrito
-// ============================================================================
-const Cart = (() => {
-  let items = []; // { key, nombre, tamano, tipo, precio, cantidad }
-
-  // El carrito se guarda en el navegador para que no se pierda al recargar,
-  // salir de la página o cancelar en Wompi. Caduca a los 7 días. Al cargarlo
-  // se toman los precios actuales de PRESENTACIONES, no los guardados.
-  const CLAVE = 'et_carrito';
-  const DURACION_MS = 7 * 24 * 60 * 60 * 1000;
-  const guardar = () => {
-    try {
-      if (items.length) localStorage.setItem(CLAVE, JSON.stringify({ items, _exp: Date.now() + DURACION_MS }));
-      else localStorage.removeItem(CLAVE);
-    } catch (_) { /* sin almacenamiento: el carrito vive solo en esta página */ }
+  // ── Utilidades ─────────────────────────────────────────────────────────────
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
   };
-  const cargar = () => {
-    try {
-      const datos = JSON.parse(localStorage.getItem(CLAVE) || 'null');
-      if (!datos || !Array.isArray(datos.items) || !(datos._exp > Date.now())) {
-        localStorage.removeItem(CLAVE);
-        return;
+  // Quita caracteres de control (CR/LF permiten inyectar cabeceras en mailto:)
+  var limpiar = function (s, max) {
+    return String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]+/g, ' ').trim().slice(0, max || 300);
+  };
+  var cop = ET.cop;
+  var guardarLS = function (k, v) { try { localStorage.setItem(k, v); } catch (_) {} };
+  var leerLS = function (k) { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var foto = function (id) { return './assets/images/product-' + id + '.jpg'; };
+
+  // ── Datos de contacto en la página (desde config) ─────────────────────────
+  var Datos = {
+    init: function () {
+      var c = ET.contacto;
+      $$('[data-et="telefono"]').forEach(function (e) { e.textContent = c.telefonoVisible; });
+      $$('[data-et="correo"]').forEach(function (e) { e.textContent = c.correo; });
+      $$('[data-et="ciudad"]').forEach(function (e) { e.textContent = c.ciudad; });
+      $$('[data-et="usuario"]').forEach(function (e) { e.textContent = ET.redes.usuario; });
+      $$('[data-et-tel]').forEach(function (e) { e.textContent = c.telefonoVisible; e.href = 'tel:+' + c.whatsapp; });
+      $$('[data-et-correo]').forEach(function (e) { e.textContent = c.correo; e.href = 'mailto:' + c.correo; });
+      var wa = ET.wa(c.mensajeWhatsApp);
+      ['#canal-wa', '#wa-flotante'].forEach(function (s) { var e = $(s); if (e) e.href = wa; });
+      var tel = $('#canal-tel'); if (tel) tel.href = 'tel:+' + c.whatsapp;
+      var mail = $('#canal-correo'); if (mail) mail.href = 'mailto:' + c.correo;
+      var ig = $('#red-ig'); if (ig) ig.href = ET.redes.instagram;
+      var tt = $('#red-tt'); if (tt) tt.href = ET.redes.tiktok;
+
+      var h = $('#horario');
+      if (h) h.innerHTML = ET.horarios.map(function (x) { return '<dt>' + esc(x.dias) + '</dt><dd>' + esc(x.texto) + '</dd>'; }).join('');
+
+      var e = ET.envio, txtEnvio = 'Envío a toda Colombia: ' + cop(e.tarifa) + ', gratis desde ' + cop(e.gratisDesde) + '.';
+      var ne = $('#nota-envio'); if (ne) ne.textContent = txtEnvio + ' Ciudades principales: ' + e.diasCiudades + '; municipios: ' + e.diasMunicipios + '.';
+      var ce = $('#confianza-envio'); if (ce) ce.textContent = cop(e.tarifa) + ' · gratis desde ' + cop(e.gratisDesde) + '. Ciudades principales: ' + e.diasCiudades + '.';
+      var fe = $('#faq-envio');
+      if (fe) fe.textContent = 'El envío cuesta ' + cop(e.tarifa) + ' a cualquier ciudad de Colombia y es gratis en pedidos desde ' + cop(e.gratisDesde) +
+        '. A ciudades principales tarda ' + e.diasCiudades + ' desde que confirmamos el pedido; a municipios, ' + e.diasMunicipios + '.';
+      var p500 = ET.producto('500g'), ct = $('#cifra-taza');
+      if (p500 && ct) ct.textContent = cop(ET.precioTaza(p500));
+      var anio = $('#anio'); if (anio) anio.textContent = new Date().getFullYear();
+    }
+  };
+
+  // ── Barra de avisos (ET.avisos) ────────────────────────────────────────────
+  var Aviso = {
+    init: function () {
+      // La barra viene visible en el HTML (con un texto de respaldo) para que
+      // la página no salte al cargar; aquí se pone el aviso vigente o se oculta.
+      var a = ET.avisoVigente(), bar = $('#aviso');
+      if (!bar) return;
+      if (!a) { bar.hidden = true; return; }
+      var clave = 'et_aviso_' + a.id;
+      try { if (sessionStorage.getItem(clave)) { bar.hidden = true; return; } } catch (_) {}
+      $('#aviso-texto').textContent = a.texto;
+      var en = $('#aviso-enlace');
+      if (a.enlace && a.accion) { en.href = a.enlace; en.textContent = a.accion + ' →'; } else en.remove();
+      $('#aviso-cerrar').addEventListener('click', function () {
+        bar.hidden = true;
+        try { sessionStorage.setItem(clave, '1'); } catch (_) {}
+      });
+    }
+  };
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  var Toast = (function () {
+    var t, timer;
+    var mostrar = function (msg, accion, fn) {
+      t = t || $('#toast');
+      if (!t) return;
+      t.innerHTML = '';
+      var s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+      if (accion) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = accion;
+        b.addEventListener('click', function () { ocultar(); fn && fn(); });
+        t.appendChild(b);
       }
-      items = datos.items.map((i) => {
-        const pres = PRESENTACIONES.find(p => p.tamano === i.tamano);
-        const tipo = i.tipo === 'Molido' ? 'Molido' : 'En grano';
-        const cantidad = Math.min(99, parseInt(i.cantidad, 10) || 0);
-        if (!pres || cantidad < 1) return null;
-        return { key: `${pres.tamano}-${tipo}`, nombre: 'Café Origen Caicedo',
-                 tamano: pres.tamano, tipo, precio: pres.precio, cantidad };
-      }).filter(Boolean);
-    } catch (_) { items = []; }
-  };
-  cargar();
+      t.classList.add('visible');
+      clearTimeout(timer); timer = setTimeout(ocultar, 4200);
+    };
+    var ocultar = function () { if (t) t.classList.remove('visible'); };
+    return { mostrar: mostrar };
+  })();
 
-  const add = (tamano, tipo, precio) => {
-    const key = `${tamano}-${tipo}`;
-    const exist = items.find(i => i.key === key);
-    if (exist) {
-      exist.cantidad = Math.min(99, exist.cantidad + 1);
-    } else {
-      items.push({ key, nombre: 'Café Origen Caicedo', tamano, tipo, precio, cantidad: 1 });
-    }
-    render();
-  };
-
-  const cambiarCantidad = (key, delta) => {
-    const it = items.find(i => i.key === key);
-    if (!it) return;
-    it.cantidad = Math.min(99, it.cantidad + delta);
-    if (it.cantidad <= 0) items = items.filter(i => i.key !== key);
-    render();
+  // Grano que vuela desde el botón hasta el carrito
+  var volarAlCarrito = function (origen) {
+    var destino = $('#cart-toggle');
+    if (reducido || !origen || !destino) return;
+    var a = origen.getBoundingClientRect(), b = destino.getBoundingClientRect();
+    var g = document.createElement('span'); g.className = 'grano-volador';
+    document.body.appendChild(g);
+    var x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+    var anim = g.animate([
+      { transform: 'translate(' + x0 + 'px,' + y0 + 'px) rotate(0deg) scale(1)' },
+      { transform: 'translate(' + ((x0 + x1) / 2) + 'px,' + (Math.min(y0, y1) - 140) + 'px) rotate(260deg) scale(1.3)', offset: .5 },
+      { transform: 'translate(' + x1 + 'px,' + y1 + 'px) rotate(520deg) scale(.4)' }
+    ], { duration: 750, easing: 'cubic-bezier(.3,.6,.4,1)' });
+    g.style.left = '-9px'; g.style.top = '-12px';
+    anim.onfinish = function () {
+      g.remove();
+      destino.classList.remove('salta'); void destino.offsetWidth; destino.classList.add('salta');
+    };
   };
 
-  const subtotal = () => items.reduce((s, i) => s + i.precio * i.cantidad, 0);
-  const envio    = () => (items.length ? costoEnvio(subtotal()) : 0);
-  const total    = () => subtotal() + envio();
-  const totalItems = () => items.reduce((s, i) => s + i.cantidad, 0);
+  // ── Carrito ────────────────────────────────────────────────────────────────
+  var Cart = (function () {
+    var items = []; // { key, nombre, tamano, tipo, precio, cantidad, id }
+    var CLAVE = 'et_carrito', DURACION = 7 * 24 * 3600 * 1000;
+    var tipos = ET.molienda.map(function (m) { return m.id; });
 
-  // Al abrir, el foco pasa al panel; al cerrar, vuelve al botón que lo abrió,
-  // para que quien navega con teclado o lector de pantalla no se pierda.
-  let focoPrevio = null;
-  const abrir = () => {
-    const panel = document.getElementById('cart-panel');
-    if (!panel || panel.classList.contains('abierto')) return;
-    focoPrevio = document.activeElement;
-    panel.classList.add('abierto');
-    document.getElementById('cart-overlay')?.classList.add('visible');
-    document.getElementById('cart-toggle')?.setAttribute('aria-expanded', 'true');
-    document.getElementById('cart-close')?.focus();
-  };
-  const cerrar = (devolverFoco = true) => {
-    const panel = document.getElementById('cart-panel');
-    if (!panel || !panel.classList.contains('abierto')) return;
-    panel.classList.remove('abierto');
-    document.getElementById('cart-overlay')?.classList.remove('visible');
-    document.getElementById('cart-toggle')?.setAttribute('aria-expanded', 'false');
-    if (devolverFoco && focoPrevio && document.contains(focoPrevio)) focoPrevio.focus();
-    focoPrevio = null;
-  };
+    var guardar = function () {
+      if (items.length) guardarLS(CLAVE, JSON.stringify({ items: items, _exp: Date.now() + DURACION }));
+      else { try { localStorage.removeItem(CLAVE); } catch (_) {} }
+    };
+    // Al cargar se toman los precios ACTUALES del catálogo, no los guardados.
+    var cargar = function () {
+      try {
+        var d = JSON.parse(leerLS(CLAVE) || 'null');
+        if (!d || !Array.isArray(d.items) || !(d._exp > Date.now())) return;
+        items = d.items.map(function (i) {
+          var p = ET.producto(i.tamano);
+          var tipo = tipos.indexOf(i.tipo) >= 0 ? i.tipo : ET.moliendaPorDefecto;
+          var cant = Math.min(99, parseInt(i.cantidad, 10) || 0);
+          if (!p || cant < 1) return null;
+          return { key: p.tamano + '-' + tipo, id: p.id, nombre: ET.cafe.nombre, tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cant };
+        }).filter(Boolean);
+      } catch (_) { items = []; }
+    };
+    cargar();
 
-  const render = () => {
-    guardar();
+    var add = function (id, tipo, cantidad, silencioso) {
+      var p = ET.producto(id); if (!p) return;
+      tipo = tipos.indexOf(tipo) >= 0 ? tipo : ET.moliendaPorDefecto;
+      cantidad = cantidad || 1;
+      var key = p.tamano + '-' + tipo;
+      var ex = items.filter(function (i) { return i.key === key; })[0];
+      if (ex) ex.cantidad = Math.min(99, ex.cantidad + cantidad);
+      else items.push({ key: key, id: p.id, nombre: ET.cafe.nombre, tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cantidad });
+      render();
+      if (!silencioso) Toast.mostrar('Agregaste café ' + p.tamano + ' ' + tipo.toLowerCase() + '.', 'Ver carrito', abrir);
+    };
+    var cambiar = function (key, delta) {
+      var it = items.filter(function (i) { return i.key === key; })[0]; if (!it) return;
+      it.cantidad = Math.min(99, it.cantidad + delta);
+      if (it.cantidad <= 0) items = items.filter(function (i) { return i.key !== key; });
+      render();
+    };
+    var subtotal = function () { return items.reduce(function (s, i) { return s + i.precio * i.cantidad; }, 0); };
+    var envio = function () { return items.length ? ET.costoEnvio(subtotal()) : 0; };
+    var total = function () { return subtotal() + envio(); };
+    var unidades = function () { return items.reduce(function (s, i) { return s + i.cantidad; }, 0); };
 
-    // Badge del botón del carrito
-    const badge = document.getElementById('cart-count');
-    if (badge) badge.textContent = totalItems();
-
-    // Basurero: visible solo cuando hay items
-    const btnVaciar = document.getElementById('cart-vaciar');
-    if (btnVaciar) {
-      if (items.length === 0) btnVaciar.setAttribute('hidden', '');
-      else btnVaciar.removeAttribute('hidden');
-    }
-
-    // Lista de items en el panel
-    const cont = document.getElementById('cart-items');
-    const totalEl = document.getElementById('cart-total');
-    if (!cont) return;
-
-    if (items.length === 0) {
-      cont.innerHTML = '<p class="cart-vacio">Tu carrito está vacío.<br>Agrega tu café favorito ☕</p>';
-      if (totalEl) totalEl.textContent = formatoCOP(0);
-      const envioVacio = document.getElementById('cart-envio');
-      if (envioVacio) envioVacio.textContent = '—';
-      document.getElementById('cart-checkout')?.setAttribute('disabled', 'true');
-      document.getElementById('cart-pagar')?.setAttribute('disabled', 'true');
-      return;
-    }
-
-    cont.innerHTML = items.map(i => `
-      <div class="cart-item">
-        <div class="cart-item-info">
-          <strong>${esc(i.nombre)}</strong>
-          <span>${esc(i.tamano)} · ${esc(i.tipo)}</span>
-          <span class="cart-item-precio">${formatoCOP(i.precio)} c/u</span>
-        </div>
-        <div class="cart-item-qty">
-          <button class="qty-btn" data-key="${esc(i.key)}" data-delta="-1">−</button>
-          <span>${Number(i.cantidad) || 0}</span>
-          <button class="qty-btn" data-key="${esc(i.key)}" data-delta="1">+</button>
-        </div>
-      </div>
-    `).join('');
-
-    const envioEl = document.getElementById('cart-envio');
-    if (envioEl) {
-      const e = envio();
-      envioEl.textContent = e ? formatoCOP(e) : 'Gratis';
-    }
-    if (totalEl) totalEl.textContent = formatoCOP(total());
-    document.getElementById('cart-checkout')?.removeAttribute('disabled');
-    document.getElementById('cart-pagar')?.removeAttribute('disabled');
-
-    cont.querySelectorAll('.qty-btn').forEach(b => {
-      b.addEventListener('click', () =>
-        cambiarCantidad(b.getAttribute('data-key'), parseInt(b.getAttribute('data-delta'))));
-    });
-  };
-
-  const vaciar = () => {
-    if (items.length === 0) return;
-    items = [];
-    render();
-  };
-
-  return { add, abrir, cerrar, render, vaciar,
-           subtotalActual: subtotal,
-           envioActual: envio,
-           totalActual: total,
-           itemsActuales: () => [...items] };
-})();
-
-// ============================================================================
-// MÓDULO: Productos (tarjetas dinámicas con placeholder visual)
-// ============================================================================
-const Products = (() => {
-  const render = () => {
-    const grid = document.getElementById('products-grid');
-    if (!grid) return;
-
-    grid.innerHTML = PRESENTACIONES.map(p => `
-      <article class="product-card${p.destacado ? ' product-card--destacado' : ''}" data-tipo="En grano">
-        <div class="product-visual">
-          <img src="./assets/images/product-${p.id}.jpg"
-               alt="Café Origen Caicedo ${p.tamano} — Esencia y Taza"
-               class="product-visual-img"
-               loading="lazy" decoding="async" width="400" height="220">
-          <span class="product-visual-tamano" aria-hidden="true">${p.tamano}</span>
-          ${p.destacado ? '<span class="product-flag">⭐ Más pedido</span>' : ''}
-        </div>
-        <div class="product-body">
-          <p class="product-origin">Caicedo · Antioquia</p>
-          <h3 class="product-title">Café Origen Caicedo ${p.tamano}</h3>
-          <p class="product-desc">${p.desc}</p>
-          <div class="product-tags">
-            <span class="product-tag">${p.tueste}</span>
-            <span class="product-tag product-tag--uso">${p.uso}</span>
-          </div>
-          <div class="product-tipo-group" role="group" aria-label="Tipo de molienda">
-            <button type="button" class="tipo-pill tipo-pill--active" data-tipo="En grano" aria-pressed="true">En grano</button>
-            <button type="button" class="tipo-pill" data-tipo="Molido" aria-pressed="false">Molido</button>
-          </div>
-          <div class="product-action">
-            <div class="product-pricing">
-              <span class="product-price">${formatoCOP(p.precio)}</span>
-              <span class="product-size-label">${p.tamano}</span>
-            </div>
-            <button class="btn-add-card"
-                    data-tamano="${p.tamano}">
-              + Añadir
-            </button>
-          </div>
-        </div>
-      </article>
-    `).join('');
-
-    grid.querySelectorAll('.tipo-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        const card = pill.closest('.product-card');
-        card.querySelectorAll('.tipo-pill').forEach(p => { p.classList.remove('tipo-pill--active'); p.setAttribute('aria-pressed', 'false'); });
-        pill.classList.add('tipo-pill--active');
-        pill.setAttribute('aria-pressed', 'true');
-        card.dataset.tipo = pill.dataset.tipo;
-      });
-    });
-
-    grid.querySelectorAll('.btn-add-card').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const card = btn.closest('.product-card');
-        const tamano = btn.getAttribute('data-tamano');
-        const tipo = card.dataset.tipo || 'En grano';
-        // Precio siempre desde PRESENTACIONES (fuente autoritativa), no desde el DOM
-        const pres = PRESENTACIONES.find(p => p.tamano === tamano);
-        if (!pres) return;
-        Cart.add(tamano, tipo, pres.precio);
-        CartToast.show(`Café ${tamano}`);
-        btn.textContent = '✓ Añadido';
-        setTimeout(() => { btn.textContent = '+ Añadir'; }, 1500);
-      });
-    });
-  };
-
-  return { render };
-})();
-
-// ============================================================================
-// MÓDULO: CartToast — notificación al añadir al carrito
-// ============================================================================
-const CartToast = (() => {
-  let timer;
-
-  const _crear = () => {
-    const t = document.createElement('div');
-    t.id = 'cart-toast';
-    t.className = 'cart-toast';
-    t.setAttribute('role', 'status');
-    t.setAttribute('aria-live', 'polite');
-    t.innerHTML = `
-      <div class="ct-info">
-        <span class="ct-check" aria-hidden="true">✓</span>
-        <span class="ct-msg"></span>
-      </div>
-      <div class="ct-actions">
-        <button class="ct-seguir">Seguir comprando</button>
-        <button class="ct-ver">Ver carrito →</button>
-      </div>`;
-    document.body.appendChild(t);
-    t.querySelector('.ct-seguir').addEventListener('click', hide);
-    t.querySelector('.ct-ver').addEventListener('click', () => { hide(); Cart.abrir(); });
-    return t;
-  };
-
-  const show = (nombre) => {
-    const t = document.getElementById('cart-toast') || _crear();
-    t.querySelector('.ct-msg').textContent = `${nombre} añadido al carrito`;
-    t.classList.add('cart-toast--visible');
-    clearTimeout(timer);
-    timer = setTimeout(hide, 4500);
-  };
-
-  const hide = () => {
-    clearTimeout(timer);
-    document.getElementById('cart-toast')?.classList.remove('cart-toast--visible');
-  };
-
-  return { show, hide };
-})();
-
-// ============================================================================
-// MÓDULO: Navegación
-// ============================================================================
-const Navigation = (() => {
-  const _cerrarMovil = () => {
-    const menu = document.getElementById('nav-mobile-menu');
-    const btn  = document.getElementById('nav-hamburger');
-    menu?.setAttribute('hidden', '');
-    btn?.classList.remove('is-open');
-    btn?.setAttribute('aria-expanded', 'false');
-  };
-
-  const init = () => {
-    const header = document.querySelector('.header');
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 100) header?.classList.add('sticky');
-      else header?.classList.remove('sticky');
-    }, { passive: true });
-
-    // Hamburguesa
-    const hamburger = document.getElementById('nav-hamburger');
-    const mobileMenu = document.getElementById('nav-mobile-menu');
-    const _abrirMovil = () => {
-      // Posicionar el drawer exactamente debajo del header real
-      const headerH = document.querySelector('.header')?.offsetHeight || 60;
-      mobileMenu.style.top = headerH + 'px';
-      mobileMenu.removeAttribute('hidden');
-      hamburger.classList.add('is-open');
-      hamburger.setAttribute('aria-expanded', 'true');
+    var focoPrevio = null;
+    var abrir = function () {
+      var panel = $('#cart-panel'); if (!panel || panel.classList.contains('abierto')) return;
+      focoPrevio = document.activeElement;
+      var t = $('#toast'); if (t) t.classList.remove('visible');
+      panel.classList.add('abierto'); panel.setAttribute('aria-hidden', 'false');
+      $('#cart-overlay').classList.add('visible');
+      $('#cart-toggle').setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      setTimeout(function () { $('#cart-close').focus(); }, 50);
+    };
+    var cerrar = function (devolver) {
+      var panel = $('#cart-panel'); if (!panel || !panel.classList.contains('abierto')) return;
+      panel.classList.remove('abierto'); panel.setAttribute('aria-hidden', 'true');
+      $('#cart-overlay').classList.remove('visible');
+      $('#cart-toggle').setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      if (devolver !== false && focoPrevio && document.contains(focoPrevio)) focoPrevio.focus();
+      focoPrevio = null;
     };
 
-    hamburger?.addEventListener('click', () => {
-      const isOpen = !mobileMenu.hasAttribute('hidden');
-      if (isOpen) _cerrarMovil();
-      else _abrirMovil();
-    });
-
-    // Cerrar menú móvil al pulsar cualquier enlace dentro
-    mobileMenu?.querySelectorAll('a').forEach(a => {
-      a.addEventListener('click', _cerrarMovil);
-    });
-
-    // Cerrar menú móvil al hacer scroll
-    window.addEventListener('scroll', () => {
-      if (!mobileMenu?.hasAttribute('hidden')) _cerrarMovil();
-    }, { passive: true });
-
-    // IntersectionObserver: resalta el link activo al scrollear
-    const navLinks = document.querySelectorAll('.navbar-link[href^="#"]');
-    const sections = document.querySelectorAll('section[id]');
-    if (sections.length && navLinks.length) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            navLinks.forEach(l => l.classList.remove('navbar-link--active'));
-            const active = document.querySelector(`.navbar-link[href="#${entry.target.id}"]`);
-            active?.classList.add('navbar-link--active');
-          }
-        });
-      }, { threshold: 0.35, rootMargin: '-60px 0px -35% 0px' });
-      sections.forEach(s => observer.observe(s));
-    }
-
-    // Click en link del nav desktop también cierra el menú móvil
-    document.querySelectorAll('.navbar-link').forEach(link => {
-      link.addEventListener('click', () => {
-        document.querySelectorAll('.navbar-link').forEach(l => l.classList.remove('navbar-link--active'));
-        link.classList.add('navbar-link--active');
-        _cerrarMovil();
-      });
-    });
-  };
-  return { init, cerrarMovil: _cerrarMovil };
-})();
-
-// ============================================================================
-// MÓDULO: Año dinámico
-// ============================================================================
-const AnioDinamico = {
-  init() {
-    const s = document.getElementById('anio');
-    if (s) s.textContent = new Date().getFullYear();
-  }
-};
-
-// ============================================================================
-// MÓDULO: Formulario de contacto
-// ============================================================================
-const ContactForm = (() => {
-  const EMAIL = 'comercial@esenciaytaza.com';
-
-  const mostrarError = (id, msg) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.style.borderColor = '#e53e3e';
-    let err = el.parentNode.querySelector('.field-error');
-    if (!err) {
-      err = document.createElement('span');
-      err.className = 'field-error';
-      el.parentNode.appendChild(err);
-    }
-    err.textContent = msg;
-  };
-
-  const limpiarErrores = () => {
-    document.querySelectorAll('.field-error').forEach(e => e.remove());
-    ['cf-nombre','cf-email','cf-mensaje'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.borderColor = '';
-    });
-  };
-
-  const init = () => {
-    const form = document.getElementById('contact-form');
-    if (!form) return;
-
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      limpiarErrores();
-
-      // Límites de longitud + saneo de caracteres de control (evita URLs gigantes
-      // y la inyección de cabeceras vía CR/LF en el enlace mailto:).
-      const nombre  = limpiarTexto(document.getElementById('cf-nombre')?.value,  100);
-      const correo  = limpiarTexto(document.getElementById('cf-email')?.value,   120);
-      const mensaje = limpiarTexto(document.getElementById('cf-mensaje')?.value, 2000);
-
-      let valido = true;
-      if (!nombre)  { mostrarError('cf-nombre',  'Por favor ingresa tu nombre.');          valido = false; }
-      if (!correo)  { mostrarError('cf-email',   'Por favor ingresa tu correo.');          valido = false; }
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) {
-        mostrarError('cf-email', 'Ingresa un correo válido.'); valido = false;
-      }
-      if (!mensaje) { mostrarError('cf-mensaje', 'Por favor escribe tu mensaje o pedido.'); valido = false; }
-      if (!valido) return;
-
-      const asunto = encodeURIComponent('Mensaje desde esenciaytaza.com');
-      const cuerpo = encodeURIComponent(`Nombre: ${nombre}\nCorreo: ${correo}\n\nMensaje:\n${mensaje}`);
-      const mailtoUrl = `mailto:${EMAIL}?subject=${asunto}&body=${cuerpo}`;
-
-      const waTexto = encodeURIComponent(`Hola Esencia y Taza, soy ${nombre} (${correo}).\n\n${mensaje}`);
-      const waUrl   = `https://wa.me/573022573244?text=${waTexto}`;
-
-      // Abrir cliente de correo
-      window.open(mailtoUrl, '_self');
-
-      // Mostrar fallback WhatsApp inmediatamente — se construye por DOM (sin innerHTML)
-      // para que ningún dato del formulario pueda alterar el marcado.
-      const nota = form.querySelector('.form-nota');
-      if (nota) {
-        nota.textContent = '✓ Si no se abrió tu correo, ';
-        const a = document.createElement('a');
-        a.href = waUrl;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.className = 'nota-wa';
-        a.textContent = 'envíanos el mensaje por WhatsApp';
-        nota.appendChild(a);
-        nota.appendChild(document.createTextNode('.'));
-        nota.classList.add('form-nota--ok');
-      }
-    });
-  };
-
-  return { init };
-})();
-
-// ============================================================================
-// MÓDULO: Popup bienvenida
-// ============================================================================
-const Popup = (() => {
-  const init = () => {
-    const overlay = document.getElementById('popup-overlay');
-    const btnClose = document.getElementById('popup-close');
-    const btnCta   = document.getElementById('popup-cta');
-    if (!overlay) return;
-
-    if (sessionStorage.getItem('et_popup_ok')) return;
-
-    setTimeout(() => {
-      // Cargar imagen justo antes de mostrar (evita descarga al inicio de página)
-      const img = overlay.querySelector('img[data-src]');
-      if (img) { img.src = img.dataset.src; }
-      overlay.removeAttribute('hidden');
-    }, 1200);
-
-    const cerrar = () => {
-      overlay.setAttribute('hidden', '');
-      sessionStorage.setItem('et_popup_ok', '1');
+    // Sugerencia honesta para llegar al envío gratis: la bolsa más barata que
+    // alcanza el umbral, y cuánto cuesta de más frente a pagar el envío.
+    var sugerencia = function () {
+      var st = subtotal(), falta = ET.envio.gratisDesde - st;
+      if (!items.length || falta <= 0) return null;
+      var opciones = ET.catalogo.filter(function (p) { return p.precio >= falta && p.gramos <= 500; })
+        .sort(function (a, b) { return a.precio - b.precio; });
+      var p = opciones[0];
+      if (!p || p.precio - ET.envio.tarifa > 40000) return null;
+      var tipo = items[items.length - 1].tipo;
+      return { p: p, tipo: tipo, extra: p.precio - ET.envio.tarifa };
     };
 
-    btnClose?.addEventListener('click', cerrar);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) cerrar(); });
-    btnCta?.addEventListener('click', cerrar);
-  };
-  return { init };
-})();
+    var render = function () {
+      guardar();
+      var n = unidades(), st = subtotal(), en = envio(), tt = total();
+      var badge = $('#cart-count'); if (badge) badge.textContent = n;
+      var bc = $('#barra-cantidad'); if (bc) bc.textContent = n + (n === 1 ? ' bolsa' : ' bolsas');
+      var bt = $('#barra-total'); if (bt) bt.textContent = cop(tt);
+      var vac = $('#cart-vaciar'); if (vac) vac.hidden = !items.length;
 
-// ============================================================================
-// MÓDULO: Checkout — formulario de envío + factura
-// ============================================================================
-const Checkout = (() => {
-  let _metodo = 'wompi'; // 'wompi' | 'whatsapp'
+      // Meta de envío gratis
+      var meta = $('#envio-meta'), mt = $('#envio-meta-texto'), barra = $('#envio-barra');
+      if (meta) {
+        var falta = ET.envio.gratisDesde - st;
+        meta.classList.toggle('gratis', items.length > 0 && falta <= 0);
+        if (!items.length) mt.innerHTML = 'Envío gratis en pedidos desde <b>' + cop(ET.envio.gratisDesde) + '</b>';
+        else if (falta > 0) mt.innerHTML = 'Te faltan <b>' + cop(falta) + '</b> para el envío gratis';
+        else mt.textContent = '¡Tu envío es gratis! 🎉';
+        barra.style.width = Math.min(100, st / ET.envio.gratisDesde * 100) + '%';
+      }
 
-  const abrir = (metodo) => {
-    _metodo = metodo || 'wompi';
-    const overlay = document.getElementById('checkout-overlay');
-    if (!overlay) return;
-    // Actualizar total visible
-    const total = Cart.totalActual ? Cart.totalActual() : 0;
-    const el = document.getElementById('co-total-resumen');
-    const envio = Cart.envioActual ? Cart.envioActual() : 0;
-    if (el) el.textContent = '$' + total.toLocaleString('es-CO') + ' COP'
-      + (envio ? ` (incluye envío ${formatoCOP(envio)})` : ' (envío gratis)');
-    overlay.removeAttribute('hidden');
-    Cart.cerrar(false);
-    overlay.querySelector('#co-nombre')?.focus();
-  };
-
-  const cerrar = () => {
-    document.getElementById('checkout-overlay')?.setAttribute('hidden', '');
-  };
-
-  // Pedido por WhatsApp: no esperamos respuesta. keepalive evita que el
-  // navegador corte el envío al pasar a gracias.html.
-  const _guardarEnScript = (payload) => {
-    if (!PEDIDOS_SCRIPT_URL) return;
-    fetch(PEDIDOS_SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      keepalive: true,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...payload, token: CLIENT_TOKEN })
-    }).catch(() => {});
-  };
-
-  // Pago en línea: registra el pedido y espera el monto y la firma que calcula
-  // el servidor. text/plain evita la petición previa (preflight) de CORS, que
-  // Apps Script no admite.
-  const _registrarParaPago = async (payload) => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
-    try {
-      const res = await fetch(PEDIDOS_SCRIPT_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, token: CLIENT_TOKEN }),
-        signal: controller.signal
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const json = await res.json();
-      if (!json.ok || !json.firma || !json.montoEnCentavos) throw new Error(json.error || 'Respuesta incompleta');
-      return json;
-    } finally {
-      clearTimeout(timeout);
-    }
-  };
-
-  const init = () => {
-    const overlay = document.getElementById('checkout-overlay');
-    const form    = document.getElementById('co-form');
-    if (!overlay || !form) return;
-
-    // Cerrar modal
-    document.getElementById('co-close')?.addEventListener('click', cerrar);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) cerrar(); });
-
-    // Toggle factura
-    const chkFactura  = document.getElementById('co-req-factura');
-    const factFields  = document.getElementById('co-factura-fields');
-    const tipoDocSel  = document.getElementById('co-tipo-doc');
-    const razonField  = document.getElementById('co-razon-field');
-    chkFactura?.addEventListener('change', () => {
-      factFields.hidden = !chkFactura.checked;
-    });
-    tipoDocSel?.addEventListener('change', () => {
-      razonField.hidden = tipoDocSel.value !== 'NIT';
-    });
-
-    // Determinar qué botón se pulsó
-    form.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-metodo]');
-      if (btn) _metodo = btn.dataset.metodo;
-    });
-
-    // Envío del formulario
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!_validar(form)) return;
-
-      const data = new FormData(form);
-      const items = Cart.itemsActuales ? Cart.itemsActuales() : [];
-      const total = Cart.totalActual  ? Cart.totalActual()  : 0;
-
-      const lineasProducto = items.map(i =>
-        `• ${i.cantidad}x Café Origen Caicedo ${i.tamano} (${i.tipo}) — $${(i.precio * i.cantidad).toLocaleString('es-CO')}`
-      ).join('\n');
-      const envio = Cart.envioActual ? Cart.envioActual() : 0;
-      const lineaEnvio = `• Envío — ${envio ? formatoCOP(envio) : 'gratis'}`;
-
-      const referencia = 'ET-' + Date.now() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
-      const idPedido   = referencia;
-
-      const pedido = {
-        accion      : 'nuevo_pedido',
-        idPedido,
-        referencia,
-        metodo      : _metodo,
-        productos   : lineasProducto + '\n' + lineaEnvio,
-        envio,
-        total,       // solo para mostrar; el servidor recalcula el que se cobra
-        items,
-        nombre      : data.get('nombre').trim(),
-        email       : data.get('email').trim(),
-        telefono    : data.get('telefono').trim(),
-        departamento: data.get('departamento'),
-        ciudad      : data.get('ciudad').trim(),
-        direccion   : data.get('direccion').trim(),
-        complemento : data.get('complemento').trim(),
-        factura     : chkFactura.checked,
-        tipoDoc     : data.get('tipoDoc') || '',
-        numeroDoc   : data.get('numeroDoc').trim(),
-        razonSocial : data.get('razonSocial')?.trim() || '',
-      };
-
-      // Guardar en sessionStorage para gracias.html (solo esta pestaña; caduca a los 30 min)
-      const guardarLocal = () => {
-        try {
-          const payload = { ...pedido, _exp: Date.now() + 30 * 60 * 1000 };
-          sessionStorage.setItem('et_pedido_pendiente', JSON.stringify(payload));
-        } catch (_) { /* sin almacenamiento: gracias.html muestra lo básico */ }
-      };
-
-      if (_metodo === 'whatsapp') {
-        guardarLocal();
-        _guardarEnScript(pedido);
-        cerrar();
-        let msg = `Hola Esencia y Taza, quiero hacer este pedido:\n\n${lineasProducto}\n${lineaEnvio}\n\n*Total: $${total.toLocaleString('es-CO')} COP*\n\n`;
-        msg += `📦 *Envío a:* ${pedido.ciudad}, ${pedido.departamento}\n${pedido.direccion}${pedido.complemento ? ', ' + pedido.complemento : ''}\n`;
-        msg += `👤 *Nombre:* ${pedido.nombre}\n📱 *Tel:* ${pedido.telefono}\n`;
-        if (pedido.factura) msg += `🧾 *Factura:* ${pedido.tipoDoc} ${pedido.numeroDoc}${pedido.razonSocial ? ' — ' + pedido.razonSocial : ''}\n`;
-        msg += `\n¿Me confirman disponibilidad?`;
-        // Redirigir a gracias.html y abrir WhatsApp
-        const graciasUrl = new URL('gracias.html', window.location.href).href;
-        window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-        window.location.href = graciasUrl;
+      var cont = $('#cart-items');
+      if (!cont) return;
+      if (!items.length) {
+        cont.innerHTML = '<div class="vacio"><span class="emoji" aria-hidden="true">☕</span>Tu carrito está vacío.<br>Elige tu bolsa y te la enviamos.</div>';
       } else {
-        // Pago Wompi
-        await _pagarWompi(pedido, guardarLocal);
+        cont.innerHTML = items.map(function (i) {
+          var k = esc(i.key);
+          return '<div class="item">' +
+            '<img src="' + foto(i.id) + '" alt="" width="64" height="70" loading="lazy">' +
+            '<div class="item-info"><b>' + esc(i.nombre) + ' ' + esc(i.tamano) + '</b><span>' + esc(i.tipo) + ' · ' + cop(i.precio) + ' c/u</span></div>' +
+            '<div><div class="item-precio">' + cop(i.precio * i.cantidad) + '</div>' +
+            '<div class="paso"><button type="button" class="paso-btn" data-key="' + k + '" data-d="-1" aria-label="Quitar una">−</button>' +
+            '<span class="paso-valor">' + (Number(i.cantidad) || 0) + '</span>' +
+            '<button type="button" class="paso-btn" data-key="' + k + '" data-d="1" aria-label="Agregar una">+</button></div></div>' +
+            '</div>';
+        }).join('');
       }
-    });
-  };
 
-  const _validar = (form) => {
-    let ok = true;
-    form.querySelectorAll('[required]').forEach(el => {
-      el.classList.remove('error');
-      if (!el.value.trim()) { el.classList.add('error'); ok = false; }
+      var sug = sugerencia(), caja = $('#cart-sugerencia');
+      if (caja) {
+        if (sug) {
+          caja.hidden = false;
+          caja.innerHTML = '<span>Agrega una bolsa de <b>' + esc(sug.p.tamano) + '</b> y el envío sale gratis: son ' +
+            cop(sug.extra) + ' más que pagar el envío, y te llevas ' + ET.tazas(sug.p) + ' tazas.</span>' +
+            '<button type="button" id="sug-agregar">Agregar</button>';
+          $('#sug-agregar').addEventListener('click', function () { add(sug.p.id, sug.tipo, 1, true); });
+        } else caja.hidden = true;
+      }
+
+      $('#cart-subtotal').textContent = cop(st);
+      $('#cart-envio').textContent = !items.length ? '—' : (en ? cop(en) : 'Gratis');
+      $('#cart-total').textContent = cop(tt);
+      ['#cart-pagar', '#cart-checkout'].forEach(function (s) { $(s).disabled = !items.length; });
+    };
+
+    // Delegación: botones +/− del carrito
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#cart-items .paso-btn');
+      if (b) cambiar(b.getAttribute('data-key'), parseInt(b.getAttribute('data-d'), 10));
     });
-    // Validar formato de email
-    const emailEl = document.getElementById('co-email');
-    if (emailEl && emailEl.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
-      emailEl.classList.add('error'); ok = false;
-    }
-    // Validar formato de teléfono (mínimo 7 dígitos)
-    const telEl = document.getElementById('co-tel');
-    if (telEl && telEl.value.trim() && !/^\+?[\d\s\-()]{7,15}$/.test(telEl.value.trim())) {
-      telEl.classList.add('error'); ok = false;
-    }
-    // Campos de factura requeridos si está activo
-    const chk = document.getElementById('co-req-factura');
-    if (chk?.checked) {
-      ['co-tipo-doc','co-num-doc'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el && !el.value.trim()) { el.classList.add('error'); ok = false; }
+
+    var vaciar = function () { items = []; render(); };
+    return { add: add, abrir: abrir, cerrar: cerrar, render: render, vaciar: vaciar,
+      subtotal: subtotal, envio: envio, total: total, unidades: unidades,
+      items: function () { return items.map(function (i) { return Object.assign({}, i); }); } };
+  })();
+
+  // ── Catálogo ───────────────────────────────────────────────────────────────
+  var Catalogo = (function () {
+    var consumo = Math.max(1, Math.min(12, parseInt(leerLS('et_consumo'), 10) || 2));
+
+    var duracion = function (p) {
+      if (p.gramosPorTaza) return ET.tazas(p) + ' tazas';        // negocio: se cuenta en tazas
+      var d = Math.floor(ET.tazas(p) / consumo);
+      return d < 1 ? 'menos de 1 día' : (d === 1 ? '1 día' : d + ' días');
+    };
+
+    var render = function () {
+      var grid = $('#products-grid'); if (!grid) return;
+      grid.innerHTML = ET.catalogo.map(function (p) {
+        var m0 = ET.moliendaPorDefecto;
+        return '<article class="producto revelar' + (p.destacado ? ' destacado' : '') + '" data-id="' + esc(p.id) + '" data-tipo="' + esc(m0) + '">' +
+          '<div class="producto-foto">' +
+            '<img src="' + foto(p.id) + '" alt="Bolsa de ' + esc(ET.cafe.nombre) + ' de ' + esc(p.tamano) + '" width="480" height="560" loading="lazy" decoding="async">' +
+            (p.insignia ? '<span class="insignia">' + (p.destacado ? '★ ' : '') + esc(p.insignia) + '</span>' : '') +
+            '<span class="producto-tamano" aria-hidden="true">' + esc(p.tamano) + '</span>' +
+          '</div>' +
+          '<div class="producto-cuerpo">' +
+            '<h3 class="producto-nombre">' + esc(ET.cafe.nombre) + ' ' + esc(p.tamano) + '</h3>' +
+            '<p class="producto-desc">' + esc(p.desc) + '</p>' +
+            '<div class="producto-rinde">' +
+              '<div class="rinde"><b>' + cop(ET.precioTaza(p)) + '</b><span>por taza' + (p.gramosPorTaza ? ' de ' + p.gramosPorTaza + ' g' : '') + '</span></div>' +
+              '<div class="rinde"><b class="dura">' + duracion(p) + '</b><span>' + (p.gramosPorTaza ? 'por bolsa' : 'te dura') + '</span></div>' +
+            '</div>' +
+            '<div class="segmento" role="group" aria-label="Molienda">' +
+              ET.molienda.map(function (m) {
+                return '<button type="button" data-tipo="' + esc(m.id) + '" aria-pressed="' + (m.id === m0) + '">' + esc(m.texto) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<p class="producto-ayuda">' + esc((ET.molienda.filter(function (m) { return m.id === m0; })[0] || {}).ayuda || '') + '</p>' +
+            '<div class="producto-compra">' +
+              '<p class="precio">' + cop(p.precio) + '<small>' + esc(p.tamano) + (p.precio >= ET.envio.gratisDesde ? ' · envío gratis' : '') + '</small></p>' +
+              '<button type="button" class="btn-agregar" data-agregar="' + esc(p.id) + '">Agregar</button>' +
+            '</div>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+
+      grid.addEventListener('click', function (e) {
+        var seg = e.target.closest('.segmento button');
+        if (seg) {
+          var card = seg.closest('.producto');
+          $$('.segmento button', card).forEach(function (b) { b.setAttribute('aria-pressed', String(b === seg)); });
+          card.dataset.tipo = seg.dataset.tipo;
+          var m = ET.molienda.filter(function (x) { return x.id === seg.dataset.tipo; })[0];
+          $('.producto-ayuda', card).textContent = m ? m.ayuda : '';
+          return;
+        }
+        var btn = e.target.closest('[data-agregar]');
+        if (btn) {
+          var c = btn.closest('.producto');
+          Cart.add(btn.dataset.agregar, c.dataset.tipo, 1);
+          volarAlCarrito(btn);
+          btn.textContent = '✓ Agregado'; btn.classList.add('listo');
+          setTimeout(function () { btn.textContent = 'Agregar'; btn.classList.remove('listo'); }, 1600);
+        }
       });
-      const tipoDoc = document.getElementById('co-tipo-doc');
-      const razon   = document.getElementById('co-razon');
-      if (tipoDoc?.value === 'NIT' && razon && !razon.value.trim()) {
-        razon.classList.add('error'); ok = false;
+    };
+
+    var actualizarConsumo = function () {
+      var out = $('#consumo-valor'); if (out) out.textContent = consumo;
+      $$('#products-grid .producto').forEach(function (card) {
+        var p = ET.producto(card.dataset.id), d = $('.dura', card);
+        if (p && d) d.textContent = duracion(p);
+      });
+      guardarLS('et_consumo', String(consumo));
+    };
+
+    var initConsumo = function () {
+      $$('[data-consumo]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          consumo = Math.max(1, Math.min(12, consumo + parseInt(b.dataset.consumo, 10)));
+          actualizarConsumo();
+        });
+      });
+      actualizarConsumo();
+    };
+
+    var renderCombos = function () {
+      var cont = $('#combos-rejilla'); if (!cont) return;
+      cont.innerHTML = ET.combos.map(function (c, idx) {
+        var precio = 0, fotos = [];
+        c.items.forEach(function (it) {
+          var p = ET.producto(it.id); if (!p) return;
+          precio += p.precio * it.cantidad;
+          for (var k = 0; k < it.cantidad && fotos.length < 2; k++) fotos.push(p.id);
+        });
+        if (fotos.length === 1) fotos.push(fotos[0]);
+        return '<div class="combo revelar">' +
+          '<div class="combo-fotos" aria-hidden="true">' + fotos.map(function (f) { return '<img src="' + foto(f) + '" alt="" loading="lazy" width="54" height="64">'; }).join('') + '</div>' +
+          '<div class="combo-info"><h4>' + esc(c.nombre) + '</h4><p>' + esc(c.desc) + '</p>' +
+          '<span class="combo-precio">' + cop(precio) + '</span>' + (precio >= ET.envio.gratisDesde ? '<span class="combo-envio">envío gratis</span>' : '') + '</div>' +
+          '<button type="button" class="btn-agregar" data-combo="' + idx + '">Agregar</button></div>';
+      }).join('');
+      cont.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-combo]'); if (!b) return;
+        var c = ET.combos[+b.dataset.combo];
+        c.items.forEach(function (it) { Cart.add(it.id, it.tipo, it.cantidad, true); });
+        volarAlCarrito(b);
+        Toast.mostrar('Agregaste el combo «' + c.nombre + '».', 'Ver carrito', Cart.abrir);
+      });
+    };
+
+    return { init: function () { render(); renderCombos(); initConsumo(); } };
+  })();
+
+  // ── Test «Encuentra tu café» ───────────────────────────────────────────────
+  var Quiz = (function () {
+    var resp = {};
+    var PREGUNTAS = [
+      { id: 'molino', texto: '¿Tienes molino de café en casa?', ops: [
+        { v: 'si', e: '⚙️', t: 'Sí, tengo molino', s: 'Muelo justo antes de preparar' },
+        { v: 'no', e: '🥄', t: 'No tengo', s: 'Lo quiero listo para usar' },
+        { v: 'nose', e: '🤔', t: 'No estoy seguro', s: 'Recomiéndame' } ] },
+      { id: 'metodo', texto: '¿Cómo lo preparas casi siempre?', ops: [
+        { v: 'greca', e: '🫖', t: 'Greca', s: 'Cafetera italiana' },
+        { v: 'goteo', e: '☕', t: 'Cafetera de goteo', s: 'La eléctrica de filtro' },
+        { v: 'prensa', e: '🧋', t: 'Prensa francesa', s: 'De émbolo' },
+        { v: 'v60', e: '🔻', t: 'V60 o Chemex', s: 'Filtro a mano' },
+        { v: 'espresso', e: '⚡', t: 'Máquina espresso', s: 'Con portafiltro' },
+        { v: 'olla', e: '🍲', t: 'Olla y colador', s: 'Como en la finca' } ] },
+      { id: 'tazas', texto: '¿Cuántas tazas se toman al día en casa?', ops: [
+        { v: '1', e: '1️⃣', t: 'Una', s: 'Solo yo, una al día' },
+        { v: '3', e: '👫', t: 'De 2 a 3', s: 'En pareja o un par cada uno' },
+        { v: '5', e: '👨‍👩‍👧', t: '4 o más', s: 'Familia cafetera' },
+        { v: 'negocio', e: '🏪', t: 'Es para un negocio', s: 'Cafetería u oficina' } ] }
+    ];
+    var CONSEJO = {
+      greca: 'En greca: llena el filtro sin apretar y retírala del fuego apenas empiece a sonar.',
+      goteo: 'En cafetera de goteo: 15 g (unas 2 cucharadas y media) por cada taza de 240 ml.',
+      prensa: 'En prensa francesa: deja reposar 4 minutos antes de bajar el émbolo.',
+      v60: 'En V60: agua a 92–94 °C, primero un poco para «despertar» el café y luego en círculos.',
+      espresso: 'En espresso: unos 18 g por doble, buscando 36 g de bebida en 25–30 segundos.',
+      olla: 'En olla: apaga cuando hierva el agua, agrega el café, revuelve y deja reposar 4 minutos antes de colar.'
+    };
+    var cont, barra;
+
+    var pintar = function (i) {
+      barra.style.width = (i / PREGUNTAS.length * 100) + '%';
+      if (i >= PREGUNTAS.length) return resultado();
+      var q = PREGUNTAS[i];
+      cont.innerHTML = '<div class="quiz-anim"><p class="quiz-pregunta">' + esc(q.texto) + '</p><div class="quiz-opciones">' +
+        q.ops.map(function (o) {
+          return '<button type="button" class="quiz-op" data-v="' + esc(o.v) + '"><span class="emoji" aria-hidden="true">' + o.e + '</span><b>' + esc(o.t) + '</b><small>' + esc(o.s) + '</small></button>';
+        }).join('') + '</div>' + (i > 0 ? '<button type="button" class="quiz-volver" data-atras="' + (i - 1) + '">← Volver</button>' : '') + '</div>';
+      $$('.quiz-op', cont).forEach(function (b) {
+        b.addEventListener('click', function () { resp[q.id] = b.dataset.v; pintar(i + 1); });
+      });
+      var at = $('[data-atras]', cont);
+      if (at) at.addEventListener('click', function () { pintar(+at.dataset.atras); });
+    };
+
+    var resultado = function () {
+      var tipo = resp.molino === 'si' ? 'En grano' : 'Molido';
+      if (resp.molino === 'nose') tipo = (resp.metodo === 'espresso') ? 'En grano' : 'Molido';
+      var id, cant = 1, porDia = parseInt(resp.tazas, 10) || 0;
+      if (resp.tazas === 'negocio') id = '2500g';
+      else if (porDia <= 1) id = '250g';
+      else if (porDia <= 3) id = '500g';
+      else { id = '500g'; cant = 2; }
+      var p = ET.producto(id);
+      var tazas = ET.tazas(p) * cant;
+      var dias = porDia ? Math.floor(tazas / porDia) : 0;
+      var precio = p.precio * cant;
+      var lineas = [
+        tipo === 'En grano' ? 'En grano, para moler justo antes de preparar.' : 'Molido, listo para tu ' + ({ greca: 'greca', goteo: 'cafetera', prensa: 'prensa', v60: 'filtro', espresso: 'máquina', olla: 'olla' }[resp.metodo] || 'método') + '.',
+        porDia ? 'Te dura unos ' + dias + ' días a ' + porDia + (porDia === 1 ? ' taza' : ' tazas') + ' por día.' : tazas + ' tazas de ' + p.gramosPorTaza + ' g por bolsa.',
+        'Sale a ' + cop(ET.precioTaza(p)) + ' la taza.',
+        precio >= ET.envio.gratisDesde ? 'El envío es gratis.' : 'Envío ' + cop(ET.envio.tarifa) + ' a toda Colombia.'
+      ];
+      cont.innerHTML = '<div class="resultado quiz-anim">' +
+        '<img src="' + foto(p.id) + '" alt="Bolsa de café de ' + esc(p.tamano) + '" loading="lazy" width="480" height="560">' +
+        '<div><p class="sobretitulo">Tu café</p><h3>' + (cant > 1 ? cant + ' × ' : '') + esc(p.tamano) + ' ' + esc(tipo.toLowerCase()) + '</h3>' +
+        '<ul>' + lineas.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+        '<p class="producto-ayuda">' + esc(CONSEJO[resp.metodo] || '') + '</p>' +
+        '<div class="resultado-acciones"><button type="button" class="btn btn-primario" id="quiz-agregar">Agregar por ' + cop(precio) + '</button>' +
+        '<button type="button" class="quiz-volver" id="quiz-otra" style="color:var(--texto-suave);margin:0">Hacer el test otra vez</button></div></div></div>';
+      $('#quiz-agregar').addEventListener('click', function (e) {
+        Cart.add(p.id, tipo, cant, true); volarAlCarrito(e.currentTarget);
+        Toast.mostrar('¡Listo! Agregaste tu café recomendado.', 'Ver carrito', Cart.abrir);
+      });
+      $('#quiz-otra').addEventListener('click', function () { resp = {}; pintar(0); });
+    };
+
+    return { init: function () {
+      cont = $('#quiz-pasos'); barra = $('#quiz-barra');
+      if (cont) pintar(0);
+    } };
+  })();
+
+  // ── Calculadora de preparación ─────────────────────────────────────────────
+  var Calculadora = (function () {
+    // ratio = ml de agua por gramo de café (proporción de referencia)
+    var METODOS = [
+      { id: 'goteo', e: '☕', t: 'Goteo', s: '1:16', ratio: 16, g: null, consejo: 'Molienda media. Agua recién hervida que haya reposado un minuto.' },
+      { id: 'greca', e: '🫖', t: 'Greca', s: '1:9', ratio: 9, g: null, consejo: 'Llena el filtro sin apretar. Fuego medio y retírala apenas empiece a borbotear.' },
+      { id: 'prensa', e: '🧋', t: 'Prensa', s: '1:15', ratio: 15, g: null, consejo: 'Molienda gruesa. Reposa 4 minutos, rompe la costra y baja el émbolo despacio.' },
+      { id: 'v60', e: '🔻', t: 'V60', s: '1:16', ratio: 16, g: null, consejo: 'Agua a 92–94 °C. Pre-infusión de 30 s con el doble de agua que de café; total de 3 minutos.' },
+      { id: 'espresso', e: '⚡', t: 'Espresso', s: '1:2', ratio: 2, g: 18, consejo: 'Por cada doble: 18 g de café, 36 g de bebida en 25–30 segundos. Ajusta la molienda si sale muy rápido.' },
+      { id: 'olla', e: '🍲', t: 'Olla', s: '1:15', ratio: 15, g: null, consejo: 'Hierve el agua, apaga, agrega el café, revuelve y deja reposar 4 minutos antes de colar.' }
+    ];
+    var actual = METODOS[0];
+    var calcular = function () {
+      var n = +$('#calc-tazas').value;
+      $('#calc-tazas-v').textContent = n;
+      var g = (actual.g || ET.gramosPorTaza) * n;
+      var ml = Math.round(g * actual.ratio / 5) * 5;
+      $('#calc-g').textContent = g;
+      $('#calc-ml').textContent = ml;
+      $('#calc-cuch').textContent = Math.round(g / 6);
+      $('#calc-consejo').textContent = actual.consejo;
+      $('.calc-uni', $('#calc-ml').parentNode).textContent = actual.id === 'espresso' ? 'g de bebida' : 'ml de agua';
+    };
+    return { init: function () {
+      var cont = $('#metodos'); if (!cont) return;
+      cont.innerHTML = METODOS.map(function (m, i) {
+        return '<button type="button" class="metodo" role="radio" aria-checked="' + (i === 0) + '" data-m="' + i + '"><span class="emoji" aria-hidden="true">' + m.e + '</span><b>' + esc(m.t) + '</b><small>' + esc(m.s) + '</small></button>';
+      }).join('');
+      cont.addEventListener('click', function (e) {
+        var b = e.target.closest('.metodo'); if (!b) return;
+        actual = METODOS[+b.dataset.m];
+        $$('.metodo', cont).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
+        calcular();
+      });
+      $('#calc-tazas').addEventListener('input', calcular);
+      calcular();
+    } };
+  })();
+
+  // ── Checkout (Wompi / WhatsApp) ────────────────────────────────────────────
+  var Checkout = (function () {
+    var metodo = 'wompi', focoPrevio = null;
+    var abrir = function (m) {
+      metodo = m || 'wompi';
+      var ov = $('#checkout-overlay'); if (!ov) return;
+      var en = Cart.envio();
+      $('#co-total-resumen').textContent = cop(Cart.total()) + (en ? ' (incluye envío ' + cop(en) + ')' : ' (envío gratis)');
+      focoPrevio = document.activeElement;
+      Cart.cerrar(false);
+      ov.hidden = false;
+      document.body.style.overflow = 'hidden';
+      // El botón del método elegido va primero
+      var pagar = $('#co-btn-pagar'), wa = $('#co-btn-wa');
+      if (metodo === 'whatsapp') wa.parentNode.insertBefore(wa, pagar); else pagar.parentNode.insertBefore(pagar, wa);
+      setTimeout(function () { $('#co-nombre').focus(); }, 60);
+    };
+    var cerrar = function () {
+      var ov = $('#checkout-overlay'); if (!ov || ov.hidden) return;
+      ov.hidden = true; document.body.style.overflow = '';
+      if (focoPrevio && document.contains(focoPrevio)) focoPrevio.focus();
+    };
+
+    var validar = function (form) {
+      var ok = true, primero = null;
+      $$('[required]', form).forEach(function (el) {
+        el.classList.remove('error'); el.removeAttribute('aria-invalid');
+        if (!el.value.trim()) { el.classList.add('error'); el.setAttribute('aria-invalid', 'true'); ok = false; primero = primero || el; }
+      });
+      var em = $('#co-email');
+      if (em.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())) { em.classList.add('error'); ok = false; primero = primero || em; }
+      var tel = $('#co-tel'), dig = tel.value.replace(/\D/g, '');
+      if (tel.value.trim() && (dig.length < 7 || dig.length > 15)) { tel.classList.add('error'); ok = false; primero = primero || tel; }
+      if ($('#co-req-factura').checked) {
+        ['#co-tipo-doc', '#co-num-doc'].forEach(function (s) { var el = $(s); if (!el.value.trim()) { el.classList.add('error'); ok = false; primero = primero || el; } });
+        if ($('#co-tipo-doc').value === 'NIT' && !$('#co-razon').value.trim()) { $('#co-razon').classList.add('error'); ok = false; primero = primero || $('#co-razon'); }
       }
+      $('#co-error').textContent = ok ? '' : 'Revisa los campos marcados en rojo.';
+      if (primero) { primero.focus(); primero.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      return ok;
+    };
+
+    var lineasDe = function (items) {
+      return items.map(function (i) { return '• ' + i.cantidad + 'x ' + ET.cafe.nombre + ' ' + i.tamano + ' (' + i.tipo + ') — ' + cop(i.precio * i.cantidad); }).join('\n');
+    };
+
+    var guardarParaGracias = function (pedido) {
+      try { sessionStorage.setItem('et_pedido_pendiente', JSON.stringify(Object.assign({}, pedido, { _exp: Date.now() + 30 * 60 * 1000 }))); } catch (_) {}
+    };
+
+    // Pedido por WhatsApp: no esperamos respuesta (keepalive evita cortarlo al salir).
+    var registrarSinEsperar = function (payload) {
+      if (!ET.pago.pedidosUrl) return;
+      fetch(ET.pago.pedidosUrl, { method: 'POST', mode: 'no-cors', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({}, payload, { token: ET.pago.clientToken })) }).catch(function () {});
+    };
+    // Pago en línea: el servidor registra y devuelve monto y firma. text/plain
+    // evita el preflight de CORS, que Apps Script no admite.
+    var registrarParaPago = function (payload) {
+      var ctrl = new AbortController(), to = setTimeout(function () { ctrl.abort(); }, 20000);
+      return fetch(ET.pago.pedidosUrl, { method: 'POST', redirect: 'follow', signal: ctrl.signal,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({}, payload, { token: ET.pago.clientToken })) })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { if (!j.ok || !j.firma || !j.montoEnCentavos) throw new Error(j.error || 'Respuesta incompleta'); return j; })
+        .finally(function () { clearTimeout(to); });
+    };
+
+    var mensajeWA = function (p) {
+      var m = 'Hola Esencia y Taza, quiero hacer este pedido:\n\n' + p.productos + '\n\n*Total: ' + cop(p.total) + ' COP*\n\n';
+      m += '📦 *Envío a:* ' + p.ciudad + ', ' + p.departamento + '\n' + p.direccion + (p.complemento ? ', ' + p.complemento : '') + '\n';
+      m += '👤 *Nombre:* ' + p.nombre + '\n📱 *Tel:* ' + p.telefono + '\n';
+      if (p.factura) m += '🧾 *Factura:* ' + p.tipoDoc + ' ' + p.numeroDoc + (p.razonSocial ? ' — ' + p.razonSocial : '') + '\n';
+      return m + '\n¿Me confirman disponibilidad?';
+    };
+
+    var pagarWompi = function (pedido) {
+      var btn = $('#co-btn-pagar'), txt = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'Preparando pago seguro…';
+      registrarParaPago(pedido).then(function (r) {
+        pedido.total = Number(r.total) || pedido.total;
+        guardarParaGracias(pedido);
+        var tel = pedido.telefono.replace(/\D/g, '').slice(-10);
+        var q = new URLSearchParams({
+          'public-key': ET.pago.wompiPublicKey, 'currency': ET.pago.moneda,
+          'amount-in-cents': r.montoEnCentavos, 'reference': r.referencia, 'signature:integrity': r.firma,
+          'redirect-url': ET.pago.redirectUrl,
+          'customer-data:email': pedido.email, 'customer-data:full-name': pedido.nombre, 'customer-data:phone-number': tel,
+          'shipping-address:address-line-1': pedido.direccion, 'shipping-address:city': pedido.ciudad,
+          'shipping-address:region': pedido.departamento, 'shipping-address:country': 'CO', 'shipping-address:phone-number': tel
+        });
+        window.location.href = 'https://checkout.wompi.co/p/?' + q.toString();
+      }).catch(function (e) {
+        console.error('[Wompi] No se pudo registrar el pedido:', e && e.message);
+        btn.disabled = false; btn.innerHTML = txt;
+        $('#co-error').innerHTML = '';
+        var s = document.createElement('span');
+        s.textContent = 'No pudimos abrir el pago en línea en este momento. ';
+        var a = document.createElement('a');
+        a.href = ET.wa(mensajeWA(pedido)); a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'Termina tu pedido por WhatsApp';
+        $('#co-error').appendChild(s); $('#co-error').appendChild(a);
+      });
+    };
+
+    var init = function () {
+      var ov = $('#checkout-overlay'), form = $('#co-form'); if (!ov || !form) return;
+      $('#co-close').addEventListener('click', cerrar);
+      ov.addEventListener('click', function (e) { if (e.target === ov) cerrar(); });
+      var chk = $('#co-req-factura'), tipo = $('#co-tipo-doc');
+      chk.addEventListener('change', function () { $('#co-factura-fields').hidden = !chk.checked; });
+      tipo.addEventListener('change', function () { $('#co-razon-field').hidden = tipo.value !== 'NIT'; });
+      form.addEventListener('click', function (e) { var b = e.target.closest('[data-metodo]'); if (b) metodo = b.dataset.metodo; });
+      form.addEventListener('input', function (e) { if (e.target.classList.contains('error') && e.target.value.trim()) e.target.classList.remove('error'); });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (e.submitter && e.submitter.dataset.metodo) metodo = e.submitter.dataset.metodo;
+        if (!validar(form)) return;
+        var items = Cart.items(); if (!items.length) return cerrar();
+        var d = new FormData(form), en = Cart.envio();
+        var ref = 'ET-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        var pedido = {
+          accion: 'nuevo_pedido', idPedido: ref, referencia: ref, metodo: metodo,
+          productos: lineasDe(items) + '\n• Envío — ' + (en ? cop(en) : 'gratis'),
+          envio: en, total: Cart.total(),           // solo para mostrar: el servidor recalcula
+          items: items.map(function (i) { return { nombre: i.nombre, tamano: i.tamano, tipo: i.tipo, precio: i.precio, cantidad: i.cantidad }; }),
+          nombre: limpiar(d.get('nombre'), 100), email: limpiar(d.get('email'), 120), telefono: limpiar(d.get('telefono'), 20),
+          departamento: limpiar(d.get('departamento'), 60), ciudad: limpiar(d.get('ciudad'), 80),
+          direccion: limpiar(d.get('direccion'), 160), complemento: limpiar(d.get('complemento'), 120),
+          factura: chk.checked, tipoDoc: limpiar(d.get('tipoDoc'), 5), numeroDoc: limpiar(d.get('numeroDoc'), 20),
+          razonSocial: limpiar(d.get('razonSocial'), 120)
+        };
+        if (metodo === 'whatsapp') {
+          guardarParaGracias(pedido);
+          registrarSinEsperar(pedido);
+          window.open(ET.wa(mensajeWA(pedido)), '_blank', 'noopener');
+          window.location.href = new URL('gracias.html', window.location.href).href;
+        } else {
+          pagarWompi(pedido);
+        }
+      });
+    };
+    return { init: init, abrir: abrir, cerrar: cerrar };
+  })();
+
+  // ── Navegación ─────────────────────────────────────────────────────────────
+  var Nav = (function () {
+    var lista, ham;
+    var cerrarMenu = function () { if (!lista) return; lista.classList.remove('abierta'); ham.setAttribute('aria-expanded', 'false'); };
+    var init = function () {
+      lista = $('#nav-lista'); ham = $('#nav-hamburger');
+      var cab = $('#cabecera');
+      ham.addEventListener('click', function () {
+        var abierta = lista.classList.toggle('abierta');
+        ham.setAttribute('aria-expanded', String(abierta));
+      });
+      $$('a', lista).forEach(function (a) { a.addEventListener('click', cerrarMenu); });
+      var onScroll = function () { cab.classList.toggle('con-sombra', window.scrollY > 8); };
+      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+      // Enlace activo según la sección visible
+      var enlaces = $$('a[href^="#"]', lista);
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (ents) {
+          ents.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            enlaces.forEach(function (a) { a.classList.toggle('activo', a.getAttribute('href') === '#' + en.target.id); });
+          });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        enlaces.forEach(function (a) { var s = $(a.getAttribute('href')); if (s) io.observe(s); });
+      }
+    };
+    return { init: init, cerrar: cerrarMenu };
+  })();
+
+  // ── Barra de compra fija en celular ────────────────────────────────────────
+  var BarraCompra = {
+    init: function () {
+      var barra = $('#barra-compra'), tienda = $('#cafes'), hero = $('#inicio');
+      if (!barra || !tienda || !('IntersectionObserver' in window)) return;
+      var enTienda = false, enHero = true;
+      var act = function () {
+        var mostrar = !enHero && !enTienda;
+        barra.hidden = !mostrar;
+        document.body.classList.toggle('con-barra', mostrar);
+        $('#barra-cta').textContent = Cart.unidades() ? 'Pagar' : 'Comprar café';
+      };
+      new IntersectionObserver(function (e) { enTienda = e[0].isIntersecting; act(); }, { threshold: 0.15 }).observe(tienda);
+      new IntersectionObserver(function (e) { enHero = e[0].isIntersecting; act(); }, { threshold: 0.2 }).observe(hero);
+      $('#barra-carrito').addEventListener('click', Cart.abrir);
+      $('#barra-cta').addEventListener('click', function (e) {
+        if (Cart.unidades()) { e.preventDefault(); Checkout.abrir('wompi'); }
+      });
     }
-    if (!ok) form.querySelector('.error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return ok;
   };
 
-  const _pagarWompi = async (pedido, guardarLocal) => {
-    const btnPagar = document.getElementById('co-btn-pagar');
-    const textoOrig = btnPagar ? btnPagar.innerHTML : '';
-    if (btnPagar) { btnPagar.disabled = true; btnPagar.textContent = 'Preparando pago seguro…'; }
-
-    let resp;
-    try {
-      resp = await _registrarParaPago(pedido);
-    } catch (e) {
-      console.error('[Wompi] No se pudo registrar el pedido:', e.message);
-      if (btnPagar) { btnPagar.disabled = false; btnPagar.innerHTML = textoOrig; }
-      const seguir = confirm(
-        'No pudimos iniciar el pago en línea en este momento.\n\n' +
-        '¿Quieres completar tu pedido por WhatsApp? Te enviamos el link de pago seguro.'
-      );
-      if (seguir) _enviarWhatsApp(pedido);
-      return;
+  // ── Novedades por WhatsApp ─────────────────────────────────────────────────
+  var Novedades = {
+    init: function () {
+      var f = $('#newsletter-form'); if (!f) return;
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var nom = limpiar($('#nl-nombre').value, 80), tel = limpiar($('#nl-telefono').value, 20).replace(/[^\d+]/g, '');
+        var err = $('#nl-error');
+        if (!nom || !tel) { err.textContent = 'Escribe tu nombre y tu WhatsApp.'; return; }
+        if (!/^\+?\d{7,15}$/.test(tel)) { err.textContent = 'Revisa el número: debe tener entre 7 y 15 dígitos.'; return; }
+        err.textContent = '';
+        window.open(ET.wa('Hola Esencia y Taza, soy *' + nom + '* (' + tel + ') y quiero recibir novedades del café por WhatsApp. ☕'), '_blank', 'noopener');
+        f.reset();
+      });
     }
+  };
 
-    // El total que se muestra en gracias.html es el que cobró el servidor.
-    pedido.total = Number(resp.total) || pedido.total;
-    guardarLocal();
-    cerrar();
-
-    const telefono = pedido.telefono.replace(/[^\d]/g, '').slice(-10);
-    const params = new URLSearchParams({
-      'public-key'                     : WOMPI.publicKey,
-      'currency'                       : WOMPI.currency,
-      'amount-in-cents'                : resp.montoEnCentavos,
-      'reference'                      : resp.referencia,
-      'signature:integrity'            : resp.firma,
-      'redirect-url'                   : 'https://esenciaytaza.com/gracias.html',
-      'customer-data:email'            : pedido.email,
-      'customer-data:full-name'        : pedido.nombre,
-      'customer-data:phone-number'     : telefono,
-      'shipping-address:address-line-1': pedido.direccion,
-      'shipping-address:city'          : pedido.ciudad,
-      'shipping-address:region'        : pedido.departamento,
-      'shipping-address:country'       : 'CO',
-      'shipping-address:phone-number'  : telefono,
+  // ── Arranque ───────────────────────────────────────────────────────────────
+  var iniciar = function () {
+    Datos.init(); Aviso.init(); Catalogo.init(); Cart.render(); Quiz.init(); Calculadora.init();
+    Checkout.init(); Nav.init(); BarraCompra.init(); Novedades.init();
+    $('#cart-toggle').addEventListener('click', Cart.abrir);
+    $('#cart-close').addEventListener('click', function () { Cart.cerrar(); });
+    $('#cart-overlay').addEventListener('click', function () { Cart.cerrar(); });
+    $('#cart-vaciar').addEventListener('click', Cart.vaciar);
+    $('#cart-checkout').addEventListener('click', function () { Checkout.abrir('whatsapp'); });
+    $('#cart-pagar').addEventListener('click', function () { Checkout.abrir('wompi'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      Checkout.cerrar(); Cart.cerrar(); Nav.cerrar();
     });
-    window.location.href = 'https://checkout.wompi.co/p/?' + params.toString();
+    // #carrito en la URL abre el carrito (útil para enlaces desde redes)
+    if (location.hash === '#carrito') Cart.abrir();
+    window.ETTienda = { Cart: Cart, Checkout: Checkout };   // para efectos3d.js y pruebas
   };
-
-  // Envía el pedido por WhatsApp (usado como fallback si el pago en línea falla)
-  const _enviarWhatsApp = (pedido) => {
-    let msg = `Hola Esencia y Taza, quiero hacer este pedido:\n\n`;
-    msg += `${pedido.productos || ''}\n\n`;
-    msg += `*Total: $${(pedido.total || 0).toLocaleString('es-CO')} COP*\n\n`;
-    msg += `📦 *Envío a:* ${pedido.ciudad || ''}, ${pedido.departamento || ''}\n${pedido.direccion || ''}\n`;
-    msg += `👤 *Nombre:* ${pedido.nombre || ''}\n📱 *Tel:* ${pedido.telefono || ''}\n`;
-    msg += `\n¿Me confirman disponibilidad?`;
-    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-  };
-
-  return { init, abrir };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
-
-// ============================================================================
-// APP INIT
-// ============================================================================
-const App = {
-  init() {
-    Products.render();
-    Navigation.init();
-    AnioDinamico.init();
-    Cart.render();
-    ContactForm.init();
-    // Popup.init(); // desactivado temporalmente — pendiente rediseño
-    Checkout.init();
-
-    // Botones del carrito → abren el modal de checkout
-    document.getElementById('cart-toggle')?.addEventListener('click', Cart.abrir);
-    document.getElementById('cart-close')?.addEventListener('click', () => Cart.cerrar());
-    document.getElementById('cart-overlay')?.addEventListener('click', () => Cart.cerrar());
-    document.getElementById('cart-vaciar')?.addEventListener('click', Cart.vaciar);
-    document.getElementById('cart-checkout')?.addEventListener('click', () => Checkout.abrir('whatsapp'));
-    document.getElementById('cart-pagar')?.addEventListener('click',    () => Checkout.abrir('wompi'));
-  }
-};
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', App.init);
-} else {
-  App.init();
-}
-
-// ── Newsletter → WhatsApp ─────────────────────────────────────────────────
-(function () {
-  const form = document.getElementById('newsletter-form');
-  if (!form) return;
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const nombre   = limpiarTexto(document.getElementById('nl-nombre')?.value, 80);
-    const telefono = limpiarTexto(document.getElementById('nl-telefono')?.value, 20).replace(/[^\d+]/g, '');
-    if (!nombre || !telefono) {
-      alert('Por favor completa tu nombre y número de WhatsApp.');
-      return;
-    }
-    if (!/^\+?\d{7,15}$/.test(telefono)) {
-      alert('Ingresa un número de WhatsApp válido (7 a 15 dígitos).');
-      return;
-    }
-    const msg = `Hola Esencia y Taza, soy *${nombre}* (${telefono}) y me gustaría recibir novedades sobre sus cafés por WhatsApp. ☕`;
-    window.open(`https://wa.me/573022573244?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-    form.reset();
-  });
-}());
-
-// ── Tecla ESC cierra modales ──────────────────────────────────────────────
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  Cart.cerrar();
-  document.getElementById('checkout-overlay')?.setAttribute('hidden', '');
-  document.getElementById('popup-overlay')?.setAttribute('hidden', '');
-  Navigation.cerrarMovil?.();
-});
-
-// ── Botón scroll-to-top ───────────────────────────────────────────────────
-(function () {
-  const btn = document.getElementById('scroll-top');
-  if (!btn) return;
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 450) btn.removeAttribute('hidden');
-    else btn.setAttribute('hidden', '');
-  }, { passive: true });
-  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-}());
-
-// ── Barra de anuncio Wompi ────────────────────────────────────────────────
-(function () {
-  const bar = document.getElementById('announcement-bar');
-  const btn = document.getElementById('close-announcement');
-  if (!bar || !btn) return;
-  if (sessionStorage.getItem('et_announcement_closed')) {
-    bar.classList.add('hidden');
-  }
-  btn.addEventListener('click', () => {
-    bar.classList.add('hidden');
-    sessionStorage.setItem('et_announcement_closed', '1');
-  });
-}());
-
-// ── Banner de cookies ──────────────────────────────────────────────────────
-(function () {
-  const banner = document.getElementById('cookie-banner');
-  const btn    = document.getElementById('cookie-aceptar');
-  if (!banner || !btn) return;
-
-  if (!localStorage.getItem('et_cookies_ok')) {
-    banner.removeAttribute('hidden');
-  }
-
-  btn.addEventListener('click', () => {
-    localStorage.setItem('et_cookies_ok', '1');
-    banner.setAttribute('hidden', '');
-  });
-}());
