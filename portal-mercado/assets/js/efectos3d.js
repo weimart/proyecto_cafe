@@ -1,9 +1,9 @@
 /* ============================================================================
    ESENCIA Y TAZA — efectos3d.js
    Movimiento y profundidad, todo con CSS 3D (sin librerías, cumple la CSP):
-     · empaque 3D del inicio (fotos reales de la bolsa): sigue al mouse y se gira
-       arrastrándolo (dedo o mouse), apoyado sobre la mesa
-     · fondo fotográfico del cafetal que se desplaza un poco (parallax)
+     · la bolsa real del inicio (foto recortada en alta definición): se inclina en
+       3D con el mouse o arrastrándola, con un reflejo que se desliza
+     · (los granos que se vuelven polvo están en granos.js)
      · tarjetas de producto que se inclinan con brillo bajo el puntero
      · aparición al hacer scroll, contadores y medidor de puntaje
    Si la persona pidió «reducir movimiento», solo se muestran los estados finales.
@@ -16,32 +16,30 @@
   var punteroFino = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var raf = window.requestAnimationFrame.bind(window);
 
-  // ── Bolsa 3D ───────────────────────────────────────────────────────────────
+  // ── La bolsa real: se inclina en 3D con el mouse o arrastrándola ──────────
+  // (es una foto: se inclina hasta ±16°, no da la vuelta completa)
   function bolsa3d() {
     var escena = $('#escena'), hero = $('#inicio');
     if (!escena) return;
-    var base = { rx: -6, ry: -24 }, rx = base.rx, ry = base.ry;
-    var aplicar = function () { escena.style.setProperty('--rx', rx + 'deg'); escena.style.setProperty('--ry', ry + 'deg'); };
-    if (reducido) { aplicar(); return; }
-
-    var foto = $('#hero-foto');
-    var parallax = function (nx, ny) {   // nx, ny entre -1 y 1: el fondo se mueve al revés que el mouse
-      if (foto) foto.style.transform = 'scale(1.05) translate3d(' + (-nx * 14) + 'px,' + (-ny * 8) + 'px,0)';
+    var rx = 0, ry = 0;
+    var aplicar = function () {
+      escena.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+      escena.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+      escena.style.setProperty('--brillo', (50 + ry * 2.6).toFixed(1) + '%');
     };
+    if (reducido) { aplicar(); return; }
+    var lim = function (v, m) { return Math.max(-m, Math.min(m, v)); };
 
-    // Seguir el mouse sobre el hero (solo puntero fino y si no se está arrastrando)
     var arrastrando = false, ultimo = 0;
     if (punteroFino) {
       hero.addEventListener('pointermove', function (e) {
         if (arrastrando) return;
         var r = hero.getBoundingClientRect();
         var nx = (e.clientX - r.left) / r.width * 2 - 1, ny = (e.clientY - r.top) / r.height * 2 - 1;
-        raf(function () { rx = base.rx - ny * 6; ry = base.ry + nx * 30; aplicar(); parallax(nx, ny); });
+        raf(function () { rx = -ny * 7; ry = nx * 12; aplicar(); });
       });
-      hero.addEventListener('pointerleave', function () { if (!arrastrando) { rx = base.rx; ry = base.ry; aplicar(); parallax(0, 0); } });
+      hero.addEventListener('pointerleave', function () { if (!arrastrando) { rx = 0; ry = 0; aplicar(); } });
     }
-
-    // Arrastrar para girar (mouse o dedo). touch-action: pan-y deja hacer scroll vertical.
     var x0 = 0, y0 = 0, rx0 = 0, ry0 = 0;
     escena.addEventListener('pointerdown', function (e) {
       arrastrando = true; escena.classList.add('arrastrando');
@@ -50,26 +48,24 @@
     });
     escena.addEventListener('pointermove', function (e) {
       if (!arrastrando) return;
-      ry = ry0 + (e.clientX - x0) * 0.6;
-      rx = Math.max(-22, Math.min(8, rx0 - (e.clientY - y0) * 0.25));   // apoyada en la mesa: poco giro vertical
+      ry = lim(ry0 + (e.clientX - x0) * 0.12, 16);
+      rx = lim(rx0 - (e.clientY - y0) * 0.08, 10);
       raf(aplicar);
     });
     var soltar = function () {
       if (!arrastrando) return;
       arrastrando = false; escena.classList.remove('arrastrando'); ultimo = Date.now();
-      // Vuelve suave a la vuelta más cercana de la pose base
-      var vueltas = Math.round((ry - base.ry) / 360);
-      ry = base.ry + vueltas * 360; rx = base.rx; aplicar();
+      rx = 0; ry = 0; aplicar();
     };
     escena.addEventListener('pointerup', soltar);
     escena.addEventListener('pointercancel', soltar);
 
-    // En pantallas táctiles: un pequeño vaivén para invitar a tocarla
+    // En pantallas táctiles: un vaivén suave mientras se ve
     if (!punteroFino) {
       var t0 = performance.now();
       var vaiven = function (t) {
         if (!arrastrando && Date.now() - ultimo > 2500 && estaVisible(escena)) {
-          ry = base.ry + Math.sin((t - t0) / 1600) * 22; aplicar();
+          ry = Math.sin((t - t0) / 1700) * 9; rx = Math.sin((t - t0) / 2300) * 3; aplicar();
         }
         raf(vaiven);
       };

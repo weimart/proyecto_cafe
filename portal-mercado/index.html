@@ -34,9 +34,10 @@
   <link rel="preload" href="./assets/fonts/jost-medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/images/hero/bolsa-frente.webp" as="image" type="image/webp">
+  <link rel="preload" href="./assets/images/hero/bolsa-real.webp" as="image" type="image/webp" media="(min-width: 721px)">
+  <link rel="preload" href="./assets/images/hero/bolsa-real-800.webp" as="image" type="image/webp" media="(max-width: 720px)">
   <link rel="stylesheet" href="./assets/css/sitio.css?v=7f6cafed">
-  <link rel="stylesheet" href="./assets/css/styles.css?v=585241df">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=288036a6">
 
   <!-- ET:JSONLD:INICIO — lo genera herramientas/web/sincronizar.js desde config.js; no editar a mano -->
   <script type="application/ld+json">
@@ -774,16 +775,13 @@
 
     <!-- ═════════════════ HERO 3D ═════════════════ -->
     <section class="hero" id="inicio" aria-labelledby="hero-titulo">
-      <!-- Fondo fotográfico: cafetal con niebla + mesa de madera con granos (herramientas/web/gen-hero.py) -->
-      <div class="hero-fondo" aria-hidden="true">
-        <div class="hero-foto" id="hero-foto"></div>
-        <div class="hero-velo"></div>
-        <div class="hero-mesa"></div>
-      </div>
+      <!-- Granos que flotan y se deshacen en polvo (granos.js): detrás de la bolsa -->
+      <canvas class="hero-granos" id="granos-atras" aria-hidden="true"></canvas>
+      <div class="hero-luz" aria-hidden="true"></div>
 
       <div class="contenedor hero-rejilla">
         <div class="hero-copia">
-          <p class="sobretitulo" data-et="hero-sobretitulo">Caicedo, Antioquia · 2.000 m</p>
+          <p class="sobretitulo">Caicedo, Antioquia · 2.000 m</p>
           <h1 id="hero-titulo" class="hero-titulo">El origen<br>en cada taza.</h1>
           <p class="hero-texto">Café de especialidad de <strong>84,5 puntos</strong>, cultivado a 2.000 metros en el Occidente antioqueño. Caturra, Castillo y Colombia, de tostión media. En grano o molido.</p>
           <div class="hero-acciones">
@@ -797,23 +795,23 @@
           </ul>
         </div>
 
-        <!-- Bolsa en 3D (CSS). Se mueve con el mouse o arrastrándola con el dedo. -->
-        <!-- Empaque en 3D con las fotos reales de la bolsa. Se gira con el mouse o arrastrándolo. -->
-        <div class="escena" id="escena" role="img" aria-label="Bolsa de Café Origen Caicedo con su etiqueta: Caicedo, Antioquia, 2.000 m, 84,5 puntos">
-          <div class="escena-mesa"></div>
-          <div class="escena-sombra"></div>
-          <div class="bolsa" id="bolsa">
-            <div class="cara cara-frente"></div>
-            <div class="cara cara-atras"></div>
-            <div class="cara cara-izq"></div>
-            <div class="cara cara-der"></div>
-            <div class="cara cara-arriba"></div>
-            <div class="cara cara-abajo"></div>
+        <!-- La bolsa real, recortada de la foto en alta definición (herramientas/web/gen-bolsa.py) -->
+        <div class="escena" id="escena">
+          <div class="escena-sombra" aria-hidden="true"></div>
+          <div class="bolsa-real" id="bolsa">
+            <picture>
+              <source media="(max-width: 720px)" srcset="./assets/images/hero/bolsa-real-800.webp" type="image/webp">
+              <img src="./assets/images/hero/bolsa-real.webp" width="1200" height="1224" fetchpriority="high"
+                   alt="Bolsa de Café Origen Caicedo de Esencia y Taza con su etiqueta: Caicedo, Antioquia, 2.000 m, 84,5 puntos, tostión media">
+            </picture>
+            <span class="bolsa-brillo" aria-hidden="true"></span>
           </div>
         </div>
-        </div>
       </div>
-      <p class="hero-pista" aria-hidden="true">Arrastra la bolsa para girarla</p>
+
+      <!-- Unos pocos granos grandes y desenfocados en primer plano -->
+      <canvas class="hero-granos hero-granos-frente" id="granos-frente" aria-hidden="true"></canvas>
+      <p class="hero-pista" aria-hidden="true">Mueve el cursor o arrastra la bolsa</p>
     </section>
 
     <!-- ═════════════════ CIFRAS ═════════════════ -->
@@ -1279,7 +1277,8 @@
   <script src="./assets/js/config.js?v=d229c66a" defer></script>
   <script src="./assets/js/sitio.js?v=da35ec0c" defer></script>
   <script src="./assets/js/main.js?v=c0775ac2" defer></script>
-  <script src="./assets/js/efectos3d.js?v=316a8335" defer></script>
+  <script src="./assets/js/granos.js?v=5051df80" defer></script>
+  <script src="./assets/js/efectos3d.js?v=1a2391fe" defer></script>
   <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>
