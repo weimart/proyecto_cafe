@@ -87,7 +87,7 @@ function jsonld(html) {
     grafo.push({
       '@type': 'Product', '@id': D + '/#cafe-' + p.id,
       name: `${cafe.nombre} ${p.tamano} — ${ET.marca.nombre}`,
-      description: `${p.desc} ${cafe.origen}, ${cafe.altitud.toLocaleString('es-CO')} m, ${cafe.variedades.join(', ')}. Tostión ${cafe.tostion.toLowerCase()}. En grano o molido.`,
+      description: `${p.desc} ${cafe.origen}, ${cafe.altitud.toLocaleString('es-CO')} m, ${cafe.variedades.join(', ')}.${cafe.proceso ? ' Proceso ' + cafe.proceso.toLowerCase() + '.' : ''} Tostión ${cafe.tostion.toLowerCase()}. En grano o molido.`,
       image: D + '/assets/images/product-' + p.id + '.jpg', sku: 'ET-' + p.id.toUpperCase(),
       brand: { '@type': 'Brand', name: ET.marca.nombre },
       weight: { '@type': 'QuantitativeValue', value: p.gramos, unitCode: 'GRM' },

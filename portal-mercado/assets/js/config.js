@@ -61,6 +61,7 @@ window.ET = (function () {
       altitud   : 2000,                                  // m s. n. m.
       variedades: ['Caturra', 'Castillo', 'Colombia'],
       tostion   : 'Media',
+      proceso   : 'Lavado',                              // así dice la etiqueta real
       puntaje   : 84.5,                                  // escala de especialidad: desde 80
       perfil    : { acidez: 2.5, dulzor: 3, cuerpo: 4 }   // sobre 5
     },
