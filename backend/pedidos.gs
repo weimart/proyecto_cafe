@@ -31,13 +31,41 @@ function _secreto(nombre) {
 // ── Catálogo (fuente autoritativa del precio) ─────────────────────────────────
 // Debe coincidir con PRESENTACIONES en main.js. Si cambias un precio, cámbialo
 // en los dos sitios: el que se cobra es SIEMPRE el de aquí.
-const PRECIOS = { '125 g': 20000, '250 g': 33000, '500 g': 60000, '2.5 kg': 199999 };
+const PRECIOS = { '125 g': 20000, '250 g': 33000, '500 g': 60000, '2.5 kg': 240000 };
 const TIPOS   = ['En grano', 'Molido'];
 
-// Envío. Debe coincidir con ENVIO en main.js (allí solo se usa para mostrarlo).
-const ENVIO = { tarifa: 12000, gratisDesde: 120000 };
-function _costoEnvio(subtotal) {
-  return subtotal >= ENVIO.gratisDesde ? 0 : ENVIO.tarifa;
+// Envío por zonas (decisión del 2026-12-02, ver skill web-envios). Debe
+// coincidir con ET.envio en config.js, donde solo se MUESTRA: el que se cobra
+// es este. verificar.js compara los dos. La zona sale del departamento (y de
+// la ciudad para la entrega local); se toma la primera zona que coincide.
+const ENVIO = {
+  gratisDesde: 0,   // 0 = sin envío gratis por monto (desde 2026-12-03), igual que config.js
+  zonas: [
+    { id: 'santa-rosa', tarifa: 0, departamentos: ['Antioquia'], ciudades: ['santa rosa de osos', 'santa rosa'] },
+    { id: 'antioquia', tarifa: 10000, departamentos: ['Antioquia'] },
+    { id: 'especial', tarifa: 35000, sinEnvioGratis: true, departamentos: ['San Andrés y Providencia', 'Amazonas', 'Guainía', 'Guaviare', 'Vaupés', 'Vichada'] },
+    { id: 'nacional', tarifa: 15000, departamentos: ['*'] }
+  ]
+};
+function _normTxt(s) {
+  return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function _zonaEnvio(departamento, ciudad) {
+  const d = _normTxt(departamento), c = _normTxt(ciudad);
+  for (let i = 0; i < ENVIO.zonas.length; i++) {
+    const z = ENVIO.zonas[i];
+    const okDepto = z.departamentos.indexOf('*') >= 0 || z.departamentos.some(function (x) { return _normTxt(x) === d; });
+    const okCiudad = !z.ciudades || z.ciudades.some(function (x) { return c === _normTxt(x) || c.indexOf(_normTxt(x) + ' ') === 0; });
+    if (okDepto && okCiudad) return z;
+  }
+  return ENVIO.zonas[ENVIO.zonas.length - 1];
+}
+function _costoEnvio(subtotal, departamento, ciudad) {
+  const z = _zonaEnvio(departamento, ciudad);
+  if (!z.tarifa) return 0;
+  if (!z.sinEnvioGratis && ENVIO.gratisDesde > 0 && subtotal >= ENVIO.gratisDesde) return 0;
+  return z.tarifa;
 }
 
 // Límites anti-abuso
@@ -119,14 +147,15 @@ function _validarPedido(d) {
   if (!items.length) throw new Error('Carrito vacío');
 
   const subtotal = items.reduce(function (s, i) { return s + i.precio * i.cantidad; }, 0);
-  const envio    = _costoEnvio(subtotal);
+  const envio    = _costoEnvio(subtotal, d.departamento, d.ciudad);
   const total    = subtotal + envio;
   if (total > TOTAL_MAX_COP) throw new Error('Total inválido');
 
   const fmt = function (v) { return '$' + Number(v).toLocaleString('es-CO'); };
   const productos = items.map(function (i) {
     return '• ' + i.cantidad + 'x Café Origen Caicedo ' + i.tamano + ' (' + i.tipo + ') — ' + fmt(i.precio * i.cantidad);
-  }).join('\n') + '\n• Envío — ' + (envio ? fmt(envio) : 'gratis');
+  }).join('\n') + '\n• Envío — ' + (envio ? fmt(envio)
+    : (_zonaEnvio(d.departamento, d.ciudad).id === 'santa-rosa' ? 'entrega local en Santa Rosa de Osos, sin costo (VERIFICAR que la dirección sea del pueblo)' : 'gratis'));
 
   const referencia = _limpiar(d.referencia, 40).replace(/[^A-Za-z0-9_-]/g, '');
   if (!referencia) throw new Error('Referencia inválida');
@@ -567,10 +596,10 @@ function _confirmarCliente(p, idPedido, transaccionId) {
         </td>
         <td width="2%"></td>
         <td width="49%" valign="top" style="background:rgba(255,255,255,.07);border:1px solid rgba(200,150,46,.25);padding:14px 12px;border-radius:8px">
-          <p style="margin:0 0 2px;font-size:10px;color:#C8962E;font-weight:700;text-transform:uppercase;letter-spacing:.05em">2.5 kg · $199.999 COP</p>
+          <p style="margin:0 0 2px;font-size:10px;color:#C8962E;font-weight:700;text-transform:uppercase;letter-spacing:.05em">2.5 kg · $240.000 COP</p>
           <p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#FAF5EE">Negocios y cafeterías</p>
-          <p style="margin:0 0 12px;font-size:11px;color:rgba(250,245,238,.75);line-height:1.5">Lote mayorista tostado bajo pedido. Precio directo de productor, sin intermediarios.</p>
-          <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza%20%F0%9F%91%8B%20Quiero%20informaci%C3%B3n%20sobre%20el%20Caf%C3%A9%20Origen%20Caicedo%202.5%20kg%20(%24199.999%20COP)%20para%20mi%20negocio" style="display:inline-block;background:#C8962E;color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:7px 14px;border-radius:6px">Consultar →</a>
+          <p style="margin:0 0 12px;font-size:11px;color:rgba(250,245,238,.75);line-height:1.5">250 tazas de 10 g para tu negocio. Envío según el destino.</p>
+          <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza%20%F0%9F%91%8B%20Quiero%20informaci%C3%B3n%20sobre%20el%20Caf%C3%A9%20Origen%20Caicedo%202.5%20kg%20(%24240.000%20COP)%20para%20mi%20negocio" style="display:inline-block;background:#C8962E;color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:7px 14px;border-radius:6px">Consultar →</a>
         </td>
       </tr>
     </table>

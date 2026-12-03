@@ -4,9 +4,12 @@
    inline). Muestra el resumen del pedido y consulta el estado real en Wompi.
    =========================================================================== */
 (function () {
-  const PEDIDOS_URL  = 'https://script.google.com/macros/s/AKfycbwVbUa59Zlb-pD5dsLEKqw4AnnKBQdvQI3YhVgRAl4ZUwEC-hxhzafSXsrcJIB2FwU/exec';
-  const WHATSAPP     = '573022573244';
-  const CLIENT_TOKEN = 'et_cli_v1_9f3a2b7c1d'; // debe coincidir con pedidos.gs / main.js
+  // Los datos salen de config.js (window.ET); los valores de respaldo solo
+  // sirven si config.js no cargó.
+  const ET = window.ET || null;
+  const PEDIDOS_URL  = ET ? ET.pago.pedidosUrl : 'https://script.google.com/macros/s/AKfycbwVbUa59Zlb-pD5dsLEKqw4AnnKBQdvQI3YhVgRAl4ZUwEC-hxhzafSXsrcJIB2FwU/exec';
+  const WHATSAPP     = ET ? ET.contacto.whatsapp : '573022573244';
+  const CLIENT_TOKEN = ET ? ET.pago.clientToken : 'et_cli_v1_9f3a2b7c1d'; // = CLIENT_TOKEN en pedidos.gs
 
   const $ = (id) => document.getElementById(id);
 
@@ -49,7 +52,7 @@
     subtitEl.textContent = 'Gracias por tu compra. Pronto nos pondremos en contacto contigo.';
   };
   const _pintarPendiente = () => {
-    statusEl.style.background = '#E65100';
+    statusEl.style.background = '#B34700';
     iconEl.textContent   = '⏳';
     tituloEl.textContent = 'Pago en proceso';
     subtitEl.textContent = 'Tu pago está siendo verificado. Te avisaremos cuando se confirme.';
@@ -61,7 +64,7 @@
     subtitEl.textContent = 'El pago no pudo procesarse. Puedes intentar de nuevo o completar tu pedido por WhatsApp.';
   };
   const _pintarSinConfirmar = () => {
-    statusEl.style.background = '#5C6BC0';
+    statusEl.style.background = '#4A56A6';
     iconEl.textContent   = '⏳';
     tituloEl.textContent = 'Pago recibido — pendiente de verificación';
     subtitEl.textContent = 'No pudimos confirmar el estado con Wompi en este momento. Te escribiremos apenas se valide.';
@@ -80,7 +83,7 @@
     tituloEl.textContent = '¡Pedido recibido por WhatsApp!';
     subtitEl.textContent = 'Te contactaremos para confirmar disponibilidad y envío.';
   } else {
-    statusEl.style.background = '#5C6BC0';
+    statusEl.style.background = '#4A56A6';
     iconEl.textContent   = '⏳';
     tituloEl.textContent = 'Verificando pago…';
     subtitEl.textContent = 'Consultando el estado de tu transacción con Wompi.';
@@ -135,7 +138,7 @@
       d.appendChild(document.createTextNode('Envío '));
       const span = document.createElement('span');
       const envio = Number(pedido.envio) || 0;
-      span.textContent = envio ? '$' + envio.toLocaleString('es-CO') : 'Gratis';
+      span.textContent = envio ? '$' + envio.toLocaleString('es-CO') : 'Sin costo';
       d.appendChild(span);
       prodEl.appendChild(d);
     }
@@ -164,6 +167,30 @@
         + `&token=${encodeURIComponent(CLIENT_TOKEN)}`;
       fetch(url, { mode: 'no-cors' }).catch(() => {});
     }
+
+    // Recordatorio de recompra: calcula cuándo se acaba el café (gramos por
+    // taza de config.js y tazas al día que la persona puso en la tienda).
+    try {
+      if (ET && (esWA || esPago)) {
+        let gramos = 0;
+        (pedido.items || []).forEach((i) => {
+          const p = ET.producto(i.tamano);
+          if (p && !p.gramosPorTaza) gramos += p.gramos * (Number(i.cantidad) || 0);
+        });
+        let porDia = 2;
+        try { porDia = Math.max(1, parseInt(localStorage.getItem('et_consumo'), 10) || 2); } catch (_) {}
+        const dias = Math.floor(gramos / ET.gramosPorTaza / porDia);
+        if (dias >= 5) {
+          const fecha = new Date(Date.now() + (dias - 3) * 864e5)
+            .toLocaleDateString('es-CO', { day: 'numeric', month: 'long' });
+          const btn = $('gr-btn-recordar');
+          $('gr-recordar-txt').textContent = `Recuérdenme volver a pedir hacia el ${fecha}`;
+          btn.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+            `Hola Esencia y Taza, acabo de hacer el pedido ${pedido.idPedido || ref}. Por favor escríbanme hacia el ${fecha} para volver a pedir café. ☕`)}`;
+          btn.hidden = false;
+        }
+      }
+    } catch (_) { /* el recordatorio es opcional */ }
 
     setTimeout(() => sessionStorage.removeItem('et_pedido_pendiente'), 3000);
   } else {

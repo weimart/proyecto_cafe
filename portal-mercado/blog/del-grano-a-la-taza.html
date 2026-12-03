@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Del Grano a la Taza: El Viaje del Café — Esencia y Taza Blog</title>
   <meta name="description" content="Conoce todo el proceso del café: desde la semilla en tierra hasta la taza. Cultivo, cosecha, beneficio, tostión, molienda y preparación explicados paso a paso.">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/favicon-48.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
@@ -15,58 +17,61 @@
   <meta property="og:description" content="Recorre el viaje completo del café: cultivo, cosecha, beneficio, secado, trilla, tostión, molienda y preparación.">
   <meta property="og:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
   <meta name="robots" content="index, follow">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/blog.css">
+  <meta name="theme-color" content="#3B2214">
+  <link rel="preload" href="../assets/fonts/jost-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/sitio.css?v=bb3ff4b9">
+  <link rel="stylesheet" href="../assets/css/blog.css?v=e44ee7ab">
 </head>
 <body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
+  <a href="#main" class="saltar">Ir al contenido</a>
 
-<!-- NAV -->
-<nav class="blog-nav" aria-label="Navegación principal">
-  <div class="blog-nav-inner">
-    <a href="../index.html" class="blog-nav-logo" aria-label="Esencia y Taza — Inicio">
-      <span class="blog-nav-logo-mark">
-        <img src="../assets/images/isotipo-claro.png" alt="Logo Esencia y Taza" class="blog-nav-logo-img">
-        <span class="blog-nav-vapor" aria-hidden="true"><i></i><i></i><i></i></span>
-      </span>
-      <div class="blog-nav-logo-text">
-        <span class="blog-nav-logo-name">Esencia y Taza</span>
-        <span class="blog-nav-logo-tagline">El arte del origen, tradición que se cultiva</span>
-      </div>
-    </a>
-    <ul class="blog-nav-links" role="list">
-      <li><a href="../index.html">Inicio</a></li>
-      <li><a href="../index.html#nosotros">Nosotros</a></li>
-      <li><a href="../index.html#cafes">Cafés</a></li>
-      <li><a href="../blog.html" class="active">Blog</a></li>
-      <li><a href="../index.html#contacto">Contacto</a></li>
-    </ul>
-    <a href="../index.html#cafes" class="blog-nav-cta">Comprar café</a>
-    <button class="blog-hamburger" id="blog-ham" aria-label="Abrir menú" aria-expanded="false" aria-controls="blog-mobile-menu">
-      <span class="bh-line"></span>
-      <span class="bh-line"></span>
-      <span class="bh-line"></span>
-    </button>
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="../">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="../#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
   </div>
-</nav>
 
-<nav class="blog-mobile-menu" id="blog-mobile-menu" hidden aria-label="Menú móvil">
-  <ul class="blog-mobile-list" role="list">
-    <li><a href="../index.html"           class="blog-mobile-link">Inicio</a></li>
-    <li><a href="../index.html#nosotros"  class="blog-mobile-link">Nosotros</a></li>
-    <li><a href="../index.html#cafes"     class="blog-mobile-link">Cafés</a></li>
-    <li><a href="../blog.html"            class="blog-mobile-link active">Blog</a></li>
-    <li><a href="../index.html#contacto"  class="blog-mobile-link">Contacto</a></li>
-  </ul>
-  <a href="../index.html#cafes" class="blog-mobile-cta">Comprar café →</a>
-</nav>
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="../" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="../assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
 
-<!-- HERO -->
-<header class="art-hero">
-  <div class="art-hero-bg" aria-hidden="true"></div>
-  <div class="art-hero-overlay" aria-hidden="true"></div>
-  <div class="art-hero-inner">
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="../#cafes">Cafés</a></li>
+          <li><a href="../#quiz">Encuentra tu café</a></li>
+          <li><a href="../#origen">Origen</a></li>
+          <li><a href="../#preparar">Preparación</a></li>
+          <li><a href="../#opiniones">Opiniones</a></li>
+          <li><a href="../blog.html" aria-current="page">Blog</a></li>
+          <li><a href="../#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
+
+      <a id="cart-toggle" class="boton-carrito" href="../#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
+
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <!-- ET:CABECERA:FIN -->
+
+<main id="main">
+<header class="pagina-cabeza art-hero">
+  <div class="contenedor">
+  <nav class="migas" aria-label="Ruta"><a href="../">Inicio</a><span aria-hidden="true">›</span><a href="../blog.html">Blog</a><span aria-hidden="true">›</span>Del grano a la taza</nav>
   <div class="art-hero-cat">Proceso</div>
   <h1>Del Grano a la Taza: El Viaje Completo del Café</h1>
   <p class="art-hero-lead">Desde la semilla que germina en tierra andina hasta el vapor que sube de tu taza — un recorrido por las 9 etapas que transforman un fruto tropical en la bebida más compleja del mundo.</p>
@@ -80,7 +85,7 @@
 
     <p>Para la mayoría de las personas, el café existe en dos momentos: como polvo marrón en un tarro y como bebida en una taza. Lo que ocurre entre esos dos puntos es un proceso que tarda <strong>entre 3 y 5 años en comenzar</strong> (el tiempo que tarda un árbol de café en dar su primera cosecha) y luego se repite cada año con el cuidado de una familia de agricultores.</p>
 
-    <p>En Esencia y Taza conocemos cada paso de este proceso porque somos productores. Desde que la semilla germina en nuestros almácigos en Caicedo, Antioquia, hasta que el café llega a tu puerta, hay <strong>nueve etapas que determinan lo que vas a sentir en tu boca</strong>.</p>
+    <p>Nuestro café viene de Caicedo, Antioquia, a 2.000 metros. Desde que la semilla germina en el almácigo hasta que el café llega a tu puerta, hay <strong>nueve etapas que determinan lo que vas a sentir en tu boca</strong>.</p>
 
     <h2 id="el-arbol">1. El Árbol de Café</h2>
     <p>El café proviene del árbol <em>Coffea Arábica</em>, una planta perenne que en estado silvestre puede crecer hasta 9 metros, pero que en cultivo se mantiene podada entre 1,5 y 2 metros para facilitar la cosecha. Es originario de las montañas de Etiopía y Yemen, donde crecía bajo el dosel de los bosques.</p>
@@ -88,7 +93,7 @@
     <p>Un árbol adulto produce entre <strong>2 y 4 kg de cerezas</strong> por cosecha, que se traducen en aproximadamente <strong>400–800 gramos de café verde</strong> y luego en unos <strong>300–600 gramos de café tostado</strong>. Es decir, para llenar una bolsa de 250 g de café se necesita la cosecha de <strong>medio árbol completo</strong>.</p>
 
     <div class="info-card">
-      <h4>El árbol de café en datos</h4>
+      <h3>El árbol de café en datos</h3>
       <p>Tiempo hasta primera cosecha: 3–4 años desde la semilla<br>
       Vida productiva: 20–30 años<br>
       Producción por árbol: 2–4 kg de cereza / año<br>
@@ -111,7 +116,7 @@
 
     <div class="tip-box">
       <div class="tip-box-label">🌿 En Esencia y Taza</div>
-      <p>Nuestros cafetales combinan árboles de café con guamos y plátanos que proveen sombra regulada. Esto ralentiza la maduración de las cerezas y contribuye a los perfiles de <strong>chocolate y caramelo</strong> que caracterizan nuestro café.</p>
+      <p>En muchas fincas de Antioquia el café crece bajo sombra de guamos y plátanos. La sombra regulada y la altura hacen que la cereza madure más despacio, y eso le da al grano más tiempo para acumular azúcares.</p>
     </div>
 
     <h2 id="floracion">3. Floración</h2>
@@ -126,15 +131,15 @@
 
     <div class="info-card-grid">
       <div class="info-card">
-        <h4>✋ Recolección selectiva (picking)</h4>
+        <h3>✋ Recolección selectiva (picking)</h3>
         <p>Se recoge cereza por cereza, seleccionando solo las maduras. Es el método que usamos en Esencia y Taza. Más costoso pero produce la mejor calidad.</p>
       </div>
       <div class="info-card">
-        <h4>🤲 Despalille (stripping)</h4>
+        <h3>🤲 Despalille (stripping)</h3>
         <p>Se pasa la mano por la rama retirando todos los frutos de una vez. Más rápido pero incluye cerezas en diferentes estados de madurez.</p>
       </div>
       <div class="info-card">
-        <h4>🚜 Mecánica</h4>
+        <h3>🚜 Mecánica</h3>
         <p>Máquinas vibradoras sacuden el árbol. Solo posible en terrenos planos. Imposible en las laderas andinas colombianas.</p>
       </div>
     </div>
@@ -154,25 +159,25 @@
     <div class="steps">
       <div class="step">
         <div class="step-body">
-          <h4>Despulpado</h4>
+          <h3>Despulpado</h3>
           <p>La cereza pasa por una despulpadora que retira la cáscara roja exterior en las primeras horas después de la cosecha.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>Fermentación</h4>
+          <h3>Fermentación</h3>
           <p>El grano con mucílago (capa pegajosa) reposa en tanques de agua durante 12–48 horas. Las enzimas y microorganismos descomponen el mucílago y desarrollan precursores de sabor.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>Lavado</h4>
+          <h3>Lavado</h3>
           <p>Se lava el grano con agua limpia para retirar todo el mucílago fermentado. El punto final se determina por el sonido "cascajoso" que hace el grano al frotarlo.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>Secado</h4>
+          <h3>Secado</h3>
           <p>El café pergamino se seca al sol en camas africanas o patios hasta llegar a un contenido de humedad del 10–12%.</p>
         </div>
       </div>
@@ -205,7 +210,7 @@
     <p>La tostión es donde el café verde (que huele a hierba y tiene poco sabor) se transforma en el café aromático que conocemos. Durante el proceso, temperaturas entre <strong>180 y 230 °C</strong> provocan cientos de reacciones químicas que generan más de <strong>800 compuestos aromáticos</strong> distintos.</p>
 
     <div class="info-card">
-      <h4>Las etapas de la tostión</h4>
+      <h3>Las etapas de la tostión</h3>
       <p>
         <strong>Secado (0–5 min):</strong> El grano pierde humedad residual. Color: verde → amarillo<br>
         <strong>Maillard (5–9 min):</strong> Reacción entre azúcares y aminoácidos. Genera compuestos de color pardo y sabores complejos<br>
@@ -229,7 +234,7 @@
 
     <div class="tip-box">
       <div class="tip-box-label">🔥 Tostión en Esencia y Taza</div>
-      <p>Tostamos nuestro café a nivel <strong>medio</strong> para resaltar el perfil de Caicedo: las notas de <strong>chocolate oscuro y caramelo</strong> del grano sin perder la <strong>fruta roja</strong> que da la altitud. Una tostión muy oscura destruiría estas notas, y una muy ligera dejaría el café ácido y vegetal.</p>
+      <p>Nuestro café es de tostión <strong>media</strong>: equilibra acidez, dulzor y cuerpo. En la ficha de taza da <strong>acidez 2,5/5, dulzor 3/5 y cuerpo 4/5</strong>, con 84,5 puntos. Una tostión muy oscura taparía ese equilibrio con amargor, y una muy ligera dejaría el café ácido y vegetal.</p>
     </div>
 
     <h2 id="molienda">9a. Molienda — El Último Paso Antes de Preparar</h2>
@@ -247,7 +252,7 @@
       <div class="tip-box-label">⏰ La ventana de frescura del café</div>
       <p><strong>Grano entero:</strong> 2–4 semanas después de la tostión (guardado hermético, lejos de luz y calor)<br>
       <strong>Café molido:</strong> 20–30 minutos para aromas volátiles, 2 semanas para calidad básica<br>
-      Por eso ofrecemos nuestro café en grano entero o molido al momento del empaque.</p>
+      Por eso ofrecemos nuestro café en grano o molido: si tienes molino, pídelo en grano.</p>
     </div>
 
     <h2 id="preparacion">9b. Preparación — El Momento de la Verdad</h2>
@@ -258,19 +263,19 @@
     <div class="steps">
       <div class="step">
         <div class="step-body">
-          <h4>El agua</h4>
+          <h3>El agua</h3>
           <p>El agua compone el 98–99% de tu taza. Usa agua filtrada, entre 90 y 96 °C (nunca hirviendo). El agua muy caliente sobre-extrae amargor; muy fría, sub-extrae y el café queda ácido y débil.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>La proporción</h4>
+          <h3>La proporción</h3>
           <p>La proporción de referencia SCA es 1:15 a 1:18 (g de café : ml de agua). Comienza con 1:15 y ajusta según tu gusto. Más café = más intensidad. Más agua = más suavidad.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>El tiempo</h4>
+          <h3>El tiempo</h3>
           <p>Cada método tiene su tiempo óptimo de contacto. Más tiempo = más extracción = puede volverse amargo. Menos tiempo = poca extracción = café ácido y débil.</p>
         </div>
       </div>
@@ -344,17 +349,67 @@
 </section>
 
 <!-- COMPARTIR -->
-<section style="background:#FAF5EE;padding:2rem 1.5rem;text-align:center">
-  <p style="color:#6B4226;font-size:0.9rem;margin-bottom:0.8rem">¿Te fue útil este artículo? Compártelo</p>
+<section class="compartir">
+  <p>¿Te fue útil este artículo? Compártelo</p>
   <a class="share-wa-btn" href="https://wa.me/?text=Mira%20este%20art%C3%ADculo%20sobre%20el%20viaje%20del%20caf%C3%A9%3A%20https%3A%2F%2Fesenciaytaza.com%2Fblog%2Fdel-grano-a-la-taza.html" target="_blank" rel="noopener">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2z"/></svg>
     Compartir por WhatsApp
   </a>
 </section>
 
-<footer class="blog-footer">
-  <p>© <span id="anio"></span> <a href="../index.html">Esencia y Taza</a> — Café artesanal de origen · <a href="../blog.html">Blog</a></p>
-</footer>
+<section class="art-compra"><aside class="tarjeta-compra" data-et-compra></aside></section>
+</main>
+
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="../assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="../#cafes">Cafés</a></li>
+          <li><a href="../#combos">Combos</a></li>
+          <li><a href="../#quiz">Encuentra tu café</a></li>
+          <li><a href="../#envios">Envíos y pagos</a></li>
+          <li><a href="../blog.html">Blog</a></li>
+          <li><a href="../novena.html">Novena de Aguinaldos</a></li>
+          <li><a href="../#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
+        </div>
+      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="../privacidad.html">Política de privacidad</a> · <a href="../terminos.html">Términos y condiciones</a> · <a href="../link.html">Enlaces</a></p>
+    </div>
+  </footer>
+
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
+
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -390,6 +445,9 @@
     }
   }
   </script>
-<script src="../assets/js/blog.js" defer></script>
+<script src="../assets/js/config.js?v=7dc5d7cb" defer></script>
+<script src="../assets/js/sitio.js?v=784ee16a" defer></script>
+<script src="../assets/js/blog.js?v=778bdcd5" defer></script>
+<script src="../assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

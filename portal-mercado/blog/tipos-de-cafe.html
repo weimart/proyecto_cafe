@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tipos y Variedades de Café — Esencia y Taza Blog</title>
   <meta name="description" content="Conoce las diferencias entre Arábica y Robusta, las principales variedades cultivadas en Colombia y qué hace único al café de especialidad de Antioquia.">
+  <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/favicon-48.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/images/favicon-16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
@@ -15,58 +17,61 @@
   <meta property="og:description" content="Conoce las diferencias entre Arábica y Robusta, variedades de Colombia y qué hace único al café de especialidad de Antioquia.">
   <meta property="og:image" content="https://esenciaytaza.com/assets/images/og-image.jpg">
   <meta name="robots" content="index, follow">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/blog.css">
+  <meta name="theme-color" content="#3B2214">
+  <link rel="preload" href="../assets/fonts/jost-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/lora-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/css/sitio.css?v=bb3ff4b9">
+  <link rel="stylesheet" href="../assets/css/blog.css?v=e44ee7ab">
 </head>
 <body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
+  <a href="#main" class="saltar">Ir al contenido</a>
 
-<!-- NAV -->
-<nav class="blog-nav" aria-label="Navegación principal">
-  <div class="blog-nav-inner">
-    <a href="../index.html" class="blog-nav-logo" aria-label="Esencia y Taza — Inicio">
-      <span class="blog-nav-logo-mark">
-        <img src="../assets/images/isotipo-claro.png" alt="Logo Esencia y Taza" class="blog-nav-logo-img">
-        <span class="blog-nav-vapor" aria-hidden="true"><i></i><i></i><i></i></span>
-      </span>
-      <div class="blog-nav-logo-text">
-        <span class="blog-nav-logo-name">Esencia y Taza</span>
-        <span class="blog-nav-logo-tagline">El arte del origen, tradición que se cultiva</span>
-      </div>
-    </a>
-    <ul class="blog-nav-links" role="list">
-      <li><a href="../index.html">Inicio</a></li>
-      <li><a href="../index.html#nosotros">Nosotros</a></li>
-      <li><a href="../index.html#cafes">Cafés</a></li>
-      <li><a href="../blog.html" class="active">Blog</a></li>
-      <li><a href="../index.html#contacto">Contacto</a></li>
-    </ul>
-    <a href="../index.html#cafes" class="blog-nav-cta">Comprar café</a>
-    <button class="blog-hamburger" id="blog-ham" aria-label="Abrir menú" aria-expanded="false" aria-controls="blog-mobile-menu">
-      <span class="bh-line"></span>
-      <span class="bh-line"></span>
-      <span class="bh-line"></span>
-    </button>
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="../">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="../#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
   </div>
-</nav>
 
-<nav class="blog-mobile-menu" id="blog-mobile-menu" hidden aria-label="Menú móvil">
-  <ul class="blog-mobile-list" role="list">
-    <li><a href="../index.html"           class="blog-mobile-link">Inicio</a></li>
-    <li><a href="../index.html#nosotros"  class="blog-mobile-link">Nosotros</a></li>
-    <li><a href="../index.html#cafes"     class="blog-mobile-link">Cafés</a></li>
-    <li><a href="../blog.html"            class="blog-mobile-link active">Blog</a></li>
-    <li><a href="../index.html#contacto"  class="blog-mobile-link">Contacto</a></li>
-  </ul>
-  <a href="../index.html#cafes" class="blog-mobile-cta">Comprar café →</a>
-</nav>
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="../" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="../assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
 
-<!-- HERO -->
-<header class="art-hero">
-  <div class="art-hero-bg" aria-hidden="true"></div>
-  <div class="art-hero-overlay" aria-hidden="true"></div>
-  <div class="art-hero-inner">
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="../#cafes">Cafés</a></li>
+          <li><a href="../#quiz">Encuentra tu café</a></li>
+          <li><a href="../#origen">Origen</a></li>
+          <li><a href="../#preparar">Preparación</a></li>
+          <li><a href="../#opiniones">Opiniones</a></li>
+          <li><a href="../blog.html" aria-current="page">Blog</a></li>
+          <li><a href="../#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
+
+      <a id="cart-toggle" class="boton-carrito" href="../#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
+
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <!-- ET:CABECERA:FIN -->
+
+<main id="main">
+<header class="pagina-cabeza art-hero">
+  <div class="contenedor">
+  <nav class="migas" aria-label="Ruta"><a href="../">Inicio</a><span aria-hidden="true">›</span><a href="../blog.html">Blog</a><span aria-hidden="true">›</span>Tipos y variedades</nav>
   <div class="art-hero-cat">Variedades</div>
   <h1>Tipos y Variedades de Café que Debes Conocer</h1>
   <p class="art-hero-lead">Del Coffea Arábica al Robusta, de la Caturra a la Geisha: conoce las especies, variedades y qué hace tan especial al café colombiano de origen.</p>
@@ -113,7 +118,7 @@
     <p>La variedad más antigua en Colombia, introducida desde Cuba y Jamaica en el siglo XVIII. Produce un café de <strong>sabor suave y limpio</strong>, con acidez moderada y notas dulces. Sin embargo, es muy sensible a la roya (<em>Hemileia vastatrix</em>) y tiene bajos rendimientos por hectárea, por lo que se ha ido reemplazando por variedades más resistentes.</p>
 
     <div class="info-card">
-      <h4>Typica</h4>
+      <h3>Typica</h3>
       <p>Perfil de taza: Dulce, suave, acidez media · Altura ideal: 1.200–1.800 msnm · Productividad: Baja · Sensibilidad a roya: Alta</p>
     </div>
 
@@ -121,7 +126,7 @@
     <p>Mutación natural de la Typica encontrada en la isla Borbón (hoy Reunión) en el siglo XVIII. Produce un café de <strong>dulzura compleja, cuerpo redondo y acidez brillante</strong>. Es muy apreciada en el mercado de especialidad, aunque también susceptible a la roya. Sus cerezas pueden ser rojas, amarillas o naranjas.</p>
 
     <div class="info-card">
-      <h4>Bourbon</h4>
+      <h3>Bourbon</h3>
       <p>Perfil de taza: Dulce, complejo, frutal, cuerpo medio-alto · Variantes: Rojo, Amarillo, Naranja · Nota destacada: Es la "madre" de muchas variedades modernas</p>
     </div>
 
@@ -137,7 +142,7 @@
     <p>Desarrollada por el Centro Nacional de Investigaciones de Café (Cenicafé) de Colombia y liberada en 2005. Es un híbrido entre Caturra y el Híbrido de Timor, diseñado para ser <strong>resistente a la roya</strong> sin sacrificar la calidad en taza. Hoy es la variedad más plantada en Colombia.</p>
 
     <div class="info-card">
-      <h4>Castillo</h4>
+      <h3>Castillo</h3>
       <p>Perfil de taza: Suave, equilibrado, notas de fruta y chocolate · Gran ventaja: Resistente a la roya · Variantes regionales: Castillo El Rosario, La Trinidad, Támesis y otras según la región</p>
     </div>
 
@@ -162,31 +167,31 @@
     <div class="steps">
       <div class="step">
         <div class="step-body">
-          <h4>Origen controlado</h4>
+          <h3>Origen controlado</h3>
           <p>Se conoce el productor, la finca, la variedad, la altitud y el método de beneficio.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>Cosecha selectiva</h4>
+          <h3>Cosecha selectiva</h3>
           <p>Solo se cosechan cerezas maduras, a mano, descartando las verdes o sobremaduras.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>Procesamiento cuidadoso</h4>
+          <h3>Procesamiento cuidadoso</h3>
           <p>Beneficio húmedo, seco o honey con control de temperatura y tiempos de fermentación.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>Tostión artesanal</h4>
+          <h3>Tostión artesanal</h3>
           <p>Tostado de pequeños lotes con perfiles diseñados para el origen específico del grano.</p>
         </div>
       </div>
       <div class="step">
         <div class="step-body">
-          <h4>Preparación correcta</h4>
+          <h3>Preparación correcta</h3>
           <p>Agua de calidad, temperatura adecuada, proporción exacta y método apropiado.</p>
         </div>
       </div>
@@ -220,15 +225,15 @@
 
     <div class="info-card-grid">
       <div class="info-card">
-        <h4>Lavado (Washed)</h4>
+        <h3>Lavado (Washed)</h3>
         <p>Se retira toda la pulpa antes de secar. Café limpio, acidez nítida, sabores brillantes. Típico del café colombiano tradicional.</p>
       </div>
       <div class="info-card">
-        <h4>Natural (Dry)</h4>
+        <h3>Natural (Dry)</h3>
         <p>La cereza se seca completa. Café con más dulzura, más cuerpo, notas de fruta tropical y vino. Inusual en Colombia.</p>
       </div>
       <div class="info-card">
-        <h4>Honey</h4>
+        <h3>Honey</h3>
         <p>Se retira la cáscara pero se deja el mucílago. Equilibrio entre lavado y natural: dulce, cuerpo medio, acidez moderada.</p>
       </div>
     </div>
@@ -278,17 +283,67 @@
 </section>
 
 <!-- COMPARTIR -->
-<section style="background:#FAF5EE;padding:2rem 1.5rem;text-align:center">
-  <p style="color:#6B4226;font-size:0.9rem;margin-bottom:0.8rem">¿Te fue útil este artículo? Compártelo</p>
+<section class="compartir">
+  <p>¿Te fue útil este artículo? Compártelo</p>
   <a class="share-wa-btn" href="https://wa.me/?text=Mira%20este%20art%C3%ADculo%20sobre%20los%20tipos%20de%20caf%C3%A9%3A%20https%3A%2F%2Fesenciaytaza.com%2Fblog%2Ftipos-de-cafe.html" target="_blank" rel="noopener">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2z"/></svg>
     Compartir por WhatsApp
   </a>
 </section>
 
-<footer class="blog-footer">
-  <p>© <span id="anio"></span> <a href="../index.html">Esencia y Taza</a> — Café artesanal de origen · <a href="../blog.html">Blog</a></p>
-</footer>
+<section class="art-compra"><aside class="tarjeta-compra" data-et-compra></aside></section>
+</main>
+
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="../assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="../#cafes">Cafés</a></li>
+          <li><a href="../#combos">Combos</a></li>
+          <li><a href="../#quiz">Encuentra tu café</a></li>
+          <li><a href="../#envios">Envíos y pagos</a></li>
+          <li><a href="../blog.html">Blog</a></li>
+          <li><a href="../novena.html">Novena de Aguinaldos</a></li>
+          <li><a href="../#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
+        </div>
+      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="../privacidad.html">Política de privacidad</a> · <a href="../terminos.html">Términos y condiciones</a> · <a href="../link.html">Enlaces</a></p>
+    </div>
+  </footer>
+
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
+
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -324,6 +379,9 @@
     }
   }
   </script>
-<script src="../assets/js/blog.js" defer></script>
+<script src="../assets/js/config.js?v=7dc5d7cb" defer></script>
+<script src="../assets/js/sitio.js?v=784ee16a" defer></script>
+<script src="../assets/js/blog.js?v=778bdcd5" defer></script>
+<script src="../assets/js/resenas-google.js?v=8591bdf0" defer></script>
 </body>
 </html>

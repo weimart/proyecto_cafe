@@ -1,0 +1,41 @@
+  <a href="#main" class="saltar">Ir al contenido</a>
+
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="{{H}}">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="{{H}}#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
+  </div>
+
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="{{INICIO}}" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="{{P}}assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="{{H}}#cafes">Cafés</a></li>
+          <li><a href="{{H}}#quiz">Encuentra tu café</a></li>
+          <li><a href="{{H}}#origen">Origen</a></li>
+          <li><a href="{{H}}#preparar">Preparación</a></li>
+          <li><a href="{{H}}#opiniones">Opiniones</a></li>
+          <li><a href="{{P}}blog.html"{{ACTUAL_BLOG}}>Blog</a></li>
+          <li><a href="{{H}}#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
+
+      <a id="cart-toggle" class="boton-carrito" href="{{H}}#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
+
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>

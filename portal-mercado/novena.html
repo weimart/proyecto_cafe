@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novena de Aguinaldos | Esencia &amp; Taza</title>
+  <meta name="description" content="La Novena de Aguinaldos completa, con el villancico de cada noche. Del 16 al 24 de diciembre, con café de Caicedo, Antioquia.">
+  <link rel="canonical" href="https://esenciaytaza.com/novena.html">
+  <meta name="theme-color" content="#1C1A19">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/images/favicon-192.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="./assets/images/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32.png">
+  <link rel="stylesheet" href="./assets/css/sitio.css?v=bb3ff4b9">
+  <style>
+    :root { --espresso:#3B2214; --oro:#D89B2B; --oro-texto:#9A6A14; --cobre:#A4521D; --crema:#E8D9C5; --marfil:#FAF7F2; --carbon:#1C1A19; --sutil:#6F5A46; --linea:#E0D2BE; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--cabecera, 72px) + 76px); }
+    body { margin: 0; background: var(--marfil); color: var(--espresso); font: 17px/1.65 "Lora", Georgia, serif; }
+    a { color: inherit; }
+    .eyebrow { margin: 0; font: 500 12px/1 "Jost", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--cobre); }
+    h1, h2, h3 { font-family: "Jost", sans-serif; font-weight: 500; line-height: 1.12; margin: 0; }
+    .hero { background: var(--carbon); color: var(--marfil); text-align: center; padding: 48px 20px 0; overflow: hidden; }
+    .hero img.logo { width: 84px; height: auto; margin: 0 auto; }
+    .hero .eyebrow { color: var(--oro); margin-top: 18px; }
+    .hero h1 { font-size: clamp(38px, 9vw, 64px); margin-top: 12px; }
+    .hero p.sub { font-style: italic; color: var(--crema); font-size: 19px; max-width: 34ch; margin: 14px auto 0; }
+    .hero .fechas { display: inline-block; margin-top: 22px; font: 500 13px "Jost", sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--oro); border-block: 1px solid rgba(216,155,43,.5); padding: 9px 16px; }
+    .hero svg { display: block; width: calc(100% + 40px); max-width: none; height: 120px; margin: 36px -20px 0; }
+    nav.noches { position: sticky; top: var(--cabecera, 72px); z-index: 5; background: var(--marfil); border-bottom: 1px solid var(--linea); display: flex; gap: 6px; overflow-x: auto; padding: 10px max(16px, env(safe-area-inset-left)); justify-content: safe center; }
+    nav.noches a { flex: 0 0 auto; text-decoration: none; display: grid; justify-items: center; min-width: 52px; padding: 6px 8px; border-radius: 8px; font-family: "Jost", sans-serif; }
+    nav.noches a b { font-size: 18px; font-weight: 600; line-height: 1; }
+    nav.noches a span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sutil); }
+    nav.noches a:hover, nav.noches a:focus-visible { background: var(--crema); outline: none; }
+    main { max-width: 720px; margin: 0 auto; padding: 36px max(16px, env(safe-area-inset-left)) 64px; display: grid; gap: 28px; }
+    .intro p { margin: 0 0 12px; }
+    .orden { background: var(--crema); padding: 20px 22px; border-radius: 6px; }
+    .orden ol { margin: 10px 0 0; padding-left: 22px; }
+    .orden li { margin: 4px 0; }
+    .comunes h2, .gozos h2 { font-size: 24px; margin-bottom: 12px; }
+    details { border-top: 1px solid var(--linea); }
+    details:last-of-type { border-bottom: 1px solid var(--linea); }
+    summary { cursor: pointer; padding: 16px 0; font: 500 17px "Jost", sans-serif; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 24px; color: var(--cobre); line-height: 1; }
+    details[open] summary::after { content: "–"; }
+    details > div { padding-bottom: 16px; }
+    details p { margin: 0 0 12px; text-align: justify; hyphens: auto; }
+    .ind { font-style: italic; color: var(--sutil); text-align: left !important; }
+    .coro { background: var(--carbon); color: var(--marfil); padding: 18px 20px; border-radius: 6px; text-align: center; font-style: italic; font-size: 19px; }
+    .coro .eyebrow { color: var(--oro); margin-bottom: 8px; font-style: normal; }
+    .estrofa { margin: 0 0 6px; }
+    .estrofa + .ven { margin: 0 0 16px; font-style: italic; color: var(--cobre); font-size: 15px; }
+    .noche { scroll-margin-top: calc(var(--cabecera, 72px) + 76px); border: 1px solid var(--linea); border-radius: 8px; background: #fff; overflow: hidden; }
+    .noche:target { border-color: var(--oro); box-shadow: 0 0 0 3px rgba(216,155,43,.25); }
+    .noche header { display: flex; gap: 16px; align-items: center; padding: 20px 20px 16px; }
+    .noche .num { flex: 0 0 56px; height: 56px; border-radius: 50%; background: var(--carbon); color: var(--oro); display: grid; place-items: center; font: 500 26px "Jost", sans-serif; }
+    .noche h2 { font-size: 26px; margin-top: 4px; }
+    .villa { background: var(--carbon); color: var(--marfil); padding: 20px; }
+    .villa .eyebrow { color: var(--oro); }
+    .villa h3 { font-size: 26px; margin-top: 8px; }
+    .villa .nota { margin: 6px 0 0; font-style: italic; color: var(--crema); font-size: 16px; }
+    .botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn { display: inline-block; text-decoration: none; background: var(--oro); color: var(--carbon); font: 600 15px "Jost", sans-serif; padding: 12px 18px; border-radius: 4px; }
+    .btn.sec { background: transparent; color: var(--marfil); border: 1px solid rgba(250,247,242,.45); }
+    .btn:focus-visible { outline: 3px solid var(--marfil); outline-offset: 2px; }
+    .consid { border-top: 0; padding: 0 20px; }
+    .consid:last-of-type { border-bottom: 0; }
+    .cierre { text-align: center; background: var(--carbon); color: var(--marfil); border-radius: 8px; padding: 32px 22px; }
+    .cierre h2 { font-size: 28px; }
+    .cierre p { color: var(--crema); margin: 10px auto 18px; max-width: 40ch; }
+    footer { text-align: center; font: 13px "Jost", sans-serif; color: var(--sutil); padding: 0 16px 40px; }
+    footer p { margin: 4px 0; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    .hero h1, .hero h2 { color: var(--marfil); }
+    main h1, main h2, main h3 { color: inherit; }   /* sitio.css pinta los títulos en café: aquí heredan del bloque */
+    .orden .eyebrow { color: #8A4618; }
+    .novena-creditos { max-width: 720px; margin: 0 auto; padding: 8px 20px 48px; text-align: center; font-size: 15px; color: var(--sutil); }
+    .novena-creditos a { color: var(--cobre); font-family: "Jost", sans-serif; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!-- ET:CABECERA:INICIO — la inserta herramientas/web/sincronizar.js desde plantillas/cabecera.html -->
+  <a href="#main" class="saltar">Ir al contenido</a>
+
+  <!-- Barra de avisos: el texto sale de ET.avisos (config.js), lo pone sitio.js -->
+  <div class="aviso" id="aviso" data-inicio="./">
+    <p class="aviso-texto"><span id="aviso-texto">🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.</span> <a id="aviso-enlace" href="./#cafes">Comprar →</a></p>
+    <button class="aviso-cerrar" id="aviso-cerrar" type="button" aria-label="Cerrar aviso">×</button>
+  </div>
+
+  <header class="cabecera" id="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a href="./" class="marca" aria-label="Esencia y Taza — inicio">
+        <img src="./assets/images/isotipo.png" alt="" class="marca-isotipo" width="44" height="44">
+        <span class="marca-texto">
+          <span class="marca-nombre">Esencia <span class="y">&amp;</span> Taza</span>
+          <span class="marca-eslogan">El arte del origen</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav-lista" id="nav-lista">
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#origen">Origen</a></li>
+          <li><a href="./#preparar">Preparación</a></li>
+          <li><a href="./#opiniones">Opiniones</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
+
+      <a id="cart-toggle" class="boton-carrito" href="./#carrito" aria-label="Abrir carrito">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="boton-carrito-texto">Carrito</span>
+        <span class="burbuja" id="cart-count" aria-live="polite">0</span>
+      </a>
+
+      <button id="nav-hamburger" class="hamburguesa" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-lista">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <!-- ET:CABECERA:FIN -->
+
+  <header class="hero">
+    <a href="./" aria-label="Esencia y Taza — inicio"><img class="logo" src="./assets/images/isotipo-claro.png" alt="Esencia &amp; Taza" width="84" height="84"></a>
+    <p class="eyebrow">Esencia &amp; Taza</p>
+    <h1>Novena de Aguinaldos</h1>
+    <p class="sub">Nueve noches de oración, villancicos y café de las montañas de Caicedo</p>
+    <span class="fechas">16 al 24 de diciembre</span>
+    <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 74 L170 36 L270 53 L470 7 L650 48 L760 31 L1000 72 L1000 120 L0 120 Z" fill="#6B3A1E"/>
+      <path d="M470 7 L512 17 L486 19 L466 30 L440 17 Z" fill="#D89B2B"/>
+      <path d="M0 94 L220 60 L380 84 L580 50 L800 86 L900 72 L1000 84 L1000 120 L0 120 Z" fill="#3B2214"/>
+      <path d="M0 110 Q250 96 500 106 T1000 103 L1000 120 L0 120 Z" fill="#FAF7F2"/>
+    </svg>
+  </header>
+
+  <nav class="noches" aria-label="Noches de la novena"><a href="#noche-1"><b>1</b><span>16 dic</span></a><a href="#noche-2"><b>2</b><span>17 dic</span></a><a href="#noche-3"><b>3</b><span>18 dic</span></a><a href="#noche-4"><b>4</b><span>19 dic</span></a><a href="#noche-5"><b>5</b><span>20 dic</span></a><a href="#noche-6"><b>6</b><span>21 dic</span></a><a href="#noche-7"><b>7</b><span>22 dic</span></a><a href="#noche-8"><b>8</b><span>23 dic</span></a><a href="#noche-9"><b>9</b><span>24 dic</span></a></nav>
+
+  <main id="main">
+    <section class="intro">
+      <p>Cada noche tiene su villancico. Dale a <em>Escuchar en YouTube</em>: suena el de esa noche, cantado por Los Niños Cantores de Navidad, y después sigue la lista con más villancicos. <a href="https://www.youtube.com/playlist?list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Ver la lista completa</a>.</p>
+      <div class="orden">
+        <p class="eyebrow">Orden de cada noche</p>
+        <ol>
+          <li>Villancico de bienvenida</li>
+          <li>Oración para todos los días</li>
+          <li>Oración a la Santísima Virgen</li>
+          <li>Oración a San José</li>
+          <li>Consideración del día</li>
+          <li>Gozos</li>
+          <li>Oración al Niño Jesús</li>
+          <li>Villancicos para cerrar</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="comunes">
+      <h2>Oraciones de todas las noches</h2>
+      <details class="ora"><summary>Oración para todos los días</summary><div><p>Benignísimo Dios de infinita caridad, que tanto amasteis a los hombres, que les disteis en vuestro Hijo la mejor prenda de vuestro amor, para que hecho hombre en las entrañas de una Virgen, naciese en un pesebre para nuestra salud y remedio; yo, en nombre de todos los mortales, os doy infinitas gracias por tan soberano beneficio. En retorno de él os ofrezco la pobreza, humildad y demás virtudes de vuestro Hijo humanado, suplicándoos por sus divinos méritos, por las incomodidades con que nació y por las tiernas lágrimas que derramó en el pesebre, dispongáis nuestros corazones con humildad profunda, con amor encendido, con tal desprecio de todo lo terreno, que Jesús recién nacido tenga en ellos su cuna y more eternamente. Amén.</p><p class="ind">Se reza tres veces el Gloria al Padre.</p></div></details>
+      <details class="ora"><summary>Oración a la Santísima Virgen</summary><div><p>Soberana María, que por vuestras grandes virtudes y especialmente por vuestra humildad, merecisteis que todo un Dios os escogiese por madre suya: os suplico que Vos misma preparéis y dispongáis mi alma y la de todos los que en este tiempo hiciesen esta novena, para el nacimiento espiritual de vuestro adorado Hijo. ¡Oh dulcísima Madre! Comunicadme algo del profundo recogimiento y divina ternura con que le aguardasteis Vos, para que nos hagáis menos indignos de verle, amarle y adorarle por toda la eternidad. Amén.</p><p class="ind">Se reza el Avemaría.</p></div></details>
+      <details class="ora"><summary>Oración a San José</summary><div><p>¡Oh Santísimo José esposo de María y padre adoptivo de Jesús! Infinitas gracias doy a Dios porque os escogió para tan altos ministerios y os adornó con todos los dones proporcionados a tan excelente grandeza. Os ruego, por el amor que tuvisteis al Divino Niño, me abraséis en fervorosos deseos de verle y recibirle sacramentalmente, mientras en su divina Esencia le veo y le gozo en el cielo. Amén.</p><p class="ind">Se reza el Padrenuestro, el Avemaría y Gloria.</p></div></details>
+      <details class="ora"><summary>Oración al Niño Jesús</summary><div><p>Acordáos ¡oh dulcísimo Niño Jesús!, que dijisteis a la venerable Margarita del Santísimo Sacramento, y en persona suya a todos vuestros devotos estas palabras tan consoladoras para nuestra pobre humanidad agobiada y doliente: “Todo lo que quieras pedir, pídelo por los méritos de mi infancia y nada te será negado”. Llenos de confianza en Vos, oh Jesús, que sois la misma verdad, venimos a exponeros toda nuestra miseria. Ayudadnos a llevar una vida santa, para conseguir una eternidad bienaventurada. Concedednos por los méritos de vuestra encarnación y de vuestra infancia, la gracia de la cual necesitamos tanto. Nos entregamos a Vos, ¡oh Niño omnipotente! seguros de que no quedará frustrada nuestra esperanza y de que en virtud de vuestra divina promesa, acogeréis y despacharéis favorablemente nuestra súplica. Amén.</p><p class="ind">Se reza el Padrenuestro, el Avemaría y Gloria.</p></div></details>
+      <details class="ora gozos-d"><summary>Gozos</summary><div>
+        <div class="coro"><p class="eyebrow">Estribillo · lo responden todos</p>Dulce Jesús mío, mi Niño adorado, ¡ven a nuestras almas! ¡Ven, no tardes tanto!</div>
+        <div style="margin-top:16px"><p class="estrofa">¡Oh Sapiencia suma del Dios soberano, que a infantil alcance te rebajas sacro! ¡Oh Divino Niño, ven para enseñarnos la prudencia que hace verdaderos sabios!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Oh Adonai potente que a Moisés hablando, de Israel al pueblo diste los mandatos! ¡Ah! ven prontamente para rescatarnos, y que un Niño débil muestre fuerte brazo!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Oh raíz sagrada de Jesé, que en lo alto presentas al orbe tu fragante nardo! ¡Dulcísimo Niño que has sido llamado lirio de los valles, bella flor del campo!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Llave de David que abre al desterrado las cerradas puertas de regio palacio! ¡Sácanos, oh Niño con tu blanca mano, de la cárcel triste que labró el pecado!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Oh lumbre de Oriente, sol de eternos rayos, que entre las tinieblas tu esplendor veamos! ¡Niño tan precioso, dicha del cristiano, luzca la sonrisa de tus dulces labios!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Espejo sin mancha, Santo de los santos, sin igual imagen del Dios Soberano! ¡Borra nuestras culpas, salva al desterrado y, en forma de Niño, da al mísero amparo!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Rey de las naciones, Emmanuel preclaro, de Israel anhelo, Pastor del rebaño! ¡Niño que apacientas con suave cayado ya la oveja arisca, ya el cordero manso!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Ábranse los cielos y llueva de lo alto bienhechor rocío, como riego santo! ¡Ven hermoso Niño, ven Dios humanado! ¡Luce hermosa estrella, brota, flor del campo!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Ven, que ya María previene sus brazos, do su Niño vean, en tiempo cercano! ¡Ven, que ya José, con anhelo sacro, se dispone a hacerse de tu amor sagrario!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Del débil auxilio, del doliente amparo, consuelo del triste, luz del desterrado! ¡Vida de mi vida, mi Dueño adorado, mi constante amigo, mi divino hermano!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Véante mis ojos de Tí enamorados! ¡Bese ya tus plantas! ¡Bese ya tus manos! ¡Prosternado en tierra, te tiendo los brazos, y aún más que mis frases te dice mi llanto!</p><p class="ven">Dulce Jesús mío…</p><p class="estrofa">¡Ven, Salvador nuestro, por quien suspiramos, ven a nuestras almas, ven no tardes tanto!</p><p class="ven">Dulce Jesús mío…</p></div>
+      </div></details>
+    </section>
+
+    
+    <section class="noche" id="noche-1">
+      <header>
+        <div class="num">1</div>
+        <div><p class="eyebrow">Primera noche</p><h2>16 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>Tutaina</h3>
+        <p class="nota">Villancico tradicional, infaltable en las novenas colombianas.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=0LkaKKh1RCg&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/Tutaina%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>En el principio de los tiempos el Verbo reposaba en el seno de su Padre, en lo más alto de los cielos; allí era la causa, a la par que el modelo de toda la creación. En esas profundidades de una incalculable eternidad permanecía el Niño de Belén. Allí es donde debemos buscar sus principios que jamás han comenzado; de allí debemos datar la genealogía del Eterno, que no tiene antepasados, y contemplar la vida de complacencia infinita que allí llevaba. La vida del Verbo Eterno en el seno de su Padre era una vida maravillosa y sin embargo, misterio sublime, busca otra morada: una mansión creada. No era porque en su mansión eterna faltase algo a su infinita felicidad, sino porque su misericordia infinita anhelaba la redención y la salvación del género humano, que sin Él no podría verificarse. El pecado de Adán había ofendido a un Dios y esa ofensa infinita no podría ser condonada sino por los méritos del mismo Dios. La raza de Adán había desobedecido y merecido un castigo eterno; era, pues, necesario para salvarla y satisfacer su culpa, que Dios, sin dejar el cielo, tomase la forma del hombre sobre la tierra y con la obediencia a los designios de su Padre, expiase aquella desobediencia, ingratitud y rebeldía.</p>
+        <p>Era necesario en las miras de su amor, que tomase la forma, las debilidades e ignorancia inconcientes de la infancia, para expiar las debilidades e ignorancia sistemáticas del hombre; que creciese para darle crecimiento espiritual; que sufriese, para enseñarle a morir a sus pasiones y a su orgullo y por eso el Verbo Eterno ardiendo en deseos de salvar al hombre resolvió hacerse hombre también y así redimir al culpable.</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-2">
+      <header>
+        <div class="num">2</div>
+        <div><p class="eyebrow">Segunda noche</p><h2>17 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>Los peces en el río</h3>
+        <p class="nota">Villancico tradicional español.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=goZ6wIKE58Q&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/Los%20peces%20en%20el%20r%C3%ADo%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>El Verbo Eterno se halla a punto de tomar su naturaleza creada en la santa casa de Nazaret, en donde moraban María y José. Cuando la sombra del secreto divino vino a deslizarse sobre ella, María estaba sola y engolfada en la oración. Pasaba las silenciosas horas de la noche en la unión más estrecha con Dios y mientras oraba, el Verbo tomó posesión de su morada creada. Sin embargo, no llegó inopinadamente; antes de presentarse, envió un mensajero que fue el Arcángel San Gabriel, para pedir a María de parte de Dios su consentimiento para la encarnación. El Creador no quiso efectuar este gran misterio sin la aquiescencia de su criatura. Aquel momento fue muy solemne: era potestativo en María el rehusar… con qué adorables delicias, con qué inefable complacencia aguardaría la Santísima Trinidad a que María abriese los labios y pronunciase el fiat que debió de ser suave melodía para sus oídos, y con el cual se conformaba su profunda humildad a la omnipotente voluntad divina.</p>
+        <p>La Virgen inmaculada ha dado su asentimiento. El Arcángel ha desaparecido. Dios se ha revestido de una naturaleza creada; la voluntad eterna está cumplida y la creación completa. En las regiones del mundo angélico estallaba un júbilo inmenso, pero la Virgen María ni lo oía, ni hubiera prestado atención a él. Tenía inclinada la cabeza y su alma estaba sumida en un silencio que se asemejaba al de Dios. El Verbo se había hecho carne y aunque todavía invisible para el mundo, habitaba ya entre los hombres a quienes su inmenso amor había venido a rescatar. No era ya sólo el Verbo Eterno, era el Niño Jesús, revestido de la apariencia humana y justificando ya el elogio que de Él han hecho todas las generaciones al llamarle: el más hermoso de los hijos de los hombres.</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-3">
+      <header>
+        <div class="num">3</div>
+        <div><p class="eyebrow">Tercera noche</p><h2>18 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>Campana sobre campana</h3>
+        <p class="nota">Villancico tradicional andaluz.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=HefqDlURayo&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/Campana%20sobre%20campana%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>Así había comenzado su vida encarnada el Niño Jesús. Consideremos el alma gloriosa y el santo cuerpo que había tomado, adorándolos profundamente.</p>
+        <p>Admirando en primer lugar el alma de ese divino Niño, consideremos en ella la plenitud de su gracia santificadora, la de su ciencia beatífica y por la cual, desde el primer momento de su vida vio la divina Esencia más claramente que todos los ángeles y leyó lo pasado y lo porvenir con todos sus arcanos conocimientos. No supo nunca por adquisición voluntaria nada que no supiese por infusión desde el primer momento de su ser; pero Él adoptó todas las enfermedades de nuestra naturaleza a que dignamente podía someterse aún cuando no fuesen necesarias para la grande obra que debía cumplir. Pidámosle que sus divinas facultades suplan la debilidad de las nuestras y les dé nueva energía; que su memoria nos enseñe a recordar sus beneficios; su entendimiento a pensar en Él, a no hacer sino su voluntad, lo que Él quiere y en servicio suyo.</p>
+        <p>Del alma del Niño Jesús pasemos ahora a su cuerpo, que era un mundo de maravillas, una obra maestra de la mano de Dios. No era, como el nuestro, una traba para el alma, era, por el contrario, un nuevo elemento de santidad. Quiso que fuese pequeño y débil como el de todos los niños y sujeto a todas las incomodidades de la infancia, para asemejarse más a nosotros y participar en nuestras humillaciones. El Espíritu Santo formó ese cuerpecito con tal delicadeza y tal capacidad de sentir, que pudiese sufrir hasta el exceso para cumplir la grande obra de nuestra Redención. La belleza de ese cuerpo del Divino Niño fue superior a cuanto se ha imaginado jamás; y la divina sangre que por sus venas empezó a circular desde el momento de su Encarnación, es la que lava todas las manchas del mundo culpable. Pidámosle que lave las nuestras en el sacramento de la penitencia, para que el día de su dichosa Navidad nos encuentre purificados, perdonados y dispuestos a recibirle con amor y provecho espiritual.</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-4">
+      <header>
+        <div class="num">4</div>
+        <div><p class="eyebrow">Cuarta noche</p><h2>19 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>A la nanita nana</h3>
+        <p class="nota">Canción de cuna navideña tradicional.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=U00-74vbcBI&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/A%20la%20nanita%20nana%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>Desde el seno de su Madre comenzó el Niño Jesús a poner en práctica su eterna sumisión a Dios, que continuó sin la menor interrupción durante toda su vida. Adoraba a su Eterno Padre, le amaba, se sometía a su voluntad; aceptaba con resignación el estado en que se hallaba, conociendo toda su debilidad, toda su humillación, todas sus incomodidades. ¿Quién de nosotros quisiera retroceder a un estado semejante con el pleno goce de la razón y de la reflexión? ¿Quién pudiera sostener a sabiendas un martirio tan prolongado, tan penoso de todas maneras? Por ahí entró el Divino Niño en su dolorosa y humillante carrera; así empezó a anonadarse delante de su Padre; a enseñarnos lo que Dios merece por parte de su criatura; a expiar nuestro orgullo, origen de todos nuestros pecados y hacernos sentir toda la criminalidad y el desorden de este orgullo.</p>
+        <p>¿Deseamos hacer una verdadera oración? Empecemos por formarnos de ella una exacta idea, contemplando al Niño en el seno de su Madre. El Divino Niño ora del modo más excelente. No habla, no medita, ni se deshace en tiernos afectos. Su mismo estado, aceptado con la intención de honrar a Dios en su oración: y en ese estado expresa altamente todo lo que Dios merece, y de qué modo quiere ser adorado por nosotros. Unámonos a las adoraciones del Niño Dios en el seno de María; unámonos a su profundo abatimiento, y sea éste el primer efecto de nuestro sacrificio a Dios, no para ser algo como lo pretende continuamente nuestra vanidad, sino para ser nada, para quedar eternamente consumidos y anonadados, para renunciar a la estimación de nosotros mismos, a todo cuidado de nuestra grandeza, aunque sea espiritual; a todo movimiento de vanagloria. Desaparezcamos a nuestros propios ojos, y que Dios sólo sea todo para nosotros.</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-5">
+      <header>
+        <div class="num">5</div>
+        <div><p class="eyebrow">Quinta noche</p><h2>20 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>Mi burrito sabanero</h3>
+        <p class="nota">Del compositor venezolano Hugo Blanco.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=Hn-bxxoAvc4&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/Mi%20burrito%20sabanero%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>Ya hemos visto la vida que llevaba el Niño Jesús en el seno de su purísima Madre; veamos hoy también la vida que llevaba también María, durante el mismo espacio de tiempo. Necesidad hay de que nos detengamos en ella si queremos comprender, en cuanto es posible a nuestra limitada capacidad, los sublimes misterios de la Encarnación y el modo como hemos de corresponder a ellos.</p>
+        <p>María no cesaba de suspirar por el momento en que gozaría de esa visión beatífica terrestre: la faz de Dios encarnado. Estaba a punto de ver aquella faz humana que debía iluminar el cielo durante toda la eternidad. Iba a leer el amor filial en aquellos mismos ojos cuyos rayos debían esparcir para siempre la felicidad en millones de elegidos. Iba a ver aquel rostro todos los días, a todas horas, cada instante durante muchos años. Iba a verle en la ignorancia aparente de la infancia, en los encantos particulares de la juventud y en la serenidad reflexiva de la edad madura. Haría todo lo que quisiese de aquella faz divina: podría estrecharla contra la suya con toda la libertad del amor materno; cubrir de besos los labios que debían pronunciar la sentencia a todos los hombres; contemplarla a su gusto durante su sueño o despierto hasta que la hubiese aprendido de memoria. ¡Cuán ardientemente deseaba ese día!</p>
+        <p>¡Tal era la vida de expectativa de María! Era inaudita en sí misma, más no por eso dejaba de ser el tipo magnífico de toda vida cristiana. No nos contentemos con admirar a Jesús residiendo en María, sino que pensemos que en nosotros también reside por esencia, potencia y presencia. Si Jesús nace continuamente en nosotros y de nosotros por las buenas obras que nos hacen capaces de cumplir, y por nuestra cooperación a la gracia; por manera que el alma del que se halla en gracia es un seno perpetuo de María, un Belén interior sin fin. Después de la comunión, Jesús habita en nosotros, durante algunos instantes, real y sustancialmente como Dios y como hombre, porque el mismo Niño que estaba en María está también en el Santísimo Sacramento.</p>
+        <p>¿Qué es todo eso sino una participación de la vida de María durante esos maravillosos meses y una expectativa tan llena de delicias como la suya?</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-6">
+      <header>
+        <div class="num">6</div>
+        <div><p class="eyebrow">Sexta noche</p><h2>21 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>El tamborilero</h3>
+        <p class="nota">La versión en español de The Little Drummer Boy.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=mRiuagV8p-E&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/El%20tamborilero%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>Jesús había sido concebido en Nazaret, domicilio de José y María, y allí era de creerse que había de nacer, según todas las probabilidades. Más Dios lo tenía dispuesto de otra manera y los profetas habían anunciado que el Mesías nacería en Belén de Judá, ciudad de David. Para que se cumpliera esta predicción, Dios se sirvió de un medio que no parecía tener ninguna relación con este objeto, a saber: la orden dada por el emperador Augusto de que todos los súbditos del imperio romano se empadronasen en el lugar de donde eran originarios. María y José, como descendientes que eran de David, no estaban dispensados de ir a Belén; y ni la situación de la Virgen Santísima, ni la necesidad en que estaba José del trabajo diario que le aseguraba la subsistencia, pudo eximirles de este largo y penoso viaje, en la estación más rigurosa e incómoda del año.</p>
+        <p>No ignoraba Jesús en qué lugar debía nacer, e inspira a sus padres que se entreguen a la Providencia, y que de esta manera concurran inconcientemente a la ejecución de sus designios. Almas interiores: observad este manejo del Divino Niño, porque es el más importante de la vida espiritual: aprended que quien se haya entregado a Dios ya no ha de pertenecerse a sí mismo, ni ha de querer a cada instante sino lo que Dios quiera para él, siguiéndole ciegamente aún en las cosas exteriores, tales como el cambio de lugar donde quiera que le plazca conducirle. Ocasión tendréis de observar esta dependencia y esta fidelidad inviolable en toda la vida de Jesucristo y este es el punto sobre el cual se han esmerado en imitarle los santos y las almas verdaderamente interiores, renunciando absolutamente a su propia voluntad.</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-7">
+      <header>
+        <div class="num">7</div>
+        <div><p class="eyebrow">Séptima noche</p><h2>22 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>Ya viene el niñito</h3>
+        <p class="nota">Aguinaldo tradicional de las novenas colombianas.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=-SzEO5hIcok&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/Ya%20viene%20el%20ni%C3%B1ito%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>Representémonos el viaje de María y José hacia Belén, llevando consigo, aún no nacido, al creador del Universo, hecho hombre. Contemplemos la humildad y la obediencia de ese Divino Niño, que aunque de raza judía y habiendo amado durante siglos a su pueblo con una predilección inexplicable obedece así a un príncipe extranjero que forma el censo de población de su provincia, como si hubiese para él en esa circunstancia algo que le halagase, y quisiese apresurarse a aprovechar la ocasión de hacerse empadronar oficial y auténticamente como súbdito en el momento en que venía al mundo.</p>
+        <p>¿No es extraño que la humillación, que causa tan invencible repugnancia a la criatura, parezca ser la única cosa creada que tenga atractivos para el Creador?</p>
+        <p>¿No nos enseñará la humildad de Jesús a amar esa hermosa virtud?</p>
+        <p>¡Ah! Que llegue el momento en que aparezca el deseado de las naciones, porque todo clama por ese feliz acontecimiento. El mundo sumido en la oscuridad y en el malestar, buscando y no encontrando el alivio de sus males, suspira por su libertador. El anhelo de José y la expectativa de María, son cosas que no pueden explicar el lenguaje humano. El Padre Eterno se halla, si nos es lícito emplear esta expresión, adorablemente impaciente por dar a su hijo único al mundo y verle ocupar su puesto entre las criaturas visibles. El Espíritu Santo arde en deseos de presentar a la luz del día esa santa humanidad tan bella y que Él mismo ha formado con tan especial y divino esmero.</p>
+        <p>En cuanto al Divino Niño, objeto de tantos anhelos, recordemos que hacia nosotros avanza lo mismo que hacia Belén. Apresuremos con nuestro deseo el momento de su llegada; purifiquemos nuestras almas para que sean su mística morada y nuestros corazones para que sean su mansión terrenal; que nuestros actos de mortificación y desprendimiento “preparen los caminos del Señor y hagan rectos sus senderos”.</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-8">
+      <header>
+        <div class="num">8</div>
+        <div><p class="eyebrow">Octava noche</p><h2>23 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>Antón tiruriruriru</h3>
+        <p class="nota">Villancico tradicional.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=9GJNw4hXNhk&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/Ant%C3%B3n%20tiruriruriru%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>Llegan a Belén José y María, buscando hospedaje en los mesones; pero no lo encuentran, ya por hallarse todos ocupados, ya porque se les desechase a causa de su pobreza. Empero, nada puede turbar la paz interior de los que están fijos en Dios. Si José experimentaba tristeza cuando era rechazado de casa en casa, porque pensaba en María y en el Niño, sonreíase también con santa tranquilidad cuando fijaba la mirada en su casta esposa. El Niño, aún no nacido, regocijábase de aquellas negativas, que eran el preludio de sus humillaciones venideras. Cada voz áspera, el ruido de cada puerta que se cerraba ante ellos, era una dulce melodía para sus oídos. Eso era lo que había venido a buscar. El deseo de esas humillaciones era lo que había contribuido a hacerle tomar la forma humana.</p>
+        <p>¡Oh Divino Niño de Belén! Esos días que tantos han pasado en fiestas y diversiones o descansando muellemente en cómodas y ricas mansiones, han sido para vuestros padres un día de fatiga y vejaciones de toda clase.</p>
+        <p>¡Ay! el espíritu de Belén es el de un mundo que ha olvidado a Dios. ¿Cuántas veces no ha sido también el nuestro? ¿No cerramos continuamente con ruda ignorancia la puerta a los llamamientos de Dios que nos solicita a convertirnos, o a santificarnos o a conformarnos con su voluntad? ¿No hacemos mal uso de nuestras penas, desconociendo su carácter celestial, aunque cada uno a su modo lo lleva grabado en sí? Dios viene a nosotros muchas veces en la vida, pero no conocemos su faz. No le conocemos sino cuando nos vuelve la espalda y se aleja después de nuestra negativa.</p>
+        <p>Pónese el sol del 24 de diciembre detrás de los tejados de Belén y sus últimos rayos doran la cima de las rocas escarpadas que le rodean. Hombres groseros codean rudamente al Señor en las calles de aquella aldea oriental y cierran sus puertas al ver a su Madre. La bóveda de los cielos aparece purpurina por encima de aquellas colinas frecuentadas por los pastores. Las estrellas van apareciendo una tras otra. Algunas horas más y aparecerá el Verbo Eterno.</p></div>
+      </details>
+    </section>
+
+    <section class="noche" id="noche-9">
+      <header>
+        <div class="num">9</div>
+        <div><p class="eyebrow">Novena noche</p><h2>24 de diciembre</h2></div>
+      </header>
+      <div class="villa">
+        <p class="eyebrow">Villancico de esta noche</p>
+        <h3>Noche de paz</h3>
+        <p class="nota">Compuesto en Austria en 1818.</p>
+        <div class="botones">
+          <a class="btn" href="https://www.youtube.com/watch?v=hxgVn22M2GE&amp;list=PLh5SyQNqWvpF2cEB55OCaRBs_O3vuQyNc" target="_blank" rel="noopener">Escuchar en YouTube</a>
+          <a class="btn sec" href="https://open.spotify.com/search/Noche%20de%20paz%20Los%20Ni%C3%B1os%20Cantores%20de%20Navidad" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+      </div>
+      <details class="consid">
+        <summary>Consideración del día</summary>
+        <div><p>La noche ha cerrado del todo en las campiñas de Belén. Desechados por los hombres y viéndose sin abrigo, María y José han salido de la inhospitalaria población y se han refugiado en una gruta que se encontraba al pié de la colina. Seguía a la Reina de los ángeles el jumento que les había servido de humilde cabalgadura durante el viaje y en aquella cueva hallaron un manso buey, dejado allí probablemente por alguno de los caminantes que habían ido a buscar hospedaje en la ciudad.</p>
+        <p>El Divino Niño, desconocido por sus criaturas racionales, va a tener que acudir a las irracionales para que calienten con su tibio aliento la atmósfera helada de esa noche de invierno y le manifiesten con esto su humilde actitud, el respeto y la adoración que le había negado Belén. La rojiza linterna que José tenía en la mano iluminaba tenuemente ese pobrísimo recinto, ese pesebre lleno de paja, que es figura profética de las maravillas del altar y de la íntima y prodigiosa unión eucarística que Jesús ha de contraer con los hombres. María está en adoración en medio de la gruta, y así van pasando silenciosamente las horas de esa noche llena de misterio. Pero ha llegado la media noche y de repente vemos dentro de ese pesebre poco antes vacío, al Divino Niño esperado, vaticinado, deseado durante cuatro mil años con tan inefables anhelos. A sus pies se postra su Santísima Madre en los transportes de una adoración de la cual nada puede dar idea.</p>
+        <p>José también se le acerca y le rinde el homenaje con que inaugura su misterioso e imponderable oficio de padre putativo del Redentor de los hombres.</p>
+        <p>La multitud de ángeles que descienden del cielo a contemplar esa maravilla sin par, deja estallar su alegría y hace vibrar en los aires las armonías de ese Gloria in excelsis, que es el eco de adoración que se produce en torno del trono del Altísimo, hecha perceptible por un instante a los oídos de la pobre tierra. Convocados por ellos, vienen en tropel los pastores de la comarca a adorar al “recién nacido” y a presentarle sus humildes ofrendas.</p>
+        <p>Ya brilla en Oriente la misteriosa estrella de Jacob; y ya se pone en marcha hacia Belén la caravana espléndida de los Reyes Magos, que dentro de pocos días vendrán a depositar a los pies del Divino Niño el oro, el incienso y la mirra, que son símbolos de la caridad, de la oración y de la mortificación.</p>
+        <p>¡Oh, adorable Niño! Nosotros también, los que hemos hecho esta novena, para prepararnos al día de vuestra Navidad, queremos ofreceros nuestra pobre adoración; ¡no la rechacéis!, venid a nuestras almas, venid a nuestros corazones llenos de amor. Encended en ellos la devoción a vuestra santa infancia, no intermitente y sólo circunscrita al tiempo de vuestra Navidad, sino siempre y en todos los tiempos; devoción que fielmente practicada y celosamente propagada, nos conduzca a la vida eterna, librándonos del pecado y sembrando en nosotros todas las virtudes cristianas.</p></div>
+      </details>
+    </section>
+
+    <section class="cierre">
+      <h2>¡Feliz Navidad!</h2>
+      <p>Gracias por rezar con nosotros. Que en la novena nunca falte una taza de café de Caicedo para compartir.</p>
+      <a class="btn" href="index.html#cafes">Ver nuestros cafés</a>
+    </section>
+  </main>
+
+  <section class="novena-creditos">
+    <p>Texto tradicional de la Novena de Aguinaldos, de fray Fernando de Jesús Larrea, con la adaptación de la madre María Ignacia.</p>
+    <p><a href="./#cafes">Café de Caicedo para la Novena →</a></p>
+  </section>
+
+  <!-- ET:PIE:INICIO — lo inserta herramientas/web/sincronizar.js desde plantillas/pie.html -->
+  <footer class="pie">
+    <div class="contenedor pie-rejilla">
+      <div class="pie-marca">
+        <img src="./assets/images/isotipo-claro.png" alt="" width="64" height="64" loading="lazy">
+        <p class="pie-nombre">Esencia &amp; Taza</p>
+        <p>Café de especialidad de Caicedo, Antioquia. Una familia de Santa Rosa de Osos.</p>
+      </div>
+      <nav aria-label="Pie de página">
+        <h3>La tienda</h3>
+        <ul>
+          <li><a href="./#cafes">Cafés</a></li>
+          <li><a href="./#combos">Combos</a></li>
+          <li><a href="./#quiz">Encuentra tu café</a></li>
+          <li><a href="./#envios">Envíos y pagos</a></li>
+          <li><a href="./blog.html">Blog</a></li>
+          <li><a href="./novena.html">Novena de Aguinaldos</a></li>
+          <li><a href="./#preguntas">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h3>Contacto</h3>
+        <address>
+          <span data-et="ciudad">Santa Rosa de Osos, Antioquia, Colombia</span><br>
+          <a href="tel:+573022573244" data-et-tel>+57 302 257 3244</a><br>
+          <a href="mailto:comercial@esenciaytaza.com" data-et-correo>comercial@esenciaytaza.com</a>
+        </address>
+        <div class="pie-redes">
+          <a data-et-red="instagram" href="https://instagram.com/esenciaytazacafe" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a data-et-red="tiktok" class="red-tt" href="https://tiktok.com/@esenciaytazacafe" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.3 2.1 1.5 3.6 3.5 3.9v2.4c-1.2.1-2.4-.2-3.5-.8v5.7c0 3-2.1 5.3-5 5.3a5 5 0 0 1-5-5c0-2.9 2.4-5.1 5.4-4.9v2.5c-.4-.1-.8-.2-1.2-.1-1.3.1-2.2 1.1-2.1 2.5 0 1.3 1.1 2.3 2.4 2.2 1.3 0 2.2-1 2.2-2.4V3h2.8z"/></svg>
+          </a>
+          <span data-et="usuario">@esenciaytazacafe</span>
+        </div>
+      </div>
+      <div class="pie-google" data-google-resenas="pie"></div>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>&copy; <span data-et="anio">2026</span> Esencia y Taza · Santa Rosa de Osos, Antioquia, Colombia</p>
+      <p><a href="./privacidad.html">Política de privacidad</a> · <a href="./terminos.html">Términos y condiciones</a> · <a href="./link.html">Enlaces</a></p>
+    </div>
+  </footer>
+
+  <a class="wa-flotante" data-et-wa href="https://wa.me/573022573244" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-1.3-.6-2.1-1.1-3-2.6-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.5.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.7 3.1.6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"/></svg>
+  </a>
+  <!-- ET:PIE:FIN -->
+
+  <script src="./assets/js/config.js?v=7dc5d7cb" defer></script>
+  <script src="./assets/js/sitio.js?v=784ee16a" defer></script>
+  <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
+</body>
+</html>
