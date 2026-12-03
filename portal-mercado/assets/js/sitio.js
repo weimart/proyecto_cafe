@@ -83,12 +83,15 @@
 
   // Tabla de tarifas de envío por zona (portada, términos)
   function tablasEnvio() {
-    var e = ET.envio;
+    var e = ET.envio, gratis = ET.hayEnvioGratis();
     $$('[data-et-tabla-envios]').forEach(function (tb) {
+      // Sin envío gratis por monto, la columna «Envío gratis» sobra.
+      var th3 = tb.parentNode.querySelector('thead th:nth-child(3)');
+      if (th3 && !gratis) th3.remove();
       tb.innerHTML = e.zonas.map(function (z) {
         return '<tr><th scope="row">' + esc(z.nombre) + '<small>' + esc(z.texto || '') + '</small></th><td>' +
-          (z.tarifa ? ET.cop(z.tarifa) : 'Sin costo') + '</td><td>' +
-          (z.tarifa && !z.sinEnvioGratis ? 'Gratis desde ' + ET.cop(e.gratisDesde) : (z.tarifa ? 'No aplica' : '—')) + '</td></tr>';
+          (z.tarifa ? ET.cop(z.tarifa) : 'Sin costo') + '</td>' + (!gratis ? '' : '<td>' +
+          (z.tarifa && !z.sinEnvioGratis ? 'Gratis desde ' + ET.cop(e.gratisDesde) : (z.tarifa ? 'No aplica' : '—')) + '</td>') + '</tr>';
       }).join('');
     });
   }
@@ -101,7 +104,7 @@
       el.innerHTML = '<img src="' + RAIZ + 'assets/images/product-' + esc(p.id) + '.jpg" alt="Bolsa de ' + esc(c.nombre) + ' de ' + esc(p.tamano) + '" width="150" height="170" loading="lazy">' +
         '<div><h2>Prueba el café de ' + esc(c.origen.split(',')[0]) + '</h2>' +
         '<p>' + c.altitud.toLocaleString('es-CO') + ' m · ' + String(c.puntaje).replace('.', ',') + ' puntos · tostión ' + esc(c.tostion.toLowerCase()) +
-        '. La bolsa de ' + esc(p.tamano) + ' cuesta ' + ET.cop(p.precio) + ' (' + ET.cop(ET.precioTaza(p)) + ' la taza). Envío gratis desde ' + ET.cop(ET.envio.gratisDesde) + '.</p>' +
+        '. La bolsa de ' + esc(p.tamano) + ' cuesta ' + ET.cop(p.precio) + ' (' + ET.cop(ET.precioTaza(p)) + ' la taza). ' + (ET.hayEnvioGratis() ? 'Envío gratis desde ' + ET.cop(ET.envio.gratisDesde) : 'Envío a toda Colombia desde ' + ET.cop(ET.envioDesde()) + ' según el destino') + '.</p>' +
         '<div class="acciones"><a class="btn btn-primario" href="' + RAIZ + '#cafes">Elegir mi café</a>' +
         '<a class="btn btn-fantasma" href="' + RAIZ + '#quiz">¿Cuál me conviene?</a></div></div>';
     });

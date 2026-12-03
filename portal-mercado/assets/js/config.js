@@ -73,7 +73,10 @@ window.ET = (function () {
     // ciudades/sinEnvioGratis, deben ser IGUALES a ENVIO en pedidos.gs, que es
     // quien cobra. Se toma la primera zona que coincide; '*' = cualquier otro.
     envio: {
-      gratisDesde   : 99000,      // 3 bolsas de 250 g
+      // 0 = sin envío gratis por monto (decisión del 2026-12-03). Para volver a
+      // activarlo, pon el monto (antes 99000) aquí Y en ENVIO de pedidos.gs.
+      // La entrega en Santa Rosa de Osos sigue sin costo (tarifa 0 de su zona).
+      gratisDesde   : 0,
       diasCiudades  : '2 a 4 días hábiles',
       diasMunicipios: '4 a 6 días hábiles',
       zonas: [
@@ -104,8 +107,8 @@ window.ET = (function () {
         desc: 'Para la casa entera. Es la bolsa con el menor precio por taza del hogar.' },
       { id: '2500g', tamano: '2.5 kg', gramos: 2500, precio: 240000, gramosPorTaza: 10,
         insignia: 'Para negocios', uso: 'Cafeterías y oficinas',
-        // Precio desde 2026-12-02. El envío va incluido porque pasa de envio.gratisDesde (skill web-envios).
-        desc: 'Para cafeterías, restaurantes y oficinas: 250 tazas de 10 g. Envío incluido a toda Colombia, salvo destinos especiales.' }
+        // Precio desde 2026-12-02. El envío se suma según la zona (skill web-envios).
+        desc: 'Para cafeterías, restaurantes y oficinas: 250 tazas de 10 g. El envío se suma según el destino.' }
     ],
 
     molienda: [
@@ -119,7 +122,7 @@ window.ET = (function () {
     combos: [
       { id: 'duo', nombre: 'Dúo para regalar', desc: 'Una para ti y otra para regalar.',
         items: [{ id: '250g', tipo: 'En grano', cantidad: 2 }] },
-      { id: 'despensa', nombre: 'Despensa del mes', desc: 'Café para todo el mes en casa y el envío sale gratis.',
+      { id: 'despensa', nombre: 'Despensa del mes', desc: 'Café para todo el mes en casa: dos bolsas de 500 g en grano.',
         items: [{ id: '500g', tipo: 'En grano', cantidad: 2 }] },
       { id: 'descubre', nombre: 'Grano y molido', desc: 'Prueba las dos moliendas y quédate con la tuya.',
         items: [{ id: '250g', tipo: 'En grano', cantidad: 1 }, { id: '250g', tipo: 'Molido', cantidad: 1 }] }
@@ -132,7 +135,7 @@ window.ET = (function () {
         texto: '🎄 ¿Café para la Novena? Pide hasta el 9 de diciembre (ciudades principales).',
         enlace: '#cafes', accion: 'Elegir café' },
       { id: 'navidad-regalo-2026', desde: '2026-12-10', hasta: '2026-12-24',
-        texto: '🎁 Regala café de Caicedo esta Navidad. Envío gratis desde $99.000.',
+        texto: '🎁 Regala café de Caicedo esta Navidad. Lo enviamos a toda Colombia.',
         enlace: '#combos', accion: 'Ver combos' },
       { id: 'pago-seguro', desde: '', hasta: '',
         texto: '🔒 Paga en línea con Wompi: tarjeta, PSE o Nequi.',
@@ -192,9 +195,12 @@ window.ET = (function () {
     if (!departamento) return null;
     var z = ET.zonaEnvio(departamento, ciudad);
     if (!z.tarifa) return 0;
-    if (!z.sinEnvioGratis && subtotal >= ET.envio.gratisDesde) return 0;
+    if (!z.sinEnvioGratis && ET.alcanzaGratis(subtotal)) return 0;
     return z.tarifa;
   };
+  // Envío gratis por monto: apagado si envio.gratisDesde es 0.
+  ET.hayEnvioGratis = function () { return ET.envio.gratisDesde > 0; };
+  ET.alcanzaGratis = function (monto) { return ET.hayEnvioGratis() && monto >= ET.envio.gratisDesde; };
   ET.envioDesde = function () {   // tarifa más baja con costo (para textos «desde $X»)
     return Math.min.apply(null, ET.envio.zonas.map(function (z) { return z.tarifa || Infinity; }));
   };

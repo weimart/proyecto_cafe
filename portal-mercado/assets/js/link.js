@@ -17,7 +17,7 @@
       '<span class="mb-precio">' + ET.cop(p.precio) + '</span>' +
       '<span class="mb-taza">' + ET.cop(ET.precioTaza(p)) + ' la taza</span></a>';
   }).join('');
-  // El texto del envío gratis sale de config
+  // El texto del envío sale de config (envío gratis solo si gratisDesde > 0)
   var b = document.querySelector('.boton-enlace.principal span');
-  if (b) b.textContent = 'Pago en línea · envío gratis desde ' + ET.cop(ET.envio.gratisDesde);
+  if (b) b.textContent = 'Pago en línea · ' + (ET.hayEnvioGratis() ? 'envío gratis desde ' + ET.cop(ET.envio.gratisDesde) : 'envío a toda Colombia');
 }());

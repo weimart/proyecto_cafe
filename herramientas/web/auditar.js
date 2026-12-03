@@ -111,7 +111,7 @@ function servidor() {
         zonas.push(v.split('|').pop() + '=' + (await page.textContent('#cart-envio')).trim());
       }
       pasos.push('envío por zona: ' + zonas.join(', '));
-      if (!/Santa Rosa de Osos=Gratis/.test(zonas[0]) || !/\$10\.000/.test(zonas[1]) || !/\$15\.000/.test(zonas[2])) throw new Error('las tarifas por zona no son las esperadas');
+      if (!/Santa Rosa de Osos=Sin costo/.test(zonas[0]) || !/\$10\.000/.test(zonas[1]) || !/\$15\.000/.test(zonas[2])) throw new Error('las tarifas por zona no son las esperadas');
       await page.selectOption('#cart-depto', 'Bogotá D.C.');
       pasos.push('carrito: ' + (await page.textContent('#cart-total')) + ' · ' + (await page.textContent('#envio-meta-texto')).trim());
       if (capturas) await page.screenshot({ path: path.join(SALIDA, nombre + '-carrito.png') });

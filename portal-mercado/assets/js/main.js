@@ -45,12 +45,12 @@
 
       var e = ET.envio, za = ET.zona('antioquia'), zn = ET.zona('nacional'), zl = ET.zona('santa-rosa'), ze = ET.zona('especial');
       var resumen = (zl ? zl.nombre + ' sin costo · ' : '') + 'Antioquia ' + cop(za.tarifa) + ' · resto de Colombia ' + cop(zn.tarifa) +
-        ' · gratis desde ' + cop(e.gratisDesde) + '.';
+        (ET.hayEnvioGratis() ? ' · gratis desde ' + cop(e.gratisDesde) : '') + '.';
       var ne = $('#nota-envio'); if (ne) ne.textContent = 'Envío: ' + resumen + ' Ciudades principales: ' + e.diasCiudades + '; municipios: ' + e.diasMunicipios + '.';
       var ce = $('#confianza-envio'); if (ce) ce.textContent = resumen + ' Ciudades principales: ' + e.diasCiudades + '.';
       var fe = $('#faq-envio');
       if (fe) fe.textContent = 'Depende del destino: ' + resumen.replace(/\.$/, '') +
-        (ze ? ' (en ' + ze.departamentos.join(', ') + ' el envío cuesta ' + cop(ze.tarifa) + ' y no aplica el envío gratis)' : '') +
+        (ze ? ' (en ' + ze.departamentos.join(', ') + ' el envío cuesta ' + cop(ze.tarifa) + (ET.hayEnvioGratis() ? ' y no aplica el envío gratis' : '') + ')' : '') +
         '. Lo ves en el carrito apenas eliges el departamento. A ciudades principales tarda ' + e.diasCiudades + ' desde que confirmamos el pedido; a municipios, ' + e.diasMunicipios + '.';
       var p500 = ET.producto('500g'), ct = $('#cifra-taza');
       if (p500 && ct) ct.textContent = cop(ET.precioTaza(p500));
@@ -177,6 +177,7 @@
     // Sugerencia honesta para llegar al envío gratis: la bolsa más barata que
     // alcanza el umbral, y cuánto cuesta de más frente a pagar el envío.
     var sugerencia = function () {
+      if (!ET.hayEnvioGratis()) return null;
       var st = subtotal(), falta = ET.envio.gratisDesde - st, en = envio();
       if (!items.length || falta <= 0 || !en) return null;   // sin destino, gratis o zona sin envío gratis
       var z = ET.zonaEnvio(destino.departamento, destino.ciudad);
@@ -199,7 +200,8 @@
 
       // Meta de envío gratis
       var meta = $('#envio-meta'), mt = $('#envio-meta-texto'), barra = $('#envio-barra');
-      if (meta) {
+      if (meta) meta.hidden = !ET.hayEnvioGratis();
+      if (meta && !meta.hidden) {
         var falta = ET.envio.gratisDesde - st, zz = destino.departamento ? ET.zonaEnvio(destino.departamento, destino.ciudad) : null;
         meta.classList.toggle('gratis', items.length > 0 && en === 0);
         if (zz && (zz.sinEnvioGratis || !zz.tarifa)) falta = 0;
@@ -240,7 +242,7 @@
       }
 
       $('#cart-subtotal').textContent = cop(st);
-      $('#cart-envio').textContent = !items.length ? '—' : (en === null ? 'Elige el destino' : (en ? cop(en) : 'Gratis'));
+      $('#cart-envio').textContent = !items.length ? '—' : (en === null ? 'Elige el destino' : (en ? cop(en) : 'Sin costo'));
       var sel = $('#cart-depto');
       if (sel) {
         var v = destino.departamento ? destino.departamento + (ET.zonaEnvio(destino.departamento, destino.ciudad).id === 'santa-rosa' ? '|Santa Rosa de Osos' : '') : '';
@@ -299,7 +301,7 @@
             '</div>' +
             '<p class="producto-ayuda">' + esc((ET.molienda.filter(function (m) { return m.id === m0; })[0] || {}).ayuda || '') + '</p>' +
             '<div class="producto-compra">' +
-              '<p class="precio">' + cop(p.precio) + '<small>' + esc(p.tamano) + (p.precio >= ET.envio.gratisDesde ? ' · envío gratis' : '') + '</small></p>' +
+              '<p class="precio">' + cop(p.precio) + '<small>' + esc(p.tamano) + (ET.alcanzaGratis(p.precio) ? ' · envío gratis' : '') + '</small></p>' +
               '<button type="button" class="btn-agregar" data-agregar="' + esc(p.id) + '">Agregar</button>' +
             '</div>' +
           '</div>' +
@@ -359,7 +361,7 @@
         return '<div class="combo revelar">' +
           '<div class="combo-fotos" aria-hidden="true">' + fotos.map(function (f) { return '<img src="' + foto(f) + '" alt="" loading="lazy" width="54" height="64">'; }).join('') + '</div>' +
           '<div class="combo-info"><h4>' + esc(c.nombre) + '</h4><p>' + esc(c.desc) + '</p>' +
-          '<span class="combo-precio">' + cop(precio) + '</span>' + (precio >= ET.envio.gratisDesde ? '<span class="combo-envio">envío gratis</span>' : '') + '</div>' +
+          '<span class="combo-precio">' + cop(precio) + '</span>' + (ET.alcanzaGratis(precio) ? '<span class="combo-envio">envío gratis</span>' : '') + '</div>' +
           '<button type="button" class="btn-agregar" data-combo="' + idx + '">Agregar</button></div>';
       }).join('');
       cont.addEventListener('click', function (e) {
@@ -436,7 +438,7 @@
         tipo === 'En grano' ? 'En grano, para moler justo antes de preparar.' : 'Molido, listo para tu ' + ({ greca: 'greca', goteo: 'cafetera', prensa: 'prensa', v60: 'filtro', espresso: 'máquina', olla: 'olla' }[resp.metodo] || 'método') + '.',
         porDia ? 'Te dura unos ' + dias + ' días a ' + porDia + (porDia === 1 ? ' taza' : ' tazas') + ' por día.' : tazas + ' tazas de ' + p.gramosPorTaza + ' g por bolsa.',
         'Sale a ' + cop(ET.precioTaza(p)) + ' la taza.',
-        precio >= ET.envio.gratisDesde ? 'El envío es gratis (excepto destinos especiales).' : 'Envío desde ' + cop(ET.envioDesde()) + '; gratis desde ' + cop(ET.envio.gratisDesde) + '.'
+        ET.alcanzaGratis(precio) ? 'El envío es gratis (excepto destinos especiales).' : 'Envío desde ' + cop(ET.envioDesde()) + (ET.hayEnvioGratis() ? '; gratis desde ' + cop(ET.envio.gratisDesde) : ' según el destino; en Santa Rosa de Osos, sin costo') + '.'
       ];
       cont.innerHTML = '<div class="resultado quiz-anim">' +
         '<img src="' + foto(p.id) + '" alt="Bolsa de café de ' + esc(p.tamano) + '" loading="lazy" width="480" height="560">' +
@@ -635,7 +637,7 @@
         var ref = 'ET-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
         var pedido = {
           accion: 'nuevo_pedido', idPedido: ref, referencia: ref, metodo: metodo,
-          productos: lineasDe(items) + '\n• Envío — ' + (en ? cop(en) : 'gratis'),
+          productos: lineasDe(items) + '\n• Envío — ' + (en ? cop(en) : 'sin costo (Santa Rosa de Osos)'),
           envio: en, total: Cart.total(),           // solo para mostrar: el servidor recalcula
           items: items.map(function (i) { return { nombre: i.nombre, tamano: i.tamano, tipo: i.tipo, precio: i.precio, cantidad: i.cantidad }; }),
           nombre: limpiar(d.get('nombre'), 100), email: limpiar(d.get('email'), 120), telefono: limpiar(d.get('telefono'), 20),

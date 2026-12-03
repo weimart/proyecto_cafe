@@ -138,7 +138,7 @@
       d.appendChild(document.createTextNode('Envío '));
       const span = document.createElement('span');
       const envio = Number(pedido.envio) || 0;
-      span.textContent = envio ? '$' + envio.toLocaleString('es-CO') : 'Gratis';
+      span.textContent = envio ? '$' + envio.toLocaleString('es-CO') : 'Sin costo';
       d.appendChild(span);
       prodEl.appendChild(d);
     }

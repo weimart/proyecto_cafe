@@ -47,7 +47,7 @@ function jsonld(html) {
   const ISO = { 'Antioquia': 'ANT', 'San Andrés y Providencia': 'SAP', 'Amazonas': 'AMA', 'Guainía': 'GUA', 'Guaviare': 'GUV', 'Vaupés': 'VAU', 'Vichada': 'VID' };
   const envio = (precio) => ET.envio.zonas.filter((z) => z.tarifa > 0).map((z) => {
     const deptos = z.departamentos.includes('*') ? null : z.departamentos.map((d) => ISO[d]).filter(Boolean);
-    const valor = (!z.sinEnvioGratis && precio >= ET.envio.gratisDesde) ? 0 : z.tarifa;
+    const valor = (!z.sinEnvioGratis && ET.envio.gratisDesde > 0 && precio >= ET.envio.gratisDesde) ? 0 : z.tarifa;
     return {
       '@type': 'OfferShippingDetails',
       shippingLabel: z.nombre,

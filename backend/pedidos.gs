@@ -39,7 +39,7 @@ const TIPOS   = ['En grano', 'Molido'];
 // es este. verificar.js compara los dos. La zona sale del departamento (y de
 // la ciudad para la entrega local); se toma la primera zona que coincide.
 const ENVIO = {
-  gratisDesde: 99000,
+  gratisDesde: 0,   // 0 = sin envío gratis por monto (desde 2026-12-03), igual que config.js
   zonas: [
     { id: 'santa-rosa', tarifa: 0, departamentos: ['Antioquia'], ciudades: ['santa rosa de osos', 'santa rosa'] },
     { id: 'antioquia', tarifa: 10000, departamentos: ['Antioquia'] },
@@ -64,7 +64,7 @@ function _zonaEnvio(departamento, ciudad) {
 function _costoEnvio(subtotal, departamento, ciudad) {
   const z = _zonaEnvio(departamento, ciudad);
   if (!z.tarifa) return 0;
-  if (!z.sinEnvioGratis && subtotal >= ENVIO.gratisDesde) return 0;
+  if (!z.sinEnvioGratis && ENVIO.gratisDesde > 0 && subtotal >= ENVIO.gratisDesde) return 0;
   return z.tarifa;
 }
 
@@ -598,7 +598,7 @@ function _confirmarCliente(p, idPedido, transaccionId) {
         <td width="49%" valign="top" style="background:rgba(255,255,255,.07);border:1px solid rgba(200,150,46,.25);padding:14px 12px;border-radius:8px">
           <p style="margin:0 0 2px;font-size:10px;color:#C8962E;font-weight:700;text-transform:uppercase;letter-spacing:.05em">2.5 kg · $240.000 COP</p>
           <p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#FAF5EE">Negocios y cafeterías</p>
-          <p style="margin:0 0 12px;font-size:11px;color:rgba(250,245,238,.75);line-height:1.5">250 tazas de 10 g para tu negocio. Envío incluido a toda Colombia.</p>
+          <p style="margin:0 0 12px;font-size:11px;color:rgba(250,245,238,.75);line-height:1.5">250 tazas de 10 g para tu negocio. Envío según el destino.</p>
           <a href="https://wa.me/573022573244?text=Hola%20Esencia%20y%20Taza%20%F0%9F%91%8B%20Quiero%20informaci%C3%B3n%20sobre%20el%20Caf%C3%A9%20Origen%20Caicedo%202.5%20kg%20(%24240.000%20COP)%20para%20mi%20negocio" style="display:inline-block;background:#C8962E;color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:7px 14px;border-radius:6px">Consultar →</a>
         </td>
       </tr>
