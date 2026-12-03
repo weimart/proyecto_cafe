@@ -247,7 +247,7 @@
         if (sel.value !== v) sel.value = v;
       }
       var zt = $('#cart-zona');
-      if (zt) { var zd = destino.departamento ? ET.zonaEnvio(destino.departamento, destino.ciudad) : null; zt.textContent = zd ? zd.nombre + ' · ' + (zd.texto || '') : 'El envío depende del destino.'; }
+      if (zt) { var zd = destino.departamento ? ET.zonaEnvio(destino.departamento, destino.ciudad) : null; zt.textContent = zd ? zd.nombre + ' · ' + (zd.texto || '') + (zd.tarifa ? '' : '. Solo para direcciones en Santa Rosa de Osos.') : 'El envío depende del destino.'; }
       $('#cart-total').textContent = cop(tt);
       ['#cart-pagar', '#cart-checkout'].forEach(function (s) { $(s).disabled = !items.length; });
     };
@@ -518,8 +518,9 @@
     };
     var resumen = function () {
       var en = Cart.envio(), el = $('#co-total-resumen');
+      var d = Cart.destino(), z = d.departamento ? ET.zonaEnvio(d.departamento, d.ciudad) : null;
       el.textContent = en === null ? cop(Cart.subtotal()) + ' + envío (elige el departamento)'
-        : cop(Cart.total()) + (en ? ' (incluye envío ' + cop(en) + ')' : ' (envío gratis)');
+        : cop(Cart.total()) + (en ? ' (incluye envío ' + cop(en) + ')' : (z && !z.tarifa ? ' (entrega en Santa Rosa de Osos, sin costo)' : ' (envío gratis)'));
     };
     var cerrar = function () {
       var ov = $('#checkout-overlay'); if (!ov || ov.hidden) return;

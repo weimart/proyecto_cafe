@@ -154,7 +154,8 @@ function _validarPedido(d) {
   const fmt = function (v) { return '$' + Number(v).toLocaleString('es-CO'); };
   const productos = items.map(function (i) {
     return '• ' + i.cantidad + 'x Café Origen Caicedo ' + i.tamano + ' (' + i.tipo + ') — ' + fmt(i.precio * i.cantidad);
-  }).join('\n') + '\n• Envío — ' + (envio ? fmt(envio) : 'gratis');
+  }).join('\n') + '\n• Envío — ' + (envio ? fmt(envio)
+    : (_zonaEnvio(d.departamento, d.ciudad).id === 'santa-rosa' ? 'entrega local en Santa Rosa de Osos, sin costo (VERIFICAR que la dirección sea del pueblo)' : 'gratis'));
 
   const referencia = _limpiar(d.referencia, 40).replace(/[^A-Za-z0-9_-]/g, '');
   if (!referencia) throw new Error('Referencia inválida');
