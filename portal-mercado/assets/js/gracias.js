@@ -52,7 +52,7 @@
     subtitEl.textContent = 'Gracias por tu compra. Pronto nos pondremos en contacto contigo.';
   };
   const _pintarPendiente = () => {
-    statusEl.style.background = '#E65100';
+    statusEl.style.background = '#B34700';
     iconEl.textContent   = '⏳';
     tituloEl.textContent = 'Pago en proceso';
     subtitEl.textContent = 'Tu pago está siendo verificado. Te avisaremos cuando se confirme.';
@@ -64,7 +64,7 @@
     subtitEl.textContent = 'El pago no pudo procesarse. Puedes intentar de nuevo o completar tu pedido por WhatsApp.';
   };
   const _pintarSinConfirmar = () => {
-    statusEl.style.background = '#5C6BC0';
+    statusEl.style.background = '#4A56A6';
     iconEl.textContent   = '⏳';
     tituloEl.textContent = 'Pago recibido — pendiente de verificación';
     subtitEl.textContent = 'No pudimos confirmar el estado con Wompi en este momento. Te escribiremos apenas se valide.';
@@ -83,7 +83,7 @@
     tituloEl.textContent = '¡Pedido recibido por WhatsApp!';
     subtitEl.textContent = 'Te contactaremos para confirmar disponibilidad y envío.';
   } else {
-    statusEl.style.background = '#5C6BC0';
+    statusEl.style.background = '#4A56A6';
     iconEl.textContent   = '⏳';
     tituloEl.textContent = 'Verificando pago…';
     subtitEl.textContent = 'Consultando el estado de tu transacción con Wompi.';

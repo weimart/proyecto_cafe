@@ -32,7 +32,7 @@
   --texto: #3B2214;
   --texto-suave: #6F5A46;
   --linea: #E6D8C4;
-  --verde-wa: #1F8F4E;
+  --verde-wa: #197A43;   /* 5,4:1 con blanco */
   --exito: #2F7D4F;
   --error: #B3261E;
 
@@ -105,7 +105,7 @@ p { margin: 0; }
 .btn-fantasma:hover { background: #fff; color: var(--espresso); }
 .btn-wa { background: var(--verde-wa); color: #fff; }
 .btn-wa svg { fill: currentColor; stroke: none; }
-.btn-wa:hover { background: #17733e; }
+.btn-wa:hover { background: #135E33; }
 .btn-grande { min-height: 56px; padding: 14px 30px; font-size: 16px; }
 .btn-bloque { width: 100%; }
 .btn[disabled] { opacity: .45; pointer-events: none; box-shadow: none; }
@@ -116,7 +116,7 @@ p { margin: 0; }
   font-size: 14px; text-align: center; padding: 9px 48px;
 }
 .aviso a { color: var(--oro-claro); font-weight: 600; white-space: nowrap; }
-.aviso-cerrar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: none; color: var(--crema); font-size: 22px; line-height: 1; }
+.aviso-cerrar { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: none; color: var(--crema); font-size: 22px; line-height: 1; }
 
 /* ── Cabecera ─────────────────────────────────────────────────────────────── */
 .cabecera {
