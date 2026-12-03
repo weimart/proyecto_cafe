@@ -60,7 +60,8 @@ function servidor() {
     await ctx.route(/script\.google\.com|checkout\.wompi\.co|production\.wompi\.co/, (r) => r.abort());
     const page = await ctx.newPage();
     const errores = []; let bytes = 0, peticiones = 0;
-    page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|net::/.test(m.text())) errores.push(m.text()); });
+    // La barra de las vistas previas de Netlify (app.netlify.com) la bloquea la CSP; no existe en producción.
+    page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|net::|app\.netlify\.com/.test(m.text())) errores.push(m.text()); });
     page.on('pageerror', (e) => errores.push('pageerror: ' + e.message));
     page.on('response', async (r) => { peticiones++; try { bytes += (await r.body()).length; } catch (_) {} });
     await page.addInitScript(() => {
