@@ -36,7 +36,7 @@ if (ET.catalogo.filter((p) => p.destacado).length > 1) ojo('hay más de un produ
 if (ET.molienda.map((m) => m.id).indexOf(ET.moliendaPorDefecto) < 0) mal('moliendaPorDefecto no está en molienda');
 ET.combos.forEach((c) => c.items.forEach((i) => {
   if (!ET.producto(i.id)) mal('combo «' + c.nombre + '»: producto inexistente ' + i.id);
-  if (ET.molienda.map((m) => m.id).indexOf(i.tipo) < 0) mal('combo «' + c.nombre + '»: molienda inválida ' + i.tipo);
+  if (i.tipo !== undefined && ET.molienda.map((m) => m.id).indexOf(i.tipo) < 0) mal('combo «' + c.nombre + '»: molienda inválida ' + i.tipo);
 }));
 ET.avisos.forEach((a) => {
   if ((a.desde && !fecha.test(a.desde)) || (a.hasta && !fecha.test(a.hasta))) mal('aviso ' + a.id + ': fechas en formato AAAA-MM-DD');

@@ -348,26 +348,91 @@
       actualizarConsumo();
     };
 
+    // Combos: los de la temporada vigente (config.js → temporadas) o los de siempre.
+    // Si los ítems no traen `tipo`, la tarjeta deja elegir la molienda.
+    var MIXTO = 'Mixto';
+    var bolsasDe = function (c) { return c.items.reduce(function (n, it) { return n + it.cantidad; }, 0); };
+    var eligeMolienda = function (c) { return c.items.every(function (it) { return !it.tipo; }); };
+    var itemsConMolienda = function (c, tipo) {
+      if (tipo !== MIXTO) return c.items.map(function (it) { return { id: it.id, tipo: it.tipo || tipo, cantidad: it.cantidad }; });
+      if (c.items.length === 1) return [{ id: c.items[0].id, tipo: 'En grano', cantidad: 1 }, { id: c.items[0].id, tipo: 'Molido', cantidad: 1 }];
+      return [{ id: c.items[0].id, tipo: 'En grano', cantidad: 1 }, { id: c.items[1].id, tipo: 'Molido', cantidad: 1 }];
+    };
+    var detalleMixto = function (c) {
+      return itemsConMolienda(c, MIXTO).map(function (it) { return ET.producto(it.id).tamano + ' ' + it.tipo.toLowerCase(); }).join(' + ');
+    };
+
     var renderCombos = function () {
       var cont = $('#combos-rejilla'); if (!cont) return;
-      cont.innerHTML = ET.combos.map(function (c, idx) {
-        var precio = 0, fotos = [];
+      var combos = ET.combosVigentes();
+      var t = ET.temporadaVigente();
+      if (t) {
+        var titulo = $('#combos .combos-titulo');
+        if (titulo) titulo.innerHTML = esc(t.titulo) + ' <span>' + esc(t.sub) + '</span>';
+        var banda = $('#combos-banda');
+        if (banda && t.banda) {
+          banda.innerHTML = '<img src="./assets/images/isotipo-claro.png" alt="" width="48" height="48" loading="lazy">' +
+            '<div class="combos-banda-texto"><p class="combos-banda-ante">' + esc(t.banda.antetitulo) + '</p>' +
+            '<p class="combos-banda-titulo">' + esc(t.banda.titulo) + '</p><p>' + esc(t.banda.texto) + '</p></div>' +
+            '<a class="btn combos-banda-btn" href="' + esc(t.banda.enlace) + '">' + esc(t.banda.accion) + ' →</a>';
+          banda.hidden = false;
+        }
+      }
+      cont.classList.toggle('combos-rejilla--4', combos.length === 4);
+
+      cont.innerHTML = combos.map(function (c, idx) {
+        var precio = 0, gramos = 0, tazas = 0, fotos = [], porTamano = {}, partes;
         c.items.forEach(function (it) {
           var p = ET.producto(it.id); if (!p) return;
           precio += p.precio * it.cantidad;
+          gramos += p.gramos * it.cantidad;
+          tazas += ET.tazas(p) * it.cantidad;
+          porTamano[p.tamano] = (porTamano[p.tamano] || 0) + it.cantidad;
           for (var k = 0; k < it.cantidad && fotos.length < 2; k++) fotos.push(p.id);
         });
         if (fotos.length === 1) fotos.push(fotos[0]);
-        return '<div class="combo revelar">' +
-          '<div class="combo-fotos" aria-hidden="true">' + fotos.map(function (f) { return '<img src="' + foto(f) + '" alt="" loading="lazy" width="54" height="64">'; }).join('') + '</div>' +
-          '<div class="combo-info"><h4>' + esc(c.nombre) + '</h4><p>' + esc(c.desc) + '</p>' +
-          '<span class="combo-precio">' + cop(precio) + '</span>' + (ET.alcanzaGratis(precio) ? '<span class="combo-envio">envío gratis</span>' : '') + '</div>' +
-          '<button type="button" class="btn-agregar" data-combo="' + idx + '">Agregar</button></div>';
+        partes = Object.keys(porTamano).map(function (k) { return porTamano[k] + ' × ' + k; });
+        var porTaza = Math.round(precio / (gramos / ET.gramosPorTaza) / 10) * 10;   // = ET.precioTaza
+        var total = gramos >= 1000 ? (gramos / 1000).toLocaleString('es-CO') + ' kg' : gramos + ' g';
+        var molienda = '';
+        if (eligeMolienda(c)) {
+          var ops = ET.molienda.map(function (m) { return { id: m.id, texto: m.texto }; });
+          if (bolsasDe(c) === 2) ops.push({ id: MIXTO, texto: '1 y 1' });
+          molienda = '<div class="combo-molienda" role="group" aria-label="Molienda de ' + esc(c.nombre) + '">' +
+            ops.map(function (o) { return '<button type="button" data-mol="' + esc(o.id) + '" aria-pressed="' + (o.id === ET.moliendaPorDefecto) + '">' + esc(o.texto) + '</button>'; }).join('') +
+            '</div><p class="combo-mol-ayuda" aria-live="polite"></p>';
+        }
+        return '<article class="combo' + (c.destacado ? ' combo--destacado' : '') + ' revelar" data-tipo="' + esc(ET.moliendaPorDefecto) + '">' +
+          '<div class="combo-cabeza">' +
+            '<div class="combo-fotos" aria-hidden="true">' + fotos.map(function (f) { return '<img src="' + foto(f) + '" alt="" loading="lazy" width="54" height="64">'; }).join('') + '</div>' +
+            '<div class="combo-nombre">' + (c.etiqueta ? '<span class="combo-etiqueta">' + esc(c.etiqueta) + '</span>' : '') + '<h4>' + esc(c.nombre) + '</h4></div>' +
+          '</div>' +
+          '<p class="combo-desc">' + esc(c.desc) + '</p>' +
+          (c.nota ? '<p class="combo-nota">' + esc(c.nota) + '</p>' : '') +
+          '<p class="combo-datos">' + esc(partes.join(' + ')) + ' · ' + esc(total) + ' en total<br>' +
+            '<b>' + tazas + ' tazas</b> · ' + esc(cop(porTaza)) + ' la taza</p>' +
+          molienda +
+          '<div class="combo-pie"><span class="combo-precio">' + cop(precio) + '</span>' +
+            (ET.alcanzaGratis(precio) ? '<span class="combo-envio">envío gratis</span>' : '') +
+            '<button type="button" class="btn-agregar" data-combo="' + idx + '">Agregar</button></div>' +
+        '</article>';
       }).join('');
+
       cont.addEventListener('click', function (e) {
+        var m = e.target.closest('[data-mol]');
+        if (m) {
+          var tarjeta = m.closest('.combo'); if (!tarjeta) return;
+          var cm = combos[+tarjeta.querySelector('[data-combo]').dataset.combo];
+          tarjeta.dataset.tipo = m.dataset.mol;
+          $$('[data-mol]', tarjeta).forEach(function (x) { x.setAttribute('aria-pressed', String(x === m)); });
+          var ayuda = $('.combo-mol-ayuda', tarjeta);
+          if (ayuda) ayuda.textContent = m.dataset.mol === MIXTO ? detalleMixto(cm) : '';
+          return;
+        }
         var b = e.target.closest('[data-combo]'); if (!b) return;
-        var c = ET.combos[+b.dataset.combo];
-        c.items.forEach(function (it) { Cart.add(it.id, it.tipo, it.cantidad, true); });
+        var c = combos[+b.dataset.combo];
+        var tipo = b.closest('.combo').dataset.tipo || ET.moliendaPorDefecto;
+        itemsConMolienda(c, tipo).forEach(function (it) { Cart.add(it.id, it.tipo, it.cantidad, true); });
         volarAlCarrito(b);
         Toast.mostrar('Agregaste el combo «' + c.nombre + '».', 'Ver carrito', Cart.abrir);
       });

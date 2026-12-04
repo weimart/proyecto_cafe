@@ -119,13 +119,50 @@ window.ET = (function () {
 
     // Combos: solo agrupan productos del catálogo al precio normal (el servidor
     // no conoce descuentos). `items[].id` = id del catálogo.
+    // · Con `tipo` en cada ítem, la molienda es fija. Sin `tipo`, el cliente la
+    //   elige en la tarjeta (En grano / Molido y, si son 2 bolsas, «1 y 1»).
+    // · `temporada`: solo se muestra mientras esa temporada esté vigente, y
+    //   entonces reemplaza a los combos de siempre (los que no la llevan).
+    // · `desde`/`hasta` propios (opcionales) acotan un combo dentro de la temporada.
     combos: [
       { id: 'duo', nombre: 'Dúo para regalar', desc: 'Una para ti y otra para regalar.',
         items: [{ id: '250g', tipo: 'En grano', cantidad: 2 }] },
       { id: 'despensa', nombre: 'Despensa del mes', desc: 'Café para todo el mes en casa: dos bolsas de 500 g en grano.',
         items: [{ id: '500g', tipo: 'En grano', cantidad: 2 }] },
       { id: 'descubre', nombre: 'Grano y molido', desc: 'Prueba las dos moliendas y quédate con la tuya.',
-        items: [{ id: '250g', tipo: 'En grano', cantidad: 1 }, { id: '250g', tipo: 'Molido', cantidad: 1 }] }
+        items: [{ id: '250g', tipo: 'En grano', cantidad: 1 }, { id: '250g', tipo: 'Molido', cantidad: 1 }] },
+
+      // Navidad 2026 (diseño propuesto por Antigravity, revisado por Claude)
+      { id: 'aguinaldo', temporada: 'navidad-2026', nombre: 'Aguinaldo para probar', etiqueta: 'Para regalar',
+        desc: 'Dos bolsas pequeñas para repartir en intercambios o estrenar café de Caicedo.',
+        items: [{ id: '125g', cantidad: 2 }] },
+      { id: 'novena', temporada: 'navidad-2026', hasta: '2026-12-09', destacado: true,
+        nombre: 'Noches de Novena', etiqueta: 'Especial Novena',
+        desc: '750 g en dos bolsas para acompañar las nueve noches, del 16 al 24 de diciembre.',
+        nota: 'Pide hasta el 9 de dic. para recibir antes del 16 (ciudades principales).',
+        items: [{ id: '500g', cantidad: 1 }, { id: '250g', cantidad: 1 }] },
+      { id: 'regalo-navidad', temporada: 'navidad-2026', desde: '2026-12-10', destacado: true,
+        nombre: 'Regalo de Navidad', etiqueta: 'Para regalar',
+        desc: '750 g en dos bolsas (500 g + 250 g) para regalar o compartir en las fiestas.',
+        items: [{ id: '500g', cantidad: 1 }, { id: '250g', cantidad: 1 }] },
+      { id: 'duo-arbol', temporada: 'navidad-2026', nombre: 'Dúo bajo el árbol', etiqueta: 'Para dos',
+        desc: 'Una bolsa de 250 g para tu casa y otra lista para regalar.',
+        items: [{ id: '250g', cantidad: 2 }] },
+      { id: 'mesa-navidena', temporada: 'navidad-2026', nombre: 'Mesa navideña', etiqueta: 'Para compartir',
+        desc: 'Un kilo en dos bolsas de 500 g para visitas largas, finca u oficina.',
+        items: [{ id: '500g', cantidad: 2 }] }
+    ],
+
+    // Temporadas de combos (fechas inclusivas, hora de Colombia). `banda`
+    // (opcional) es la franja que va debajo de los combos.
+    temporadas: [
+      { id: 'navidad-2026', desde: '2026-12-01', hasta: '2026-12-24',
+        titulo: 'Café de Caicedo para regalar y compartir',
+        sub: 'Combos de Navidad al precio de siempre',
+        banda: { antetitulo: '16 al 24 de diciembre',
+                 titulo: 'Nueve noches para encontrarnos alrededor de una taza',
+                 texto: 'Las oraciones, consideraciones y villancicos de cada noche, en nuestra página.',
+                 enlace: './novena.html', accion: 'Abrir la Novena' } }
     ],
 
     // Barra de avisos. Se muestra el primero vigente (fechas inclusivas, hora de
@@ -220,6 +257,21 @@ window.ET = (function () {
       if ((!a.desde || a.desde <= hoy) && (!a.hasta || hoy <= a.hasta)) return a;
     }
     return null;
+  };
+  ET.enFechas = function (x) {
+    var hoy = ET.hoyISO();
+    return (!x.desde || x.desde <= hoy) && (!x.hasta || hoy <= x.hasta);
+  };
+  ET.temporadaVigente = function () {
+    return (ET.temporadas || []).filter(ET.enFechas)[0] || null;
+  };
+  // Combos a mostrar hoy: los de la temporada vigente o, si no hay, los de siempre
+  ET.combosVigentes = function () {
+    var t = ET.temporadaVigente();
+    var lista = ET.combos.filter(function (c) {
+      return t ? (c.temporada === t.id && ET.enFechas(c)) : !c.temporada;
+    });
+    return lista.length ? lista : ET.combos.filter(function (c) { return !c.temporada; });
   };
   // Enlace al formulario de reseña: resenaUrl, o el que se arma con placeId
   if (!ET.google.resenaUrl && /^[A-Za-z0-9_-]{20,}$/.test(ET.google.placeId || '')) {
