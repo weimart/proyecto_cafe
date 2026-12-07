@@ -97,6 +97,12 @@
     };
   };
 
+  // Bolsas que quedan de cada edición limitada, según el servidor (CafeMes).
+  // undefined = aún no se sabe.
+  var cupoEspecial = {};
+  var nombreDe = function (p) { return ET.esEspecial(p) ? p.nombre : ET.cafe.nombre; };
+  var topeDe = function (p) { var c = cupoEspecial[p.id]; return Math.min(99, typeof c === 'number' ? c : 99); };
+
   // ── Carrito ────────────────────────────────────────────────────────────────
   var Cart = (function () {
     var items = []; // { key, nombre, tamano, tipo, precio, cantidad, id }
@@ -113,11 +119,12 @@
         var d = JSON.parse(leerLS(CLAVE) || 'null');
         if (!d || !Array.isArray(d.items) || !(d._exp > Date.now())) return;
         items = d.items.map(function (i) {
-          var p = ET.producto(i.tamano);
+          var p = ET.producto(i.id) || ET.producto(i.tamano);
           var tipo = tipos.indexOf(i.tipo) >= 0 ? i.tipo : ET.moliendaPorDefecto;
           var cant = Math.min(99, parseInt(i.cantidad, 10) || 0);
           if (!p || cant < 1) return null;
-          return { key: p.tamano + '-' + tipo, id: p.id, nombre: ET.cafe.nombre, tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cant };
+          if (ET.esEspecial(p) && !ET.enFechas(p)) return null;   // la edición ya terminó
+          return { key: p.id + '-' + tipo, id: p.id, nombre: nombreDe(p), tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cant };
         }).filter(Boolean);
       } catch (_) { items = []; }
     };
@@ -127,15 +134,24 @@
       var p = ET.producto(id); if (!p) return;
       tipo = tipos.indexOf(tipo) >= 0 ? tipo : ET.moliendaPorDefecto;
       cantidad = cantidad || 1;
-      var key = p.tamano + '-' + tipo;
+      var key = p.id + '-' + tipo;
       var ex = items.filter(function (i) { return i.key === key; })[0];
+      // Edición limitada: entre todas sus moliendas no pasa de las bolsas que quedan
+      var libres = topeDe(p) - items.filter(function (i) { return i.id === p.id; }).reduce(function (n, i) { return n + i.cantidad; }, 0);
+      cantidad = Math.min(cantidad, ET.esEspecial(p) ? libres : 99);
+      if (cantidad < 1) { Toast.mostrar('Ya tienes en el carrito todas las bolsas que quedan de ' + p.corto + '.', 'Ver carrito', abrir); return false; }
       if (ex) ex.cantidad = Math.min(99, ex.cantidad + cantidad);
-      else items.push({ key: key, id: p.id, nombre: ET.cafe.nombre, tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cantidad });
+      else items.push({ key: key, id: p.id, nombre: nombreDe(p), tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cantidad });
       render();
-      if (!silencioso) Toast.mostrar('Agregaste café ' + p.tamano + ' ' + tipo.toLowerCase() + '.', 'Ver carrito', abrir);
+      if (!silencioso) Toast.mostrar('Agregaste ' + (ET.esEspecial(p) ? p.corto + ' ' : 'café ') + p.tamano + ' ' + tipo.toLowerCase() + '.', 'Ver carrito', abrir);
+      return true;
     };
     var cambiar = function (key, delta) {
       var it = items.filter(function (i) { return i.key === key; })[0]; if (!it) return;
+      var p = ET.producto(it.id);
+      if (delta > 0 && ET.esEspecial(p) && items.filter(function (i) { return i.id === p.id; }).reduce(function (n, i) { return n + i.cantidad; }, 0) >= topeDe(p)) {
+        Toast.mostrar('No quedan más bolsas de ' + p.corto + '.'); return;
+      }
       it.cantidad = Math.min(99, it.cantidad + delta);
       if (it.cantidad <= 0) items = items.filter(function (i) { return i.key !== key; });
       render();
@@ -564,6 +580,196 @@
     } };
   })();
 
+  // ── Café del mes: edición limitada (ET.especiales) ─────────────────────────
+  // Solo se puede comprar cuando el servidor confirma que quedan bolsas: así
+  // nunca se cobra con un servidor que aún no conoce la edición.
+  var CafeMes = (function () {
+    var p = null, tipo = ET.moliendaPorDefecto, cant = 1, estado = 'consultando', cupo = null;
+
+    var foto2x = function (id) { return './assets/images/product-' + id + '-2x.jpg'; };
+    var dec = function (n) { return String(n).replace('.', ','); };
+
+    var pintar = function () {
+      var cont = $('#mes'); if (!cont) return;
+      var m0 = ET.molienda.filter(function (m) { return m.id === tipo; })[0] || {};
+      cont.innerHTML =
+        '<figure class="mes-foto">' +
+          '<img src="' + foto(p.id) + '" srcset="' + foto(p.id) + ' 480w, ' + foto2x(p.id) + ' 960w" sizes="(max-width: 960px) 340px, 440px" ' +
+            'width="480" height="560" loading="lazy" decoding="async" alt="Bolsa marfil de ' + esc(p.nombre) + ' de ' + esc(p.tamano) + ' con su etiqueta: ' + esc(p.origen) + ', ' + p.altitud.toLocaleString('es-CO') + ' m, ' + dec(p.puntaje) + ' puntos">' +
+          '<span class="mes-sello" aria-hidden="true"><span><b>' + dec(p.puntaje) + '</b><span>puntos</span></span></span>' +
+        '</figure>' +
+        '<div class="mes-texto">' +
+          '<p class="sobretitulo">' + esc(p.antetitulo) + '</p>' +
+          '<h2 id="mes-titulo" class="mes-titulo">' + esc(p.corto) + '</h2>' +
+          '<p class="mes-origen">' + esc(p.origen) + ' · ' + p.altitud.toLocaleString('es-CO') + ' m s. n. m.</p>' +
+          '<ul class="mes-notas" aria-label="Notas de sabor">' + p.notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' +
+          '<p class="mes-perfil">' + esc(p.perfil) + '</p>' +
+          '<div class="mes-cupo" id="mes-cupo" aria-live="polite"></div>' +
+          '<div class="mes-compra" id="mes-compra">' +
+            '<div class="segmento" role="group" aria-label="Molienda">' + ET.molienda.map(function (m) {
+              return '<button type="button" data-mes-tipo="' + esc(m.id) + '" aria-pressed="' + (m.id === tipo) + '">' + esc(m.texto) + '</button>';
+            }).join('') + '</div>' +
+            '<p class="mes-pago" id="mes-ayuda">' + esc(m0.ayuda || '') + '</p>' +
+            '<div class="mes-fila">' +
+              '<p class="mes-precio">' + cop(p.precio) + '<small>' + esc(p.tamano) + ' · ' + ET.tazas(p) + ' tazas · ' + cop(ET.precioTaza(p)) + ' la taza</small></p>' +
+              '<div class="paso" role="group" aria-label="Cantidad de bolsas">' +
+                '<button type="button" class="paso-btn" data-mes-cant="-1" aria-label="Una bolsa menos">−</button>' +
+                '<output class="paso-valor" id="mes-cant" aria-live="polite">' + cant + '</output>' +
+                '<button type="button" class="paso-btn" data-mes-cant="1" aria-label="Una bolsa más">+</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="mes-botones">' +
+              '<button type="button" class="btn btn-grande btn-oro" id="mes-comprar">Comprar con Wompi</button>' +
+              '<button type="button" class="btn btn-fantasma" id="mes-agregar">Agregar al carrito</button>' +
+            '</div>' +
+            '<p class="mes-pago" id="mes-nota-pago">Tarjeta, PSE o Nequi · envío a toda Colombia según el destino.</p>' +
+          '</div>' +
+        '</div>';
+      actualizar();
+    };
+
+    var actualizar = function () {
+      var caja = $('#mes-cupo'), compra = $('#mes-compra'); if (!caja) return;
+      var hay = estado === 'ok' && cupoEspecial[p.id] > 0;
+      var queda = cupoEspecial[p.id];
+      var hc = $('#hero-mes-cupo');   // etiqueta del banner del hero
+      if (hc) hc.textContent = estado !== 'ok' ? 'Edición limitada' : (!hay ? 'Agotado' : (queda === 1 ? 'Queda 1 bolsa' : 'Quedan ' + queda + ' bolsas'));
+      if (estado === 'consultando') caja.innerHTML = '<p>Consultando cuántas bolsas quedan…</p>';
+      else if (estado === 'error') caja.innerHTML = '<p>Edición limitada. No pudimos consultar las bolsas disponibles en este momento.</p>';
+      else if (!hay) caja.innerHTML = '<p class="mes-agotado">Se agotaron las bolsas de esta edición. Escríbenos y te avisamos cuando llegue el próximo café del mes.</p>';
+      else caja.innerHTML = '<p>' + (queda === 1 ? 'Queda <b>1</b>' : 'Quedan <b>' + queda + '</b>') + (cupo ? ' de ' + cupo : '') + (queda === 1 && !cupo ? ' bolsa' : ' bolsas') + ' de esta edición.</p>' +
+        (cupo ? '<div class="mes-barra" aria-hidden="true"><i style="width:' + Math.max(4, Math.round(queda / cupo * 100)) + '%"></i></div>' : '');
+      if (!compra) return;
+      if (hay && cant > queda) cant = queda;
+      var out = $('#mes-cant'); if (out) out.textContent = cant;
+      var comprar = $('#mes-comprar'), agregar = $('#mes-agregar');
+      comprar.disabled = agregar.disabled = !hay;
+      comprar.hidden = agregar.hidden = $('#mes-nota-pago').hidden = estado === 'error';
+      comprar.textContent = estado === 'consultando' ? 'Consultando disponibilidad…' : (hay ? 'Comprar con Wompi' : 'Agotado');
+      $$('[data-mes-cant]', compra).forEach(function (b) { b.disabled = !hay; });
+      // Sin respuesta del servidor: el pedido sigue por WhatsApp
+      var wa = $('#mes-wa');
+      if (estado === 'error' && !wa) {
+        wa = document.createElement('a'); wa.id = 'mes-wa'; wa.className = 'btn btn-wa';
+        wa.target = '_blank'; wa.rel = 'noopener'; wa.textContent = 'Pedir por WhatsApp';
+        wa.href = ET.wa('Hola Esencia y Taza, quiero el ' + p.nombre + ' de ' + p.tamano + ' (' + cop(p.precio) + '). ¿Tienen disponibilidad?');
+        $('.mes-botones', compra).appendChild(wa);
+      } else if (wa && estado !== 'error') wa.remove();
+    };
+
+    var consultar = function (forzar) {
+      if (!ET.pago.pedidosUrl) { estado = 'error'; return actualizar(); }
+      if (forzar) { estado = 'consultando'; actualizar(); }
+      var ctrl = new AbortController(), to = setTimeout(function () { ctrl.abort(); }, 15000);
+      fetch(ET.pago.pedidosUrl + '?accion=cupos&token=' + encodeURIComponent(ET.pago.clientToken) + (forzar ? '&t=' + Date.now() : ''),
+        { redirect: 'follow', signal: ctrl.signal })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || !j.cupos) throw new Error('El servidor aún no conoce las ediciones limitadas');
+          var c = j.cupos[p.id];
+          cupoEspecial[p.id] = c ? Math.max(0, parseInt(c.disponibles, 10) || 0) : 0;
+          cupo = c && c.cupo > 0 ? c.cupo : null;
+          estado = 'ok';
+        })
+        .catch(function (e) { console.warn('[Café del mes]', e && e.message); estado = 'error'; })
+        .finally(function () { clearTimeout(to); actualizar(); });
+    };
+
+    var init = function () {
+      var sec = $('#cafe-del-mes');
+      p = ET.especialVigente();
+      if (!p) { if (sec) sec.hidden = true; return; }
+      var hp = $('#hero-mes-precio'); if (hp) hp.textContent = cop(p.precio);
+      if (!sec) return;
+      pintar();
+      consultar(false);
+      sec.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-mes-tipo]');
+        if (t) {
+          tipo = t.dataset.mesTipo;
+          $$('[data-mes-tipo]', sec).forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+          var m = ET.molienda.filter(function (x) { return x.id === tipo; })[0];
+          $('#mes-ayuda').textContent = (m && m.ayuda) || '';
+          return;
+        }
+        var c = e.target.closest('[data-mes-cant]');
+        if (c) { cant = Math.max(1, Math.min(topeDe(p), cant + parseInt(c.dataset.mesCant, 10))); actualizar(); return; }
+        if (e.target.closest('#mes-agregar')) { if (Cart.add(p.id, tipo, cant)) volarAlCarrito(e.target); return; }
+        if (e.target.closest('#mes-comprar')) {
+          // Si ya está en el carrito no se duplica: se va directo a pagar
+          var ya = Cart.items().some(function (i) { return i.id === p.id; });
+          if (ya || Cart.add(p.id, tipo, cant, true)) Checkout.abrir('wompi');
+        }
+      });
+    };
+    return { init: init, consultar: consultar };
+  })();
+
+  // ── Carrusel del hero: un banner cada 5 s ──────────────────────────────────
+  // Se detiene con el botón de pausa (WCAG 2.2.2), mientras el puntero o el
+  // foco están sobre el hero, si la pestaña o el hero no se ven, y no arranca
+  // solo con «reducir movimiento». El banner 2 solo existe con un café del mes.
+  var Carrusel = (function () {
+    var INTERVALO = 5000;
+    var hero, diapos = [], puntos = [], pausa, actual = 0, reloj = null;
+    var pausadoUsuario = false, encima = false, visible = true;
+    var reducido = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var ir = function (i) {
+      actual = (i + diapos.length) % diapos.length;
+      diapos.forEach(function (d, k) {
+        var on = k === actual;
+        d.classList.toggle('activa', on);
+        if (on) { d.removeAttribute('aria-hidden'); d.inert = false; d.removeAttribute('inert'); }
+        else { d.setAttribute('aria-hidden', 'true'); d.inert = true; d.setAttribute('inert', ''); }
+      });
+      puntos.forEach(function (b, k) { if (k === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      hero.classList.toggle('en-diapo-2', actual === 1);
+    };
+    var detener = function () { if (reloj) { clearInterval(reloj); reloj = null; } };
+    var programar = function () {
+      detener();
+      if (pausadoUsuario || encima || !visible || document.hidden) return;
+      reloj = setInterval(function () { ir(actual + 1); }, INTERVALO);
+    };
+    var fijarPausa = function (v) {
+      pausadoUsuario = v;
+      pausa.setAttribute('aria-pressed', String(v));
+      pausa.setAttribute('aria-label', v ? 'Reanudar el cambio de banners' : 'Pausar el cambio de banners');
+      programar();
+    };
+
+    var init = function () {
+      hero = $('#inicio'); var mes = $('#hero-diapo-mes'), ctr = $('#hero-controles');
+      if (!hero || !mes || !ctr) return;
+      if (!ET.especialVigente()) { mes.remove(); return; }   // sin café del mes: un solo banner
+      diapos = $$('.hero-diapo', hero); puntos = $$('.hero-punto', ctr); pausa = $('#hero-pausa');
+      ctr.hidden = false;
+      ctr.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-diapo]');
+        if (b) { ir(parseInt(b.dataset.diapo, 10)); programar(); }
+      });
+      pausa.addEventListener('click', function () { fijarPausa(!pausadoUsuario); });
+      hero.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { encima = true; programar(); } });
+      hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { encima = false; programar(); } });
+      hero.addEventListener('focusin', function () { encima = true; programar(); });
+      hero.addEventListener('focusout', function (e) { if (!hero.contains(e.relatedTarget)) { encima = false; programar(); } });
+      document.addEventListener('visibilitychange', programar);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; programar(); }, { threshold: 0.3 }).observe(hero);
+      // Deslizar con el dedo sobre el texto (no sobre la bolsa, que se arrastra en 3D)
+      var x0 = null;
+      hero.addEventListener('touchstart', function (e) { x0 = e.target.closest('#escena') ? null : e.touches[0].clientX; }, { passive: true });
+      hero.addEventListener('touchend', function (e) {
+        if (x0 === null) return;
+        var dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) { ir(actual + (dx < 0 ? 1 : -1)); programar(); }
+      }, { passive: true });
+      ir(0);
+      fijarPausa(reducido);
+    };
+    return { init: init, ir: function (i) { ir(i); programar(); } };
+  })();
+
   // ── Checkout (Wompi / WhatsApp) ────────────────────────────────────────────
   var Checkout = (function () {
     var metodo = 'wompi', focoPrevio = null;
@@ -615,7 +821,7 @@
     };
 
     var lineasDe = function (items) {
-      return items.map(function (i) { return '• ' + i.cantidad + 'x ' + ET.cafe.nombre + ' ' + i.tamano + ' (' + i.tipo + ') — ' + cop(i.precio * i.cantidad); }).join('\n');
+      return items.map(function (i) { return '• ' + i.cantidad + 'x ' + i.nombre + ' ' + i.tamano + ' (' + i.tipo + ') — ' + cop(i.precio * i.cantidad); }).join('\n');
     };
 
     var guardarParaGracias = function (pedido) {
@@ -669,6 +875,12 @@
         console.error('[Wompi] No se pudo registrar el pedido:', e && e.message);
         btn.disabled = false; btn.innerHTML = txt;
         $('#co-error').innerHTML = '';
+        // Edición limitada agotada o terminada: el servidor explica qué ajustar
+        if (/agot|quedan|edición limitada/i.test((e && e.message) || '')) {
+          $('#co-error').textContent = e.message;
+          if (window.ETTienda && window.ETTienda.CafeMes) window.ETTienda.CafeMes.consultar(true);
+          return;
+        }
         var s = document.createElement('span');
         s.textContent = 'No pudimos abrir el pago en línea en este momento. ';
         var a = document.createElement('a');
@@ -704,7 +916,11 @@
           accion: 'nuevo_pedido', idPedido: ref, referencia: ref, metodo: metodo,
           productos: lineasDe(items) + '\n• Envío — ' + (en ? cop(en) : 'sin costo (Santa Rosa de Osos)'),
           envio: en, total: Cart.total(),           // solo para mostrar: el servidor recalcula
-          items: items.map(function (i) { return { nombre: i.nombre, tamano: i.tamano, tipo: i.tipo, precio: i.precio, cantidad: i.cantidad }; }),
+          items: items.map(function (i) {
+            var o = { id: i.id, nombre: i.nombre, tamano: i.tamano, tipo: i.tipo, precio: i.precio, cantidad: i.cantidad };
+            if (ET.esEspecial(ET.producto(i.id))) o.producto = i.id;   // el servidor cobra la edición limitada por su id
+            return o;
+          }),
           nombre: limpiar(d.get('nombre'), 100), email: limpiar(d.get('email'), 120), telefono: limpiar(d.get('telefono'), 20),
           departamento: limpiar(d.get('departamento'), 60), ciudad: limpiar(d.get('ciudad'), 80),
           direccion: limpiar(d.get('direccion'), 160), complemento: limpiar(d.get('complemento'), 120),
@@ -780,7 +996,7 @@
   // ── Arranque ───────────────────────────────────────────────────────────────
   var iniciar = function () {
     Datos.init(); Catalogo.init(); Cart.render(); Quiz.init(); Calculadora.init();
-    Checkout.init(); Nav.init(); BarraCompra.init(); Novedades.init();
+    Checkout.init(); Nav.init(); BarraCompra.init(); Novedades.init(); CafeMes.init(); Carrusel.init();
     $('#cart-toggle').addEventListener('click', function (e) { e.preventDefault(); Cart.abrir(); });
     // Destino desde el carrito: opciones = departamentos del checkout + entrega local
     var selD = $('#cart-depto');
@@ -807,7 +1023,7 @@
     });
     // #carrito en la URL abre el carrito (útil para enlaces desde redes)
     if (location.hash === '#carrito') Cart.abrir();
-    window.ETTienda = { Cart: Cart, Checkout: Checkout };   // para efectos3d.js y pruebas
+    window.ETTienda = { Cart: Cart, Checkout: Checkout, CafeMes: CafeMes, Carrusel: Carrusel };   // para efectos3d.js y pruebas
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

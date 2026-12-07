@@ -34,6 +34,22 @@ function _secreto(nombre) {
 const PRECIOS = { '125 g': 20000, '250 g': 33000, '500 g': 60000, '2.5 kg': 240000 };
 const TIPOS   = ['En grano', 'Molido'];
 
+// Cafés de edición limitada (el café de especialidad del mes). Deben coincidir
+// con ET.especiales en config.js en id, nombre, tamaño, precio y fechas
+// (verificar.js los compara). El navegador manda `producto` con el id; el
+// precio y el nombre se toman de aquí.
+// `cupo` = bolsas a la venta en la web. Cuentan todos los pedidos que no estén
+// CANCELADO; un pago en línea sin terminar (PAGO_PENDIENTE) suelta su bolsa a
+// los MINUTOS_APARTADO. Un pedido por WhatsApp que no se concretó: ponerle
+// CANCELADO en la hoja para devolver la bolsa.
+// Cambiar el cupo SIN publicar otra versión: Configuración del proyecto →
+// Propiedades del script → CUPO_BOURBON_250G = número de bolsas (manda sobre
+// el valor de aquí).
+const ESPECIALES = {
+  'bourbon-250g': { nombre: 'Café Bourbon Amarillo', tamano: '250 g', precio: 70000, cupo: 30, desde: '2026-12-07', hasta: '2026-12-31' }
+};
+const MINUTOS_APARTADO = 30;
+
 // Envío por zonas (decisión del 2026-12-02, ver skill web-envios). Debe
 // coincidir con ET.envio en config.js, donde solo se MUESTRA: el que se cobra
 // es este. verificar.js compara los dos. La zona sale del departamento (y de
@@ -137,12 +153,22 @@ function _validarPedido(d) {
   crudos.forEach(function (i) {
     const tamano   = _limpiar(i && i.tamano, 20);
     const tipo     = _limpiar(i && i.tipo, 20);
+    const producto = _limpiar(i && i.producto, 40);
     const cantidad = parseInt(i && i.cantidad, 10);
-    if (!PRECIOS.hasOwnProperty(tamano)) throw new Error('Producto inválido');
+    let nombreItem = 'Café Origen Caicedo', precio;
+    if (producto) {
+      const esp = _especialVigente(producto);
+      if (!esp) throw new Error('Esa edición limitada ya terminó. Quítala del carrito para seguir con tu pedido.');
+      if (tamano !== esp.tamano) throw new Error('Producto inválido');
+      nombreItem = esp.nombre; precio = esp.precio;
+    } else {
+      if (!PRECIOS.hasOwnProperty(tamano)) throw new Error('Producto inválido');
+      precio = PRECIOS[tamano];
+    }
     if (TIPOS.indexOf(tipo) < 0)          throw new Error('Molienda inválida');
     if (!(cantidad >= 1 && cantidad <= 99)) throw new Error('Cantidad inválida');
-    items.push({ nombre: 'Café Origen Caicedo', tamano: tamano, tipo: tipo,
-                 precio: PRECIOS[tamano], cantidad: cantidad });
+    items.push({ producto: producto, nombre: nombreItem, tamano: tamano, tipo: tipo,
+                 precio: precio, cantidad: cantidad });
   });
   if (!items.length) throw new Error('Carrito vacío');
 
@@ -153,7 +179,7 @@ function _validarPedido(d) {
 
   const fmt = function (v) { return '$' + Number(v).toLocaleString('es-CO'); };
   const productos = items.map(function (i) {
-    return '• ' + i.cantidad + 'x Café Origen Caicedo ' + i.tamano + ' (' + i.tipo + ') — ' + fmt(i.precio * i.cantidad);
+    return '• ' + i.cantidad + 'x ' + i.nombre + ' ' + i.tamano + ' (' + i.tipo + ') — ' + fmt(i.precio * i.cantidad);
   }).join('\n') + '\n• Envío — ' + (envio ? fmt(envio)
     : (_zonaEnvio(d.departamento, d.ciudad).id === 'santa-rosa' ? 'entrega local en Santa Rosa de Osos, sin costo (VERIFICAR que la dirección sea del pueblo)' : 'gratis'));
 
@@ -223,10 +249,72 @@ function _firmaIntegridad(referencia, montoEnCentavos) {
   return _sha256Hex(referencia + montoEnCentavos + 'COP' + secreto);
 }
 
+// ── Ediciones limitadas: vigencia y bolsas disponibles ───────────────────────
+function _especialVigente(id) {
+  if (!ESPECIALES.hasOwnProperty(id)) return null;
+  const e = ESPECIALES[id];
+  const hoy = Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd');
+  if ((e.desde && hoy < e.desde) || (e.hasta && hoy > e.hasta)) return null;
+  return e;
+}
+
+function _cupoDe(id) {
+  const prop = _secreto('CUPO_' + id.toUpperCase().replace(/[^A-Z0-9]/g, '_'));
+  const n = parseInt(prop, 10);
+  return prop !== '' && n >= 0 ? n : ESPECIALES[id].cupo;
+}
+
+// Momento en que se creó el pedido: va en la referencia (ET-<ms>-XXXX).
+function _msPedido(fila) {
+  const m = /^ET-(\d{13})-/.exec(String(fila[3]));
+  if (m) return Number(m[1]);
+  return fila[1] instanceof Date ? fila[1].getTime() : 0;
+}
+
+// Bolsas de una edición ya comprometidas en la hoja de pedidos.
+function _comprometidas(filas, esp) {
+  const nombre = esp.nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('(\\d+)x ' + nombre + ' ' + esp.tamano, 'g');
+  const limite = Date.now() - MINUTOS_APARTADO * 60000;
+  let n = 0;
+  for (let r = 1; r < filas.length; r++) {
+    const estado = String(filas[r][2]);
+    if (estado === 'CANCELADO') continue;
+    if (estado === 'PAGO_PENDIENTE' && _msPedido(filas[r]) < limite) continue;
+    const txt = String(filas[r][4]);
+    let m;
+    re.lastIndex = 0;
+    while ((m = re.exec(txt))) n += Number(m[1]);
+  }
+  return n;
+}
+
+function _disponibles(filas, id) {
+  const esp = _especialVigente(id);
+  if (!esp) return 0;
+  return Math.max(0, _cupoDe(id) - _comprometidas(filas, esp));
+}
+
+// GET ?accion=cupos → { ok, cupos: { id: { disponibles, cupo } } } (caché 60 s)
+function cupos() {
+  const cache = CacheService.getScriptCache();
+  const enCache = cache.get('cupos');
+  if (enCache) return JSON.parse(enCache);
+  const hoja = SpreadsheetApp.openById(SHEET_PEDIDOS).getSheetByName('Pedidos');
+  const filas = hoja ? hoja.getDataRange().getValues() : [];
+  const out = { ok: true, cupos: {} };
+  Object.keys(ESPECIALES).forEach(function (id) {
+    if (_especialVigente(id)) out.cupos[id] = { disponibles: _disponibles(filas, id), cupo: _cupoDe(id) };
+  });
+  cache.put('cupos', JSON.stringify(out), 60);
+  return out;
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (String(p.token || '') !== CLIENT_TOKEN) return _json({ error: 'No autorizado' });
   if (p.accion === 'confirmar_pago') return _json(confirmarPago(p));
+  if (p.accion === 'cupos') return _json(cupos());
   return _json({ status: 'ok' });
 }
 
@@ -274,6 +362,20 @@ function guardarPedido(data) {
     if (previo.fila >= 0) {
       data.total = Number(previo.filas[previo.fila][5]) || data.total;
     } else {
+      // Ediciones limitadas: se revisa dentro del candado para no vender de más
+      // si dos personas compran la última bolsa al mismo tiempo.
+      const pedidas = {};
+      data.items.forEach(function (i) { if (i.producto) pedidas[i.producto] = (pedidas[i.producto] || 0) + i.cantidad; });
+      for (const id in pedidas) {
+        const disp = _disponibles(previo.filas, id);
+        if (pedidas[id] > disp) {
+          const nom = ESPECIALES[id].nombre;
+          return { ok: false, agotado: true, producto: id, disponibles: disp,
+                   error: disp > 0 ? (disp === 1 ? 'Solo queda 1 bolsa' : 'Solo quedan ' + disp + ' bolsas') + ' de ' + nom + '. Ajusta la cantidad en el carrito.'
+                                   : 'Se agotó el ' + nom + '. Quítalo del carrito para seguir con tu pedido.' };
+        }
+      }
+      if (Object.keys(pedidas).length) CacheService.getScriptCache().remove('cupos');
       _agregarFila(hoja, data);
       _upsertCliente(data);
       if (data.metodo === 'whatsapp') {

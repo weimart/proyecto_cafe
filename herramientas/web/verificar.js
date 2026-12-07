@@ -44,6 +44,18 @@ ET.avisos.forEach((a) => {
   if (a.hasta && a.hasta < ET.hoyISO()) ojo('aviso ' + a.id + ' ya venció (' + a.hasta + '): puedes borrarlo');
 });
 if (!ET.avisoVigente()) ojo('hoy no hay ningún aviso vigente (la barra superior no se muestra)');
+(ET.especiales || []).forEach((p) => {
+  if (ids.has(p.id)) mal('especiales: id repetido ' + p.id); ids.add(p.id);
+  if (!(p.precio > 0) || !Number.isInteger(p.precio)) mal('especial ' + p.id + ': precio inválido');
+  if (!(p.gramos > 0)) mal('especial ' + p.id + ': gramos inválidos');
+  if (!fecha.test(p.desde || '') || !fecha.test(p.hasta || '')) mal('especial ' + p.id + ': desde y hasta en formato AAAA-MM-DD');
+  if (p.hasta && p.hasta < ET.hoyISO()) ojo('la edición ' + p.id + ' terminó (' + p.hasta + '): puedes quitarla de config.js y de pedidos.gs');
+  ['', '-2x'].forEach((suf) => {
+    if (!fs.existsSync(path.join(WEB, 'assets/images/product-' + p.id + suf + '.jpg'))) mal('falta la foto assets/images/product-' + p.id + suf + '.jpg');
+  });
+  ['nombre', 'corto', 'tamano', 'origen', 'perfil', 'antetitulo'].forEach((k) => { if (!p[k]) mal('especial ' + p.id + ': falta ' + k); });
+  if (!Array.isArray(p.notas) || !p.notas.length) mal('especial ' + p.id + ': faltan las notas de sabor');
+});
 const g = ET.google;
 if (g.placeId && !/^[A-Za-z0-9_-]{20,}$/.test(g.placeId)) mal('google.placeId no tiene forma de id de lugar (ChIJ…)');
 if (g.resenaUrl && !ET.googleListo()) mal('google.resenaUrl no es un enlace de Google válido (g.page/r/…/review)');
@@ -78,6 +90,17 @@ else {
   const ult = ET.envio.zonas[ET.envio.zonas.length - 1];
   if (!ult || ult.departamentos.indexOf('*') < 0) mal('la última zona de envío debe tener departamentos [\'*\'] (resto del país)');
   if (B.CLIENT_TOKEN && B.CLIENT_TOKEN !== ET.pago.clientToken) mal('clientToken distinto entre config.js y pedidos.gs');
+  // Ediciones limitadas: el servidor cobra con ESPECIALES y lleva el cupo
+  const E = B.ESPECIALES || {};
+  (ET.especiales || []).forEach((p) => {
+    const s = E[p.id];
+    if (!s) return mal('pedidos.gs no conoce la edición «' + p.id + '» (ESPECIALES): no se podría comprar');
+    ['nombre', 'tamano', 'precio', 'desde', 'hasta'].forEach((k) => {
+      if (s[k] !== p[k]) mal('edición ' + p.id + ': ' + k + ' web «' + p[k] + '» ≠ servidor «' + s[k] + '»');
+    });
+    if (!(Number.isInteger(s.cupo) && s.cupo >= 0)) mal('edición ' + p.id + ': ESPECIALES.cupo debe ser un entero (bolsas a la venta)');
+  });
+  Object.keys(E).forEach((id) => { if (!(ET.especiales || []).some((p) => p.id === id)) ojo('pedidos.gs vende la edición «' + id + '», que no está en la web'); });
 }
 
 // ── HTML: enlaces locales, CSP, caché ───────────────────────────────────────
@@ -118,7 +141,7 @@ ld.forEach((b) => {
       if (!c) mal('JSON-LD: producto ' + id + ' ya no está en config.js → sincronizar.js');
       else if (String(c.precio) !== p.offers.price) mal('JSON-LD: precio de ' + id + ' desactualizado → sincronizar.js');
     });
-    if (prods.length !== ET.catalogo.length) mal('JSON-LD: número de productos distinto al catálogo → sincronizar.js');
+    if (prods.length !== ET.catalogo.length + (ET.especialVigente() ? 1 : 0)) mal('JSON-LD: número de productos distinto al catálogo (+ edición del mes) → sincronizar.js');
     if ((j['@graph'] || []).some((x) => x.aggregateRating)) mal('JSON-LD: no pongas aggregateRating de reseñas propias (Google lo trata como autoproclamado)');
   } catch (e) { mal('JSON-LD inválido en index.html: ' + e.message); }
 });

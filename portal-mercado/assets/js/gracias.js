@@ -125,7 +125,7 @@
       d.className = 'gr-item';
       const precio = (Number(item.precio) || 0) * (Number(item.cantidad) || 0);
       d.appendChild(document.createTextNode(
-        `${Number(item.cantidad) || 0}× Café Origen Caicedo ${item.tamano || ''} (${item.tipo || ''}) `
+        `${Number(item.cantidad) || 0}× ${item.nombre || 'Café Origen Caicedo'} ${item.tamano || ''} (${item.tipo || ''}) `
       ));
       const span = document.createElement('span');
       span.textContent = '$' + precio.toLocaleString('es-CO');
@@ -174,7 +174,7 @@
       if (ET && (esWA || esPago)) {
         let gramos = 0;
         (pedido.items || []).forEach((i) => {
-          const p = ET.producto(i.tamano);
+          const p = ET.producto(i.id) || ET.producto(i.tamano);
           if (p && !p.gramosPorTaza) gramos += p.gramos * (Number(i.cantidad) || 0);
         });
         let porDia = 2;

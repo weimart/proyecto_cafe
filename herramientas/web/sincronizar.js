@@ -99,6 +99,26 @@ function jsonld(html) {
       }
     });
   });
+  // Edición limitada vigente (el JSON-LD se regenera en cada sincronizar: al
+  // terminar la edición deja de salir). LimitedAvailability: hay pocas bolsas.
+  const esp = ET.especialVigente();
+  if (esp) {
+    grafo.push({
+      '@type': 'Product', '@id': D + '/#cafe-' + esp.id,
+      name: `${esp.nombre} ${esp.tamano} — ${ET.marca.nombre}`,
+      description: `Edición limitada. ${esp.perfil} ${esp.origen}, ${esp.altitud.toLocaleString('es-CO')} m, ${String(esp.puntaje).replace('.', ',')} puntos. Notas: ${esp.notas.join(', ')}.`,
+      image: D + '/assets/images/product-' + esp.id + '-2x.jpg', sku: 'ET-' + esp.id.toUpperCase(),
+      brand: { '@type': 'Brand', name: ET.marca.nombre },
+      weight: { '@type': 'QuantitativeValue', value: esp.gramos, unitCode: 'GRM' },
+      countryOfOrigin: 'CO',
+      offers: {
+        '@type': 'Offer', url: D + '/#cafe-del-mes', priceCurrency: ET.pago.moneda, price: String(esp.precio),
+        priceValidUntil: esp.hasta,
+        availability: 'https://schema.org/LimitedAvailability', itemCondition: 'https://schema.org/NewCondition',
+        seller: { '@id': org }, shippingDetails: envio(esp.precio), hasMerchantReturnPolicy: { '@id': D + '/#devoluciones' }
+      }
+    });
+  }
   const faq = faqDesdeHTML(html);
   if (faq.length) grafo.push({ '@type': 'FAQPage', mainEntity: faq });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }, null, 2);

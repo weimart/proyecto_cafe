@@ -39,7 +39,7 @@
   <link rel="preload" href="./assets/images/hero/bolsa-real.webp" as="image" type="image/webp" media="(min-width: 721px)">
   <link rel="preload" href="./assets/images/hero/bolsa-real-800.webp" as="image" type="image/webp" media="(max-width: 720px)">
   <link rel="stylesheet" href="./assets/css/sitio.css?v=bb3ff4b9">
-  <link rel="stylesheet" href="./assets/css/styles.css?v=fd3b04b4">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=16fabc59">
 
   <!-- ET:JSONLD:INICIO — lo genera herramientas/web/sincronizar.js desde config.js; no editar a mano -->
   <script type="application/ld+json">
@@ -662,6 +662,136 @@
         }
       },
       {
+        "@type": "Product",
+        "@id": "https://esenciaytaza.com/#cafe-bourbon-250g",
+        "name": "Café Bourbon Amarillo 250 g — Esencia y Taza",
+        "description": "Edición limitada. Fragancia aromática y floral, acidez cítrica a naranja, cuerpo cremoso y un residual sutil. Caicedo, Antioquia, 2.000 m, 86,5 puntos. Notas: guarapo de caña, naranja, floral.",
+        "image": "https://esenciaytaza.com/assets/images/product-bourbon-250g-2x.jpg",
+        "sku": "ET-BOURBON-250G",
+        "brand": {
+          "@type": "Brand",
+          "name": "Esencia y Taza"
+        },
+        "weight": {
+          "@type": "QuantitativeValue",
+          "value": 250,
+          "unitCode": "GRM"
+        },
+        "countryOfOrigin": "CO",
+        "offers": {
+          "@type": "Offer",
+          "url": "https://esenciaytaza.com/#cafe-del-mes",
+          "priceCurrency": "COP",
+          "price": "70000",
+          "priceValidUntil": "2026-12-31",
+          "availability": "https://schema.org/LimitedAvailability",
+          "itemCondition": "https://schema.org/NewCondition",
+          "seller": {
+            "@id": "https://esenciaytaza.com/#organizacion"
+          },
+          "shippingDetails": [
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Antioquia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "10000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "ANT"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Destinos especiales",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "35000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO",
+                "addressRegion": [
+                  "SAP",
+                  "AMA",
+                  "GUA",
+                  "GUV",
+                  "VAU",
+                  "VID"
+                ]
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 8,
+                  "unitCode": "DAY"
+                }
+              }
+            },
+            {
+              "@type": "OfferShippingDetails",
+              "shippingLabel": "Resto de Colombia",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "15000",
+                "currency": "COP"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "CO"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 1,
+                  "maxValue": 2,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 2,
+                  "maxValue": 6,
+                  "unitCode": "DAY"
+                }
+              }
+            }
+          ],
+          "hasMerchantReturnPolicy": {
+            "@id": "https://esenciaytaza.com/#devoluciones"
+          }
+        }
+      },
+      {
         "@type": "FAQPage",
         "mainEntity": [
           {
@@ -776,12 +906,15 @@
   <main id="main">
 
     <!-- ═════════════════ HERO 3D ═════════════════ -->
-    <section class="hero" id="inicio" aria-labelledby="hero-titulo">
+    <section class="hero" id="inicio" aria-labelledby="hero-titulo" aria-roledescription="carrusel">
       <!-- Granos que flotan y se deshacen en polvo (granos.js): detrás de la bolsa -->
       <canvas class="hero-granos" id="granos-atras" aria-hidden="true"></canvas>
       <div class="hero-luz" aria-hidden="true"></div>
 
-      <div class="contenedor hero-rejilla">
+      <!-- Banners que rotan cada 5 s (main.js → Carrusel). Se apilan en la misma
+           celda para que la altura no cambie al pasar de uno a otro. -->
+      <div class="hero-diapos" id="hero-diapos">
+      <div class="contenedor hero-rejilla hero-diapo activa" role="group" aria-roledescription="diapositiva" aria-label="1 de 2: El origen en cada taza">
         <div class="hero-copia">
           <p class="sobretitulo">Caicedo, Antioquia · 2.000 m</p>
           <h1 id="hero-titulo" class="hero-titulo">El origen<br>en cada taza.</h1>
@@ -811,6 +944,39 @@
         </div>
       </div>
 
+      <!-- Banner 2: café de especialidad del mes. Los datos son los de ET.especiales
+           (config.js); main.js lo quita cuando la edición no está vigente. -->
+      <div class="contenedor hero-rejilla hero-diapo hero-diapo--mes" id="hero-diapo-mes" role="group" aria-roledescription="diapositiva" aria-label="2 de 2: Café del mes, Bourbon Amarillo" aria-hidden="true" inert>
+        <div class="hero-copia">
+          <p class="sobretitulo">Café de especialidad del mes · Edición limitada</p>
+          <h2 class="hero-titulo">Bourbon<br>Amarillo</h2>
+          <p class="hero-texto">De Caicedo, a 2.000 metros, con <strong>86,5 puntos</strong>. Notas a guarapo de caña, naranja y floral; acidez cítrica y cuerpo cremoso.</p>
+          <p class="hero-mes-precio"><b id="hero-mes-precio">$70.000</b> <span>bolsa de 250 g</span> <span class="hero-mes-cupo" id="hero-mes-cupo">Edición limitada</span></p>
+          <div class="hero-acciones">
+            <a href="#cafe-del-mes" class="btn btn-primario btn-grande">Comprar ahora</a>
+            <a href="#cafes" class="btn btn-fantasma btn-grande">Ver todos los cafés</a>
+          </div>
+        </div>
+        <div class="escena escena--mes" aria-hidden="true">
+          <div class="escena-sombra"></div>
+          <div class="bolsa-mes">
+            <picture>
+              <source media="(max-width: 720px)" srcset="./assets/images/hero/bolsa-bourbon-640.webp" type="image/webp">
+              <img src="./assets/images/hero/bolsa-bourbon.webp" width="1000" height="1552" loading="lazy" decoding="async" alt="">
+            </picture>
+            <span class="bolsa-mes-sello"><b>86,5</b>puntos</span>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Controles del carrusel: puntos y pausa (WCAG 2.2.2) -->
+      <div class="hero-controles" id="hero-controles" hidden>
+        <button type="button" class="hero-punto" data-diapo="0" aria-label="Ver banner 1: El origen en cada taza" aria-current="true"></button>
+        <button type="button" class="hero-punto" data-diapo="1" aria-label="Ver banner 2: Café del mes, Bourbon Amarillo"></button>
+        <button type="button" class="hero-pausa" id="hero-pausa" aria-label="Pausar el cambio de banners"><span aria-hidden="true"></span></button>
+      </div>
+
       <!-- Unos pocos granos grandes y desenfocados en primer plano -->
       <canvas class="hero-granos hero-granos-frente" id="granos-frente" aria-hidden="true"></canvas>
       <p class="hero-pista" aria-hidden="true">Mueve el cursor o arrastra la bolsa</p>
@@ -823,6 +989,13 @@
         <div class="cifra"><span class="cifra-num" data-contar="84.5" data-dec="1">84,5</span><span class="cifra-txt">puntos de taza · especialidad desde 80</span></div>
         <div class="cifra"><span class="cifra-num">3</span><span class="cifra-txt">variedades: Caturra, Castillo y Colombia</span></div>
         <div class="cifra"><span class="cifra-num" id="cifra-taza">$1.800</span><span class="cifra-txt">por taza en la bolsa de 500 g</span></div>
+      </div>
+    </section>
+
+    <!-- ═════════════════ CAFÉ DEL MES (ET.especiales; lo pinta main.js) ═════════════════ -->
+    <section class="seccion mes" id="cafe-del-mes" aria-labelledby="mes-titulo">
+      <div class="contenedor mes-rejilla" id="mes">
+        <h2 id="mes-titulo" class="mes-titulo">Café del mes</h2>
       </div>
     </section>
 
@@ -1278,9 +1451,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./assets/js/config.js?v=723d3b95" defer></script>
+  <script src="./assets/js/config.js?v=d415d2ff" defer></script>
   <script src="./assets/js/sitio.js?v=784ee16a" defer></script>
-  <script src="./assets/js/main.js?v=bd807d64" defer></script>
+  <script src="./assets/js/main.js?v=91166e97" defer></script>
   <script src="./assets/js/granos.js?v=5051df80" defer></script>
   <script src="./assets/js/efectos3d.js?v=1a2391fe" defer></script>
   <script src="./assets/js/resenas-google.js?v=8591bdf0" defer></script>
