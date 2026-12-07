@@ -113,7 +113,7 @@ function jsonld(html) {
       countryOfOrigin: 'CO',
       offers: {
         '@type': 'Offer', url: D + '/#cafe-del-mes', priceCurrency: ET.pago.moneda, price: String(esp.precio),
-        priceValidUntil: esp.hasta,
+        ...(esp.hasta ? { priceValidUntil: esp.hasta } : {}),
         availability: 'https://schema.org/LimitedAvailability', itemCondition: 'https://schema.org/NewCondition',
         seller: { '@id': org }, shippingDetails: envio(esp.precio), hasMerchantReturnPolicy: { '@id': D + '/#devoluciones' }
       }

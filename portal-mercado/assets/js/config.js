@@ -113,14 +113,14 @@ window.ET = (function () {
 
     // Café de especialidad del mes (edición limitada). Se muestra en la franja
     // «Café del mes» bajo el hero solo entre desde y hasta (inclusivas, hora de
-    // Colombia). id, nombre, tamano, precio, desde y hasta deben ser IGUALES a
+    // Colombia; `hasta` vacío = sin fecha de fin, se acaba con el cupo). id, nombre, tamano, precio, desde y hasta deben ser IGUALES a
     // ESPECIALES en pedidos.gs, que cobra y lleva la cuenta: el número de bolsas
     // a la venta (cupo) vive SOLO allá y la web pregunta cuántas quedan.
     // Foto: assets/images/product-<id>.jpg (480×560) y product-<id>-2x.jpg.
     // Datos del perfil confirmados por el dueño el 2026-12-04.
     especiales: [
       { id: 'bourbon-250g', nombre: 'Café Bourbon Amarillo', corto: 'Bourbon Amarillo',
-        tamano: '250 g', gramos: 250, precio: 70000, desde: '2026-12-07', hasta: '2026-12-31',
+        tamano: '250 g', gramos: 250, precio: 70000, desde: '2026-12-07', hasta: '',
         origen: 'Caicedo, Antioquia', altitud: 2000, puntaje: 86.5,
         notas: ['guarapo de caña', 'naranja', 'floral'],
         perfil: 'Fragancia aromática y floral, acidez cítrica a naranja, cuerpo cremoso y un residual sutil.',
@@ -184,7 +184,7 @@ window.ET = (function () {
     // Barra de avisos. Se muestra el primero vigente (fechas inclusivas, hora de
     // Colombia). Deja `hasta` vacío para un aviso sin fecha de fin.
     avisos: [
-      { id: 'bourbon-2026-12', desde: '2026-12-07', hasta: '2026-12-31',
+      { id: 'bourbon-2026-12', desde: '2026-12-07', hasta: '',
         texto: '✨ Café del mes: Bourbon Amarillo de Caicedo, 86,5 puntos. Edición limitada.',
         enlace: '#cafe-del-mes', accion: 'Comprar' },
       { id: 'navidad-envio-2026', desde: '2026-12-01', hasta: '2026-12-09',

@@ -48,7 +48,7 @@ if (!ET.avisoVigente()) ojo('hoy no hay ningún aviso vigente (la barra superior
   if (ids.has(p.id)) mal('especiales: id repetido ' + p.id); ids.add(p.id);
   if (!(p.precio > 0) || !Number.isInteger(p.precio)) mal('especial ' + p.id + ': precio inválido');
   if (!(p.gramos > 0)) mal('especial ' + p.id + ': gramos inválidos');
-  if (!fecha.test(p.desde || '') || !fecha.test(p.hasta || '')) mal('especial ' + p.id + ': desde y hasta en formato AAAA-MM-DD');
+  if (!fecha.test(p.desde || '') || (p.hasta && !fecha.test(p.hasta))) mal('especial ' + p.id + ': desde (y hasta, si la tiene) en formato AAAA-MM-DD');
   if (p.hasta && p.hasta < ET.hoyISO()) ojo('la edición ' + p.id + ' terminó (' + p.hasta + '): puedes quitarla de config.js y de pedidos.gs');
   ['', '-2x'].forEach((suf) => {
     if (!fs.existsSync(path.join(WEB, 'assets/images/product-' + p.id + suf + '.jpg'))) mal('falta la foto assets/images/product-' + p.id + suf + '.jpg');

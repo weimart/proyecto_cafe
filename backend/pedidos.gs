@@ -46,7 +46,7 @@ const TIPOS   = ['En grano', 'Molido'];
 // Propiedades del script → CUPO_BOURBON_250G = número de bolsas (manda sobre
 // el valor de aquí).
 const ESPECIALES = {
-  'bourbon-250g': { nombre: 'Café Bourbon Amarillo', tamano: '250 g', precio: 70000, cupo: 30, desde: '2026-12-07', hasta: '2026-12-31' }
+  'bourbon-250g': { nombre: 'Café Bourbon Amarillo', tamano: '250 g', precio: 70000, cupo: 30, desde: '2026-12-07', hasta: '' }   // hasta vacío = sin fecha de fin (se acaba con el cupo)
 };
 const MINUTOS_APARTADO = 30;
 
