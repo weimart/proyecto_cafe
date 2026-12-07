@@ -117,13 +117,16 @@ window.ET = (function () {
     // ESPECIALES en pedidos.gs, que cobra y lleva la cuenta: el número de bolsas
     // a la venta (cupo) vive SOLO allá y la web pregunta cuántas quedan.
     // Foto: assets/images/product-<id>.jpg (480×560) y product-<id>-2x.jpg.
-    // Datos del perfil confirmados por el dueño el 2026-12-04.
+    // Datos del perfil confirmados por el dueño el 2026-12-04; vereda, altura,
+    // proceso, caficultor, acidez y cuerpo corregidos por él el 2026-12-07.
     especiales: [
       { id: 'bourbon-250g', nombre: 'Café Bourbon Amarillo', corto: 'Bourbon Amarillo',
         tamano: '250 g', gramos: 250, precio: 70000, maxPorPedido: 3, desde: '2026-12-07', hasta: '',
-        origen: 'Caicedo, Antioquia', altitud: 2000, puntaje: 86.5,
+        origen: 'Caicedo, Antioquia', vereda: 'La Manga', altitud: 2100, puntaje: 86.5,
+        proceso: 'Lavado', caficultor: 'Jhon Edison Castrillón',
+        fotoV: 2,   // subirlo al rehacer la foto (etiqueta v5 del 2026-12-07)
         notas: ['guarapo de caña', 'naranja', 'floral'],
-        perfil: 'Fragancia aromática y floral, acidez cítrica a naranja, cuerpo cremoso y un residual sutil.',
+        perfil: 'Fragancia aromática y floral, acidez media cítrica a naranja y cuerpo medio, sutil y delicado.',
         antetitulo: 'Café de especialidad del mes · Edición limitada' }
     ],
 

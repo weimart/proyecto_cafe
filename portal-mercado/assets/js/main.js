@@ -31,7 +31,10 @@
   var guardarLS = function (k, v) { try { localStorage.setItem(k, v); } catch (_) {} };
   var leerLS = function (k) { try { return localStorage.getItem(k); } catch (_) { return null; } };
   var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var foto = function (id) { return './assets/images/product-' + id + '.jpg'; };
+  // `fotoV` en config.js cambia la URL cuando se rehace una foto: /assets/ se
+  // guarda en caché un año («immutable») y sin esto se seguiría viendo la vieja.
+  var verFoto = function (id) { var p = ET.producto(id); return p && p.fotoV ? '?v=' + p.fotoV : ''; };
+  var foto = function (id) { return './assets/images/product-' + id + '.jpg' + verFoto(id); };
 
   // ── Textos de la portada que salen de config (lo común lo pone sitio.js) ──
   var Datos = {
@@ -594,7 +597,7 @@
   var CafeMes = (function () {
     var p = null, tipo = ET.moliendaPorDefecto, cant = 1, estado = 'consultando', cupo = null;
 
-    var foto2x = function (id) { return './assets/images/product-' + id + '-2x.jpg'; };
+    var foto2x = function (id) { return './assets/images/product-' + id + '-2x.jpg' + verFoto(id); };
     var dec = function (n) { return String(n).replace('.', ','); };
 
     var pintar = function () {
@@ -609,7 +612,8 @@
         '<div class="mes-texto">' +
           '<p class="sobretitulo">' + esc(p.antetitulo) + '</p>' +
           '<h2 id="mes-titulo" class="mes-titulo">' + esc(p.corto) + '</h2>' +
-          '<p class="mes-origen">' + esc(p.origen) + ' · ' + p.altitud.toLocaleString('es-CO') + ' m s. n. m.</p>' +
+          '<p class="mes-origen">' + (p.vereda ? 'Vereda ' + esc(p.vereda) + ' · ' : '') + esc(p.origen) + ' · ' + p.altitud.toLocaleString('es-CO') + ' m s. n. m.</p>' +
+          (p.proceso || p.caficultor ? '<p class="mes-ficha">' + [p.proceso ? 'Proceso ' + esc(p.proceso.toLowerCase()) : '', p.caficultor ? 'Caficultor: ' + esc(p.caficultor) : ''].filter(Boolean).join(' · ') + '</p>' : '') +
           '<ul class="mes-notas" aria-label="Notas de sabor">' + p.notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' +
           '<p class="mes-perfil">' + esc(p.perfil) + '</p>' +
           '<div class="mes-cupo" id="mes-cupo" aria-live="polite"></div>' +
