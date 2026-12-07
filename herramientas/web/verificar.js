@@ -95,12 +95,14 @@ else {
   (ET.especiales || []).forEach((p) => {
     const s = E[p.id];
     if (!s) return mal('pedidos.gs no conoce la edición «' + p.id + '» (ESPECIALES): no se podría comprar');
-    ['nombre', 'tamano', 'precio', 'desde', 'hasta'].forEach((k) => {
+    ['nombre', 'tamano', 'precio', 'maxPorPedido', 'desde', 'hasta'].forEach((k) => {
       if (s[k] !== p[k]) mal('edición ' + p.id + ': ' + k + ' web «' + p[k] + '» ≠ servidor «' + s[k] + '»');
     });
     if (!(Number.isInteger(s.cupo) && s.cupo >= 0)) mal('edición ' + p.id + ': ESPECIALES.cupo debe ser un entero (bolsas a la venta)');
   });
   Object.keys(E).forEach((id) => { if (!(ET.especiales || []).some((p) => p.id === id)) ojo('pedidos.gs vende la edición «' + id + '», que no está en la web'); });
+  // El servidor comprueba que un pago confirmado sea de este comercio
+  if (B.WOMPI_PUBLIC_KEY !== (ET.pago && ET.pago.wompiPublicKey)) mal('llave pública de Wompi: web «' + (ET.pago && ET.pago.wompiPublicKey) + '» ≠ servidor «' + B.WOMPI_PUBLIC_KEY + '» (WOMPI_PUBLIC_KEY en pedidos.gs)');
 }
 
 // ── HTML: enlaces locales, CSP, caché ───────────────────────────────────────

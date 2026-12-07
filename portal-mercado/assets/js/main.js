@@ -101,7 +101,14 @@
   // undefined = aún no se sabe.
   var cupoEspecial = {};
   var nombreDe = function (p) { return ET.esEspecial(p) ? p.nombre : ET.cafe.nombre; };
-  var topeDe = function (p) { var c = cupoEspecial[p.id]; return Math.min(99, typeof c === 'number' ? c : 99); };
+  // Tope de una edición limitada: lo que quede y lo máximo por pedido.
+  var maxPedido = function (p) { return ET.esEspecial(p) && p.maxPorPedido ? p.maxPorPedido : 99; };
+  var topeDe = function (p) { var c = cupoEspecial[p.id]; return Math.min(99, maxPedido(p), typeof c === 'number' ? c : 99); };
+  var avisoTope = function (p) {
+    var c = cupoEspecial[p.id];
+    return typeof c === 'number' && c <= maxPedido(p) ? 'Ya tienes en el carrito todas las bolsas que quedan de ' + p.corto + '.'
+      : 'Máximo ' + maxPedido(p) + ' bolsas de ' + p.corto + ' por pedido, para que alcance para más personas.';
+  };
 
   // ── Carrito ────────────────────────────────────────────────────────────────
   var Cart = (function () {
@@ -124,6 +131,7 @@
           var cant = Math.min(99, parseInt(i.cantidad, 10) || 0);
           if (!p || cant < 1) return null;
           if (ET.esEspecial(p) && !ET.enFechas(p)) return null;   // la edición ya terminó
+          if (ET.esEspecial(p)) cant = Math.min(cant, maxPedido(p));
           return { key: p.id + '-' + tipo, id: p.id, nombre: nombreDe(p), tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cant };
         }).filter(Boolean);
       } catch (_) { items = []; }
@@ -139,7 +147,7 @@
       // Edición limitada: entre todas sus moliendas no pasa de las bolsas que quedan
       var libres = topeDe(p) - items.filter(function (i) { return i.id === p.id; }).reduce(function (n, i) { return n + i.cantidad; }, 0);
       cantidad = Math.min(cantidad, ET.esEspecial(p) ? libres : 99);
-      if (cantidad < 1) { Toast.mostrar('Ya tienes en el carrito todas las bolsas que quedan de ' + p.corto + '.', 'Ver carrito', abrir); return false; }
+      if (cantidad < 1) { Toast.mostrar(avisoTope(p), 'Ver carrito', abrir); return false; }
       if (ex) ex.cantidad = Math.min(99, ex.cantidad + cantidad);
       else items.push({ key: key, id: p.id, nombre: nombreDe(p), tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cantidad });
       render();
@@ -150,7 +158,7 @@
       var it = items.filter(function (i) { return i.key === key; })[0]; if (!it) return;
       var p = ET.producto(it.id);
       if (delta > 0 && ET.esEspecial(p) && items.filter(function (i) { return i.id === p.id; }).reduce(function (n, i) { return n + i.cantidad; }, 0) >= topeDe(p)) {
-        Toast.mostrar('No quedan más bolsas de ' + p.corto + '.'); return;
+        Toast.mostrar(avisoTope(p)); return;
       }
       it.cantidad = Math.min(99, it.cantidad + delta);
       if (it.cantidad <= 0) items = items.filter(function (i) { return i.key !== key; });
@@ -638,7 +646,8 @@
       else if (estado === 'error') caja.innerHTML = '<p>Edición limitada. No pudimos consultar las bolsas disponibles en este momento.</p>';
       else if (!hay) caja.innerHTML = '<p class="mes-agotado">Se agotaron las bolsas de esta edición. Escríbenos y te avisamos cuando llegue el próximo café del mes.</p>';
       else caja.innerHTML = '<p>' + (queda === 1 ? 'Queda <b>1</b>' : 'Quedan <b>' + queda + '</b>') + (cupo ? ' de ' + cupo : '') + (queda === 1 && !cupo ? ' bolsa' : ' bolsas') + ' de esta edición.</p>' +
-        (cupo ? '<div class="mes-barra" aria-hidden="true"><i style="width:' + Math.max(4, Math.round(queda / cupo * 100)) + '%"></i></div>' : '');
+        (cupo ? '<div class="mes-barra" aria-hidden="true"><i style="width:' + Math.max(4, Math.round(queda / cupo * 100)) + '%"></i></div>' : '') +
+        (p.maxPorPedido && queda > p.maxPorPedido ? '<p class="mes-tope">Máximo ' + p.maxPorPedido + ' bolsas por pedido.</p>' : '');
       if (!compra) return;
       if (hay && cant > queda) cant = queda;
       var out = $('#mes-cant'); if (out) out.textContent = cant;
@@ -843,7 +852,14 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(Object.assign({}, payload, { token: ET.pago.clientToken })) })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(function (j) { if (!j.ok || !j.firma || !j.montoEnCentavos) throw new Error(j.error || 'Respuesta incompleta'); return j; })
+        .then(function (j) {
+          if (!j.ok || !j.firma || !j.montoEnCentavos) {
+            var err = new Error(j.error || 'Respuesta incompleta');
+            err.cliente = !!(j.cliente || j.agotado);   // mensaje pensado para mostrarse tal cual
+            throw err;
+          }
+          return j;
+        })
         .finally(function () { clearTimeout(to); });
     };
 
@@ -876,9 +892,9 @@
         btn.disabled = false; btn.innerHTML = txt;
         $('#co-error').innerHTML = '';
         // Edición limitada agotada o terminada: el servidor explica qué ajustar
-        if (/agot|quedan|edición limitada/i.test((e && e.message) || '')) {
+        if ((e && e.cliente) || /agot|quedan|edición limitada/i.test((e && e.message) || '')) {
           $('#co-error').textContent = e.message;
-          if (window.ETTienda && window.ETTienda.CafeMes) window.ETTienda.CafeMes.consultar(true);
+          if (/agot|quedan|edición limitada|por pedido/i.test(e.message) && window.ETTienda && window.ETTienda.CafeMes) window.ETTienda.CafeMes.consultar(true);
           return;
         }
         var s = document.createElement('span');

@@ -19,6 +19,13 @@ const CLIENT_TOKEN = 'et_cli_v1_9f3a2b7c1d';
 
 // API pública de Wompi para verificar el estado real de una transacción.
 const WOMPI_API = 'https://production.wompi.co/v1/transactions/';
+// Comercio de Esencia y Taza en Wompi (datos públicos: GET /v1/merchants/<llave
+// pública>). Sirven para comprobar que un pago confirmado desde el navegador
+// es de ESTA tienda y no de otro comercio con la misma referencia y el mismo
+// monto. WOMPI_PUBLIC_KEY debe coincidir con ET.pago.wompiPublicKey (verificar.js).
+const WOMPI_PUBLIC_KEY = 'pub_prod_i8kgq0AwhbR6ZGuKKrvH1Nh6Fq8EnXZn';
+const WOMPI_MERCHANT_ID = '459791';
+const WOMPI_MERCHANT_NOMBRE = 'ESENCIA Y TAZA CAFE';
 
 // Llaves secretas de Wompi: NO van en el código. Se guardan en
 // Configuración del proyecto → Propiedades del script:
@@ -45,10 +52,16 @@ const TIPOS   = ['En grano', 'Molido'];
 // Cambiar el cupo SIN publicar otra versión: Configuración del proyecto →
 // Propiedades del script → CUPO_BOURBON_250G = número de bolsas (manda sobre
 // el valor de aquí).
+// `maxPorPedido` = tope de bolsas en un mismo pedido (entre todas las moliendas).
 const ESPECIALES = {
-  'bourbon-250g': { nombre: 'Café Bourbon Amarillo', tamano: '250 g', precio: 70000, cupo: 30, desde: '2026-12-07', hasta: '' }   // hasta vacío = sin fecha de fin (se acaba con el cupo)
+  'bourbon-250g': { nombre: 'Café Bourbon Amarillo', tamano: '250 g', precio: 70000, cupo: 30, maxPorPedido: 3, desde: '2026-12-07', hasta: '' }   // hasta vacío = sin fecha de fin (se acaba con el cupo)
 };
-const MINUTOS_APARTADO = 30;
+const MINUTOS_APARTADO = 30;          // pago en línea sin terminar: suelta la bolsa a los 30 min
+const HORAS_APARTADO_WHATSAPP = 48;   // pedido por WhatsApp sin confirmar: suelta la bolsa a las 48 h
+// Bolsas apartadas SIN pagar (pagos pendientes + WhatsApp sin confirmar) que
+// cuentan contra el cupo. Así nadie puede «apartar» toda la edición con pedidos
+// que nunca paga: como mucho se descuentan estas mientras se pagan.
+const MAX_APARTADAS_SIN_PAGAR = 6;
 
 // Envío por zonas (decisión del 2026-12-02, ver skill web-envios). Debe
 // coincidir con ET.envio en config.js, donde solo se MUESTRA: el que se cobra
@@ -85,9 +98,11 @@ function _costoEnvio(subtotal, departamento, ciudad) {
 }
 
 // Límites anti-abuso
-const MAX_PEDIDOS_POR_MINUTO = 8;   // global
-const TOTAL_MAX_COP          = 5000000;
-const MAX_ITEMS              = 30;
+const MAX_PEDIDOS_POR_MINUTO   = 12;  // global
+const MAX_PEDIDOS_POR_TELEFONO = 4;   // pedidos nuevos de un mismo teléfono cada 30 min
+const MAX_CORREOS_POR_HORA     = 30;  // correos de pedidos por WhatsApp (los de pagos verificados no cuentan)
+const TOTAL_MAX_COP            = 5000000;
+const MAX_ITEMS                = 30;
 
 // Ejecuta esta función desde el editor para autorizar permisos (solo 1 vez)
 function _autorizar() {
@@ -130,21 +145,34 @@ function _safeCelda(v) {
   return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
 }
 
+// Error que se le puede mostrar al cliente tal cual. Cualquier otro error se
+// responde con un mensaje genérico (no se filtran detalles internos).
+function _errorCliente(msg) { const e = new Error(msg); e.cliente = true; return e; }
+
+// Enlaces en nombre o dirección: con ellos alguien podría usar nuestro correo
+// de confirmación para mandar un enlace engañoso a nombre de Esencia y Taza.
+const _RE_ENLACE = /(https?:|www\.|[a-z0-9-]+\.(com|co|net|org|io|xyz|ly|me|info|app|link|site|online|top|click|shop|store|vip)\b|\/\/)/i;
+function _sinEnlaces(v, campo) {
+  if (_RE_ENLACE.test(v)) throw _errorCliente('Revisa ' + campo + ': no puede llevar enlaces ni direcciones web.');
+  return v;
+}
+
 function _esEmail(v) {
   return /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,}$/.test(v);
 }
 
 // Rechaza (y sanea) un pedido mal formado. Devuelve el objeto saneado o lanza Error.
 function _validarPedido(d) {
-  if (!d || typeof d !== 'object') throw new Error('Pedido inválido');
+  if (!d || typeof d !== 'object') throw _errorCliente('Pedido inválido');
 
   const nombre   = _limpiar(d.nombre, 100);
   const email    = _limpiar(d.email, 120).toLowerCase();
   const telefono = _limpiar(d.telefono, 25).replace(/[^\d+\s()-]/g, '');
 
-  if (nombre.length < 2)        throw new Error('Nombre inválido');
-  if (!_esEmail(email))         throw new Error('Correo inválido');
-  if (telefono.replace(/\D/g, '').length < 7) throw new Error('Teléfono inválido');
+  if (nombre.length < 2)        throw _errorCliente('Nombre inválido');
+  if (!_esEmail(email))         throw _errorCliente('Correo inválido');
+  if (telefono.replace(/\D/g, '').length < 7) throw _errorCliente('Teléfono inválido');
+  _sinEnlaces(nombre, 'el nombre');
 
   // El total se recalcula aquí con PRECIOS: se ignoran el total y los precios
   // que mande el navegador (se pueden manipular).
@@ -158,24 +186,33 @@ function _validarPedido(d) {
     let nombreItem = 'Café Origen Caicedo', precio;
     if (producto) {
       const esp = _especialVigente(producto);
-      if (!esp) throw new Error('Esa edición limitada ya terminó. Quítala del carrito para seguir con tu pedido.');
-      if (tamano !== esp.tamano) throw new Error('Producto inválido');
+      if (!esp) throw _errorCliente('Esa edición limitada ya terminó. Quítala del carrito para seguir con tu pedido.');
+      if (tamano !== esp.tamano) throw _errorCliente('Producto inválido');
       nombreItem = esp.nombre; precio = esp.precio;
     } else {
-      if (!PRECIOS.hasOwnProperty(tamano)) throw new Error('Producto inválido');
+      if (!PRECIOS.hasOwnProperty(tamano)) throw _errorCliente('Producto inválido');
       precio = PRECIOS[tamano];
     }
-    if (TIPOS.indexOf(tipo) < 0)          throw new Error('Molienda inválida');
-    if (!(cantidad >= 1 && cantidad <= 99)) throw new Error('Cantidad inválida');
+    if (TIPOS.indexOf(tipo) < 0)          throw _errorCliente('Molienda inválida');
+    if (!(cantidad >= 1 && cantidad <= 99)) throw _errorCliente('Cantidad inválida');
     items.push({ producto: producto, nombre: nombreItem, tamano: tamano, tipo: tipo,
                  precio: precio, cantidad: cantidad });
   });
-  if (!items.length) throw new Error('Carrito vacío');
+  if (!items.length) throw _errorCliente('Carrito vacío');
+
+  // Tope por pedido de cada edición limitada (sumando sus moliendas)
+  const porEspecial = {};
+  items.forEach(function (i) { if (i.producto) porEspecial[i.producto] = (porEspecial[i.producto] || 0) + i.cantidad; });
+  Object.keys(porEspecial).forEach(function (id) {
+    const tope = ESPECIALES[id].maxPorPedido;
+    if (tope && porEspecial[id] > tope)
+      throw _errorCliente('Máximo ' + tope + ' bolsas de ' + ESPECIALES[id].nombre + ' por pedido. Ajusta la cantidad en el carrito.');
+  });
 
   const subtotal = items.reduce(function (s, i) { return s + i.precio * i.cantidad; }, 0);
   const envio    = _costoEnvio(subtotal, d.departamento, d.ciudad);
   const total    = subtotal + envio;
-  if (total > TOTAL_MAX_COP) throw new Error('Total inválido');
+  if (total > TOTAL_MAX_COP) throw _errorCliente('Total inválido');
 
   const fmt = function (v) { return '$' + Number(v).toLocaleString('es-CO'); };
   const productos = items.map(function (i) {
@@ -184,7 +221,20 @@ function _validarPedido(d) {
     : (_zonaEnvio(d.departamento, d.ciudad).id === 'santa-rosa' ? 'entrega local en Santa Rosa de Osos, sin costo (VERIFICAR que la dirección sea del pueblo)' : 'gratis'));
 
   const referencia = _limpiar(d.referencia, 40).replace(/[^A-Za-z0-9_-]/g, '');
-  if (!referencia) throw new Error('Referencia inválida');
+  if (!referencia) throw _errorCliente('Referencia inválida');
+  // La referencia trae la hora del pedido (ET-<ms>-XXXX) y con ella se suelta
+  // la bolsa apartada: no se acepta una hora inventada (más de un día de
+  // diferencia), que dejaría la bolsa apartada indefinidamente.
+  const mRef = /^ET-(\d{13})-[A-Z0-9]{1,4}$/.exec(referencia);
+  if (!mRef || Math.abs(Date.now() - Number(mRef[1])) > 864e5)
+    throw _errorCliente('No pudimos registrar el pedido. Revisa que la fecha y la hora de tu celular o computador estén bien e intenta de nuevo.');
+
+  const departamento = _limpiar(d.departamento, 60), ciudad = _limpiar(d.ciudad, 60);
+  const direccion = _limpiar(d.direccion, 200), complemento = _limpiar(d.complemento, 120);
+  const razonSocial = _limpiar(d.razonSocial, 140);
+  _sinEnlaces(departamento + ' ' + ciudad, 'la ciudad');
+  _sinEnlaces(direccion + ' ' + complemento, 'la dirección');
+  _sinEnlaces(razonSocial, 'la razón social');
 
   return {
     accion:       'nuevo_pedido',
@@ -199,14 +249,14 @@ function _validarPedido(d) {
     nombre:       nombre,
     email:        email,
     telefono:     telefono,
-    departamento: _limpiar(d.departamento, 60),
-    ciudad:       _limpiar(d.ciudad, 60),
-    direccion:    _limpiar(d.direccion, 200),
-    complemento:  _limpiar(d.complemento, 120),
+    departamento: departamento,
+    ciudad:       ciudad,
+    direccion:    direccion,
+    complemento:  complemento,
     factura:      d.factura === true || d.factura === 'true',
     tipoDoc:      _limpiar(d.tipoDoc, 10).replace(/[^A-Za-z]/g, ''),
     numeroDoc:    _limpiar(d.numeroDoc, 20).replace(/[^0-9A-Za-z-]/g, ''),
-    razonSocial:  _limpiar(d.razonSocial, 140)
+    razonSocial:  razonSocial
   };
 }
 
@@ -235,6 +285,43 @@ function _rateOk() {
   } catch (err) {
     return true;
   }
+}
+
+// Tope de correos por hora para pedidos por WhatsApp (los manda cualquiera que
+// llene el formulario). Al pasarlo se avisa UNA vez al vendedor y se dejan de
+// mandar hasta la hora siguiente; los pedidos se siguen guardando en la hoja.
+function _correoPedidoOk() {
+  try {
+    const cache = CacheService.getScriptCache();
+    const clave = 'mail_h_' + Math.floor(Date.now() / 3600000);
+    const n = Number(cache.get(clave) || 0) + 1;
+    cache.put(clave, String(n), 7200);
+    if (n === MAX_CORREOS_POR_HORA + 1) {
+      MailApp.sendEmail({
+        to: EMAIL_VENDEDOR,
+        subject: '⚠️ Esencia y Taza — muchos pedidos por WhatsApp en la última hora',
+        body: 'Llegaron más de ' + MAX_CORREOS_POR_HORA + ' pedidos por WhatsApp en la última hora. ' +
+              'Se siguen guardando en la hoja, pero los correos se pausan hasta la próxima hora.\n\n' +
+              'Si no reconoces esos pedidos puede ser un robot: márcalos CANCELADO en la hoja.\n' +
+              'https://docs.google.com/spreadsheets/d/' + SHEET_PEDIDOS
+      });
+    }
+    return n <= MAX_CORREOS_POR_HORA;
+  } catch (err) {
+    return true;
+  }
+}
+
+// Pedidos nuevos de este teléfono en los últimos 30 minutos.
+function _pedidosRecientesDe(filas, telefono) {
+  const tel = String(telefono).replace(/\D/g, '').slice(-10);
+  if (!tel) return 0;
+  const limite = Date.now() - 30 * 60000;
+  let n = 0;
+  for (let r = 1; r < filas.length; r++) {
+    if (String(filas[r][8]).replace(/\D/g, '').slice(-10) === tel && _msPedido(filas[r]) >= limite) n++;
+  }
+  return n;
 }
 
 function _sha256Hex(texto) {
@@ -271,22 +358,31 @@ function _msPedido(fila) {
   return fila[1] instanceof Date ? fila[1].getTime() : 0;
 }
 
-// Bolsas de una edición ya comprometidas en la hoja de pedidos.
+// Bolsas de una edición ya comprometidas en la hoja de pedidos:
+// vendidas (PAGADO o cualquier estado que el vendedor haya puesto, salvo
+// CANCELADO) + apartadas sin pagar, estas con tope MAX_APARTADAS_SIN_PAGAR.
+// Un pago en línea sin terminar aparta 30 min; un WhatsApp sin confirmar, 48 h
+// (al confirmarlo, cambiarle el estado en la hoja, p. ej. a CONFIRMADO).
 function _comprometidas(filas, esp) {
   const nombre = esp.nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp('(\\d+)x ' + nombre + ' ' + esp.tamano, 'g');
-  const limite = Date.now() - MINUTOS_APARTADO * 60000;
-  let n = 0;
+  const ahora = Date.now();
+  const limitePago = ahora - MINUTOS_APARTADO * 60000;
+  const limiteWA   = ahora - HORAS_APARTADO_WHATSAPP * 3600000;
+  let vendidas = 0, apartadas = 0;
   for (let r = 1; r < filas.length; r++) {
     const estado = String(filas[r][2]);
     if (estado === 'CANCELADO') continue;
-    if (estado === 'PAGO_PENDIENTE' && _msPedido(filas[r]) < limite) continue;
+    const sinPagar = estado === 'PAGO_PENDIENTE' || estado === 'WHATSAPP_PENDIENTE';
+    if (estado === 'PAGO_PENDIENTE' && _msPedido(filas[r]) < limitePago) continue;
+    if (estado === 'WHATSAPP_PENDIENTE' && _msPedido(filas[r]) < limiteWA) continue;
     const txt = String(filas[r][4]);
-    let m;
+    let m, n = 0;
     re.lastIndex = 0;
     while ((m = re.exec(txt))) n += Number(m[1]);
+    if (sinPagar) apartadas += n; else vendidas += n;
   }
-  return n;
+  return vendidas + Math.min(apartadas, MAX_APARTADAS_SIN_PAGAR);
 }
 
 function _disponibles(filas, id) {
@@ -335,7 +431,9 @@ function doPost(e) {
     if (data.accion === 'confirmar_pago') return _json(confirmarPago(data));
     return _json({ error: 'Acción desconocida' });
   } catch (err) {
-    return _json({ error: err.message });
+    if (err && err.cliente) return _json({ error: err.message, cliente: true });
+    console.error(err);
+    return _json({ error: 'No pudimos registrar el pedido en este momento. Intenta de nuevo o escríbenos por WhatsApp.' });
   }
 }
 
@@ -362,6 +460,8 @@ function guardarPedido(data) {
     if (previo.fila >= 0) {
       data.total = Number(previo.filas[previo.fila][5]) || data.total;
     } else {
+      if (_pedidosRecientesDe(previo.filas, data.telefono) >= MAX_PEDIDOS_POR_TELEFONO)
+        return { ok: false, cliente: true, error: 'Ya registramos varios pedidos con este teléfono hace poco. Espera unos minutos o escríbenos por WhatsApp.' };
       // Ediciones limitadas: se revisa dentro del candado para no vender de más
       // si dos personas compran la última bolsa al mismo tiempo.
       const pedidas = {};
@@ -370,7 +470,7 @@ function guardarPedido(data) {
         const disp = _disponibles(previo.filas, id);
         if (pedidas[id] > disp) {
           const nom = ESPECIALES[id].nombre;
-          return { ok: false, agotado: true, producto: id, disponibles: disp,
+          return { ok: false, cliente: true, agotado: true, producto: id, disponibles: disp,
                    error: disp > 0 ? (disp === 1 ? 'Solo queda 1 bolsa' : 'Solo quedan ' + disp + ' bolsas') + ' de ' + nom + '. Ajusta la cantidad en el carrito.'
                                    : 'Se agotó el ' + nom + '. Quítalo del carrito para seguir con tu pedido.' };
         }
@@ -378,7 +478,7 @@ function guardarPedido(data) {
       if (Object.keys(pedidas).length) CacheService.getScriptCache().remove('cupos');
       _agregarFila(hoja, data);
       _upsertCliente(data);
-      if (data.metodo === 'whatsapp') {
+      if (data.metodo === 'whatsapp' && _correoPedidoOk()) {
         _notificarVendedor(data, data.idPedido, null);
         // Un bot podría usar el formulario para mandar correos con tu marca a
         // cualquier dirección: máximo un correo por destinatario cada 10 min.
@@ -424,8 +524,24 @@ function _agregarFila(hoja, data) {
   ]);
 }
 
+// ¿La transacción es de nuestro comercio? 'si' | 'no' | 'desconocido' (Wompi no
+// mandó los datos del comercio). Se acepta cualquiera de sus identificadores.
+function _comercioDe(txn) {
+  const m = txn && txn.merchant;
+  if (!m || typeof m !== 'object') return 'desconocido';
+  const ids = [m.id, m.public_key, m.merchant_id].filter(function (x) { return x != null; }).map(String);
+  if (ids.indexOf(WOMPI_MERCHANT_ID) >= 0 || ids.indexOf(WOMPI_PUBLIC_KEY) >= 0) return 'si';
+  // El nombre no basta para aceptar (otro comercio podría llamarse igual), pero
+  // si coincide y el id viene en otro formato, se deja para revisar a mano.
+  if (_normTxt(m.name) === _normTxt(WOMPI_MERCHANT_NOMBRE)) return 'desconocido';
+  return ids.length || m.name ? 'no' : 'desconocido';
+}
+
 // ── Confirmar pago Wompi (con verificación real contra la API de Wompi) ───────
-function confirmarPago(data) {
+// `desdeWompi` = viene del evento firmado con NUESTRA llave de eventos, así que
+// la transacción es de este comercio. Desde el navegador (gracias.html) se
+// comprueba además el comercio de la transacción.
+function confirmarPago(data, desdeWompi) {
   const referencia   = _limpiar(data.referencia, 40).replace(/[^A-Za-z0-9_-]/g, '');
   const transaccionId = _limpiar(data.transaccionId, 64).replace(/[^A-Za-z0-9_-]/g, '');
   if (!referencia || !transaccionId) return { ok: false, error: 'Faltan datos' };
@@ -464,6 +580,25 @@ function confirmarPago(data) {
     if (!okStatus || !okRef || !okMonto) {
       return { ok: false, error: 'El pago no coincide o no está aprobado', status: txn.status || '' };
     }
+    // Pago de OTRO comercio con la misma referencia y monto: no se marca.
+    const comercio = desdeWompi === true ? 'si' : _comercioDe(txn);
+    if (comercio === 'no') {
+      // No se marca PAGADO. Si el pago sí era nuestro, el evento de Wompi lo
+      // confirma enseguida; igual se avisa al vendedor para revisarlo.
+      try {
+        const cache = CacheService.getScriptCache();
+        if (cache.get('alerta_' + transaccionId)) throw new Error('ya avisado');
+        cache.put('alerta_' + transaccionId, '1', 21600);
+        MailApp.sendEmail({
+          to: EMAIL_VENDEDOR,
+          subject: '⚠️ Pago no reconocido — pedido ' + referencia,
+          body: 'Se intentó confirmar el pedido ' + referencia + ' con la transacción ' + transaccionId +
+                ', pero Wompi la reporta de otro comercio. El pedido NO se marcó PAGADO.\n\n' +
+                'Revisa en tu panel de Wompi si ese pago te llegó antes de despachar.'
+        });
+      } catch (e) {}
+      return { ok: false, error: 'El pago no corresponde a esta tienda' };
+    }
 
     hoja.getRange(fila + 1, 3).setValue('PAGADO');
     hoja.getRange(fila + 1, 18).setValue(transaccionId);
@@ -476,6 +611,7 @@ function confirmarPago(data) {
       tipoDoc: filas[fila][13], numeroDoc: filas[fila][14],
       razonSocial: filas[fila][15], factura: filas[fila][16] === 'Sí', metodo: 'wompi'
     };
+    pedido.verificarComercio = comercio !== 'si';
     _notificarVendedor(pedido, pedido.idPedido, transaccionId);
     _confirmarCliente(pedido, pedido.idPedido, transaccionId);
     return { ok: true };
@@ -507,7 +643,7 @@ function eventoWompi(evt) {
 
   if (txn.status === 'APPROVED') {
     // confirmarPago vuelve a consultar la API de Wompi y compara referencia y monto.
-    return confirmarPago({ referencia: txn.reference, transaccionId: txn.id });
+    return confirmarPago({ referencia: txn.reference, transaccionId: txn.id }, true);
   }
   if (['DECLINED', 'VOIDED', 'ERROR'].indexOf(txn.status) >= 0) {
     return marcarPagoFallido(txn.reference, txn.id, txn.status);
@@ -733,7 +869,8 @@ function _confirmarCliente(p, idPedido, transaccionId) {
 // ── Email al vendedor ─────────────────────────────────────────────────────────
 function _notificarVendedor(p, idPedido, transaccionId) {
   const metodoStr = p.metodo === 'wompi' ? '💳 Pago en línea (Wompi)' : '💬 WhatsApp';
-  const txnLine   = transaccionId ? `🔐 ID Transacción Wompi: ${transaccionId}\n` : '';
+  const txnLine   = (transaccionId ? `🔐 ID Transacción Wompi: ${transaccionId}\n` : '')
+    + (p.verificarComercio ? '⚠️ Antes de despachar, confirma que este pago aparece en tu panel de Wompi.\n' : '');
   const factLine  = p.factura
     ? `Sí — ${p.tipoDoc}: ${p.numeroDoc}${p.razonSocial ? ' / ' + p.razonSocial : ''}`
     : 'No';

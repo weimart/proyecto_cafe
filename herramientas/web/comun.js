@@ -28,7 +28,7 @@ function leerBackend() {
     if (!m) return null;
     try { return vm.runInNewContext('(' + m[1] + ')'); } catch (_) { return null; }
   };
-  return { PRECIOS: sacar('PRECIOS'), TIPOS: sacar('TIPOS'), ENVIO: sacar('ENVIO'), ESPECIALES: sacar('ESPECIALES'), CLIENT_TOKEN: (s.match(/const\s+CLIENT_TOKEN\s*=\s*'([^']+)'/) || [])[1] };
+  return { PRECIOS: sacar('PRECIOS'), TIPOS: sacar('TIPOS'), ENVIO: sacar('ENVIO'), ESPECIALES: sacar('ESPECIALES'), CLIENT_TOKEN: (s.match(/const\s+CLIENT_TOKEN\s*=\s*'([^']+)'/) || [])[1], WOMPI_PUBLIC_KEY: (s.match(/const\s+WOMPI_PUBLIC_KEY\s*=\s*'([^']+)'/) || [])[1] };
 }
 
 const hash = (archivo) => crypto.createHash('sha1').update(fs.readFileSync(archivo)).digest('hex').slice(0, 8);

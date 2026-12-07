@@ -23,3 +23,6 @@ entregas/
 
 # Salida de herramientas/web/auditar.js (capturas)
 herramientas/web/salida/
+
+# Permisos locales de Claude Code (rutas de este PC): no van al repo público
+.claude/settings.json

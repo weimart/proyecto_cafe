@@ -120,7 +120,7 @@ window.ET = (function () {
     // Datos del perfil confirmados por el dueño el 2026-12-04.
     especiales: [
       { id: 'bourbon-250g', nombre: 'Café Bourbon Amarillo', corto: 'Bourbon Amarillo',
-        tamano: '250 g', gramos: 250, precio: 70000, desde: '2026-12-07', hasta: '',
+        tamano: '250 g', gramos: 250, precio: 70000, maxPorPedido: 3, desde: '2026-12-07', hasta: '',
         origen: 'Caicedo, Antioquia', altitud: 2000, puntaje: 86.5,
         notas: ['guarapo de caña', 'naranja', 'floral'],
         perfil: 'Fragancia aromática y floral, acidez cítrica a naranja, cuerpo cremoso y un residual sutil.',

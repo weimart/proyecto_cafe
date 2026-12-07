@@ -470,6 +470,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .mes-cupo b { color: var(--oro-claro); font-size: 17px; }
 .mes-barra { height: 6px; border-radius: 999px; background: rgba(250, 247, 242, .14); overflow: hidden; }
 .mes-barra i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--oro), var(--oro-claro)); transition: width .8s var(--suave); }
+.mes-cupo .mes-tope { margin: 8px 0 0; font-size: 13px; color: rgba(232, 217, 197, .8); }
 .mes-compra { display: grid; gap: 14px; margin-top: 24px; max-width: 460px; }
 .mes-compra .segmento { max-width: 320px; }
 .mes-fila { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
