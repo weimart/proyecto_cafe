@@ -5,6 +5,10 @@
 
 const SHEET_PEDIDOS  = '1hyx7y9qdXwfiXFlLsm4hcCCiBUm_tH3xzwvZ7uRBR4Y';
 const SHEET_CLIENTES = '1brrITidrtD78AbLOagFTVLQ47KXqNzq7Bk1WflGDjBE';
+// Medición de visitas (sin cookies): una fila por página vista o evento, en
+// la hoja «Esencia y Taza — Visitas web» (carpeta «Ventas diarias»). Vacío =
+// no se mide. Ver registrarVisita().
+const SHEET_VISITAS  = '1kwbnrfgkr-N6QHnmAH9fy9AA1WohawIjByMnt0WT3Gw';
 const EMAIL_VENDEDOR = 'comercial@esenciaytaza.com';
 const WHATSAPP_VENDEDOR = '573022573244';
 
@@ -101,6 +105,8 @@ function _costoEnvio(subtotal, departamento, ciudad) {
 const MAX_PEDIDOS_POR_MINUTO   = 12;  // global
 const MAX_PEDIDOS_POR_TELEFONO = 4;   // pedidos nuevos de un mismo teléfono cada 30 min
 const MAX_CORREOS_POR_HORA     = 30;  // correos de pedidos por WhatsApp (los de pagos verificados no cuentan)
+const MAX_VISITAS_POR_MINUTO   = 120; // medición: lo que pase de aquí se descarta (robots)
+const MAX_VISITAS_POR_DIA      = 5000;
 const TOTAL_MAX_COP            = 5000000;
 const MAX_ITEMS                = 30;
 
@@ -406,6 +412,44 @@ function cupos() {
   return out;
 }
 
+// ── Medición de visitas ──────────────────────────────────────────────────────
+// POST { accion:'visita', evento, pagina, origen, app, dispositivo, entrada }
+// desde sitio.js. Sin cookies, sin IP (Apps Script no la recibe) y sin datos
+// de la persona: solo qué página, de dónde llegó (sitio o utm_source), si
+// abrió desde la app de Instagram/Facebook/TikTok y el tipo de aparato.
+// Todo se valida contra listas cerradas; con topes por minuto y por día.
+const EVENTOS_VISITA = ['vista', 'carrito', 'whatsapp'];
+const APPS_VISITA = ['instagram', 'facebook', 'tiktok', ''];
+const DISPOSITIVOS_VISITA = ['celular', 'tableta', 'computador'];
+function registrarVisita(d) {
+  if (!SHEET_VISITAS) return { ok: true };
+  const evento = EVENTOS_VISITA.indexOf(d.evento) >= 0 ? d.evento : '';
+  const dispositivo = DISPOSITIVOS_VISITA.indexOf(d.dispositivo) >= 0 ? d.dispositivo : '';
+  if (!evento || !dispositivo) return { ok: false };
+  const app = APPS_VISITA.indexOf(d.app || '') >= 0 ? (d.app || '') : '';
+  let pagina = _limpiar(d.pagina, 80).toLowerCase();
+  if (!/^\/[a-z0-9\/._-]*$/.test(pagina)) pagina = '(otra)';
+  let origen = _limpiar(d.origen, 40).toLowerCase().replace(/^www\./, '');
+  if (!/^[a-z0-9._-]*$/.test(origen)) origen = '(otro)';
+  try {
+    const cache = CacheService.getScriptCache();
+    const ahora = Date.now();
+    const kMin = 'vis_m_' + Math.floor(ahora / 60000);
+    const kDia = 'vis_d_' + Utilities.formatDate(new Date(), 'America/Bogota', 'yyyyMMdd');
+    const nMin = Number(cache.get(kMin) || 0) + 1;
+    const nDia = Number(cache.get(kDia) || 0) + 1;
+    cache.put(kMin, String(nMin), 120);
+    cache.put(kDia, String(nDia), 21600 * 4);
+    if (nMin > MAX_VISITAS_POR_MINUTO || nDia > MAX_VISITAS_POR_DIA) return { ok: false };
+  } catch (err) { /* sin caché se registra igual */ }
+  const hoja = SpreadsheetApp.openById(SHEET_VISITAS).getSheets()[0];
+  hoja.appendRow([
+    Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm'),
+    evento, _safeCelda(pagina), _safeCelda(origen || '(directo)'), app, dispositivo, d.entrada === true ? 'sí' : 'no'
+  ]);
+  return { ok: true };
+}
+
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (String(p.token || '') !== CLIENT_TOKEN) return _json({ error: 'No autorizado' });
@@ -422,6 +466,8 @@ function doPost(e) {
     if (data && data.event && data.signature) return _json(eventoWompi(data));
 
     if (String(data.token || '') !== CLIENT_TOKEN) return _json({ error: 'No autorizado' });
+
+    if (data.accion === 'visita') return _json(registrarVisita(data));
 
     if (data.accion === 'nuevo_pedido') {
       const limpio = _validarPedido(data);

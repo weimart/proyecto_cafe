@@ -110,6 +110,56 @@
     });
   }
 
-  var iniciar = function () { datos(); aviso(); burbuja(); menu(); tablasEnvio(); tarjetasCompra(); };
+  // Medición de visitas SIN cookies (backend/pedidos.gs → registrarVisita).
+  // Manda solo: el evento, la página, de dónde llegó (utm_source o el dominio
+  // que enlazó), si se abrió dentro de Instagram/Facebook/TikTok y el tipo de
+  // aparato. Nada que identifique a la persona. Solo en esenciaytaza.com (no en
+  // local ni en vistas previas), no a robots ni a quien pide «no rastrear».
+  // Los socios pueden excluir su celular abriendo una vez ?no-medir
+  // (y volver a contarse con ?medir).
+  var medidos = {};
+  function puedeMedir() {
+    try {
+      var q = location.search;
+      if (/[?&]no-medir\b/.test(q)) localStorage.setItem('et_no_medir', '1');
+      else if (/[?&]medir\b/.test(q)) localStorage.removeItem('et_no_medir');
+      if (localStorage.getItem('et_no_medir')) return false;
+    } catch (_) {}
+    if (location.hostname !== 'esenciaytaza.com') return false;
+    if (navigator.webdriver || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return false;
+    return !/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent);
+  }
+  var MEDIR = puedeMedir();
+  ET.medir = function (evento) {
+    if (!MEDIR || medidos[evento]) return;   // cada evento cuenta una vez por página
+    medidos[evento] = true;
+    var ua = navigator.userAgent, ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (_) {}
+    var utm = (location.search.match(/[?&]utm_source=([^&#]+)/) || [])[1];
+    var externo = ref && ref !== location.hostname;
+    var datos = {
+      token: ET.pago.clientToken, accion: 'visita', evento: evento,
+      pagina: location.pathname,
+      origen: utm ? utm.replace(/%[0-9a-f]{2}|\+/gi, '-').slice(0, 40) : (externo ? ref : ''),
+      app: /Instagram/.test(ua) ? 'instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'facebook' : /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? 'tiktok' : '',
+      dispositivo: /iPad|Tablet/i.test(ua) ? 'tableta' : /Mobi|Android|iPhone/i.test(ua) ? 'celular' : 'computador',
+      entrada: !ref || !!externo
+    };
+    var cuerpo = JSON.stringify(datos);
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(ET.pago.pedidosUrl, cuerpo)) return;
+    } catch (_) {}
+    try { fetch(ET.pago.pedidosUrl, { method: 'POST', mode: 'no-cors', keepalive: true, body: cuerpo }); } catch (_) {}
+  };
+  function medicion() {
+    ET.medir('vista');
+    // Clic en cualquier enlace a WhatsApp (botón flotante, contacto, pedidos)
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"]');
+      if (a) ET.medir('whatsapp');
+    }, true);
+  }
+
+  var iniciar = function () { datos(); aviso(); burbuja(); menu(); tablasEnvio(); tarjetasCompra(); medicion(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

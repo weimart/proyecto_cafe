@@ -154,6 +154,7 @@
       if (ex) ex.cantidad = Math.min(99, ex.cantidad + cantidad);
       else items.push({ key: key, id: p.id, nombre: nombreDe(p), tamano: p.tamano, tipo: tipo, precio: p.precio, cantidad: cantidad });
       render();
+      if (ET.medir) ET.medir('carrito');
       if (!silencioso) Toast.mostrar('Agregaste ' + (ET.esEspecial(p) ? p.corto + ' ' : 'café ') + p.tamano + ' ' + tipo.toLowerCase() + '.', 'Ver carrito', abrir);
       return true;
     };
