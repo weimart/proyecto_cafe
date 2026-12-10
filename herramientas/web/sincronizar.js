@@ -39,6 +39,7 @@ function faqDesdeHTML(html) {
   return out;
 }
 
+let ESPECIAL_LD = () => null;   // lo llena jsonld(): el Product del especial, para su página propia
 function jsonld(html) {
   const org = D + '/#organizacion';
   const sameAs = [ET.redes.instagram, ET.redes.tiktok];
@@ -112,13 +113,14 @@ function jsonld(html) {
       weight: { '@type': 'QuantitativeValue', value: esp.gramos, unitCode: 'GRM' },
       countryOfOrigin: 'CO',
       offers: {
-        '@type': 'Offer', url: D + '/#cafe-del-mes', priceCurrency: ET.pago.moneda, price: String(esp.precio),
+        '@type': 'Offer', url: esp.pagina ? D + '/' + esp.pagina : D + '/#cafe-del-mes', priceCurrency: ET.pago.moneda, price: String(esp.precio),
         ...(esp.hasta ? { priceValidUntil: esp.hasta } : {}),
         availability: 'https://schema.org/LimitedAvailability', itemCondition: 'https://schema.org/NewCondition',
         seller: { '@id': org }, shippingDetails: envio(esp.precio), hasMerchantReturnPolicy: { '@id': D + '/#devoluciones' }
       }
     });
   }
+  ESPECIAL_LD = (e) => grafo.filter((x) => x['@id'] === D + '/#cafe-' + e.id)[0] || null;
   const faq = faqDesdeHTML(html);
   if (faq.length) grafo.push({ '@type': 'FAQPage', mainEntity: faq });
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }, null, 2);
@@ -132,6 +134,35 @@ const cabeza = index.slice(ini, index.indexOf('-->', ini) + 3);
 const bloque = cabeza + '\n  <script type="application/ld+json">\n' + jsonld(index).replace(/^/gm, '  ') + '\n  </script>\n  ';
 index = index.slice(0, ini) + bloque + index.slice(fin);
 escribir(INDEX, index);
+
+// ── 1a. Página propia del café del mes (config.js → especiales[].pagina) ────
+// Mismo Product que la portada, más la ruta de migas. Si la edición ya no está
+// vigente, la página sigue en pie pero Google la ve como agotada.
+(ET.especiales || []).filter((e) => e.pagina).forEach((e) => {
+  const archivo = path.join(WEB, e.pagina);
+  if (!fs.existsSync(archivo)) { console.error('✗ especiales: falta la página ' + e.pagina); process.exit(1); }
+  let html = fs.readFileSync(archivo, 'utf8');
+  const i = html.indexOf('<!-- ET:JSONLD:INICIO'), f = html.indexOf('<!-- ET:JSONLD:FIN -->');
+  if (i < 0 || f < 0) { console.error('✗ ' + e.pagina + ' no tiene las marcas ET:JSONLD:INICIO / FIN'); process.exit(1); }
+  const url = D + '/' + e.pagina;
+  const base = ESPECIAL_LD(e);
+  const prod = JSON.parse(JSON.stringify(base || {}));
+  if (!base) {   // fuera de fechas: sin oferta vigente
+    Object.assign(prod, { '@type': 'Product', name: e.nombre + ' ' + e.tamano + ' — ' + ET.marca.nombre, image: D + '/assets/images/product-' + e.id + '-2x.jpg',
+      sku: 'ET-' + e.id.toUpperCase(), brand: { '@type': 'Brand', name: ET.marca.nombre }, description: e.perfil,
+      offers: { '@type': 'Offer', url, priceCurrency: ET.pago.moneda, price: String(e.precio), availability: 'https://schema.org/OutOfStock' } });
+  }
+  prod['@id'] = url + '#producto';
+  const migas = { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: D + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Café del mes', item: D + '/#cafe-del-mes' },
+    { '@type': 'ListItem', position: 3, name: e.corto || e.nombre, item: url }
+  ] };
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [prod, migas] }, null, 2);
+  const cab = html.slice(i, html.indexOf('-->', i) + 3);
+  html = html.slice(0, i) + cab + '\n  <script type="application/ld+json">\n' + ld.replace(/^/gm, '  ') + '\n  </script>\n  ' + html.slice(f);
+  escribir(archivo, html);
+});
 
 // ── 1b. Cabecera y pie compartidos (plantillas/) en todas las páginas ──────
 const PLANT = path.join(__dirname, 'plantillas');

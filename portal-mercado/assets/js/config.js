@@ -16,7 +16,7 @@ window.ET = (function () {
   'use strict';
 
   var ET = {
-    actualizado: '2026-12-02',
+    actualizado: '2026-12-10',
 
     marca: {
       nombre : 'Esencia y Taza',
@@ -127,7 +127,10 @@ window.ET = (function () {
         fotoV: 2,   // subirlo al rehacer la foto (etiqueta v5 del 2026-12-07)
         notas: ['guarapo de caña', 'naranja', 'floral'],
         perfil: 'Fragancia aromática y floral, acidez media cítrica a naranja y cuerpo medio, sutil y delicado.',
-        antetitulo: 'Café de especialidad del mes · Edición limitada' }
+        antetitulo: 'Café de especialidad del mes · Edición limitada',
+        // Página propia para Google (ficha completa). Sus datos estructurados los
+        // escribe sincronizar.js; el texto de la página se edita a mano.
+        pagina: 'bourbon-amarillo.html' }
     ],
 
     molienda: [

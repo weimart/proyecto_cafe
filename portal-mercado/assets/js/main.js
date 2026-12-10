@@ -617,6 +617,7 @@
           (p.proceso || p.caficultor ? '<p class="mes-ficha">' + [p.proceso ? 'Proceso ' + esc(p.proceso.toLowerCase()) : '', p.caficultor ? 'Caficultor: ' + esc(p.caficultor) : ''].filter(Boolean).join(' · ') + '</p>' : '') +
           '<ul class="mes-notas" aria-label="Notas de sabor">' + p.notas.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' +
           '<p class="mes-perfil">' + esc(p.perfil) + '</p>' +
+          (p.pagina ? '<p class="mes-ficha-enlace"><a href="./' + esc(p.pagina) + '">Ficha completa: origen, caficultor y preparación →</a></p>' : '') +
           '<div class="mes-cupo" id="mes-cupo" aria-live="polite"></div>' +
           '<div class="mes-compra" id="mes-compra">' +
             '<div class="segmento" role="group" aria-label="Molienda">' + ET.molienda.map(function (m) {
