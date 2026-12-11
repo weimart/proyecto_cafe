@@ -33,7 +33,7 @@ const servidor = () => new Promise((ok) => {
     res.writeHead(200, { 'Content-Type': TIPOS[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   }).listen(0, '127.0.0.1', () => ok(s));
 });
-const PAGINAS = ['index.html', 'blog.html', 'blog/metodos-preparacion.html', 'blog/tipos-de-cafe.html', 'blog/del-grano-a-la-taza.html', 'novena.html', 'link.html', 'privacidad.html', 'terminos.html', 'gracias.html', '404.html'];
+const PAGINAS = ['index.html', 'blog.html', 'blog/metodos-preparacion.html', 'blog/tipos-de-cafe.html', 'blog/del-grano-a-la-taza.html', 'novena.html', 'bourbon-amarillo.html', 'link.html', 'privacidad.html', 'terminos.html', 'gracias.html', '404.html'];
 
 // Corre en la página: estructura + contraste
 function revisarPagina() {

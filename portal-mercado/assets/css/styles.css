@@ -27,6 +27,9 @@
 .hero-rejilla { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; height: 100%; align-items: center; }
 .hero-copia { padding: 24px 0 40px; }
 .hero .sobretitulo { color: var(--cobre-oscuro); }
+/* El sobretítulo va dentro del h1 para que Google lea qué vendemos; se ve igual que antes */
+.hero-titulo .sobretitulo { display: block; line-height: 1.5; text-transform: uppercase; }
+.hero-titulo .nw { white-space: nowrap; }
 .hero-titulo { color: var(--espresso); font-size: clamp(44px, 6.6vw, 84px); text-transform: uppercase; letter-spacing: .05em; line-height: 1.02; }
 .hero-texto { font-family: var(--f-lectura); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.65; color: var(--texto-suave); margin: 22px 0 30px; max-width: 32em; }
 .hero-texto strong { color: var(--cobre-oscuro); font-weight: 500; }
@@ -465,6 +468,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .mes-ficha { margin: 6px 0 0; font-size: 14.5px; color: rgba(232, 217, 197, .85); }
 .mes-notas { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 22px 0 0; }
 .mes-notas li { padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(240, 196, 107, .5); font-family: var(--f-lectura); font-style: italic; font-size: 16px; color: var(--papel); }
+.mes-ficha-enlace { margin: 10px 0 0; font-size: 15px; }
+.mes-ficha-enlace a { color: var(--oro-claro); text-underline-offset: 3px; }
 .mes-perfil { margin: 16px 0 0; font-family: var(--f-lectura); font-size: 17px; line-height: 1.65; color: rgba(232, 217, 197, .9); max-width: 34em; }
 .mes-cupo { margin: 22px 0 0; max-width: 420px; }
 .mes-cupo p { margin: 0 0 8px; font-size: 14.5px; color: var(--crema); }
