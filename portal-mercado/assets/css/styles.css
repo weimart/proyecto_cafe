@@ -29,6 +29,7 @@
 .hero .sobretitulo { color: var(--cobre-oscuro); }
 /* El sobretítulo va dentro del h1 para que Google lea qué vendemos; se ve igual que antes */
 .hero-titulo .sobretitulo { display: block; line-height: 1.5; text-transform: uppercase; }
+.hero-titulo .nw { white-space: nowrap; }
 .hero-titulo { color: var(--espresso); font-size: clamp(44px, 6.6vw, 84px); text-transform: uppercase; letter-spacing: .05em; line-height: 1.02; }
 .hero-texto { font-family: var(--f-lectura); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.65; color: var(--texto-suave); margin: 22px 0 30px; max-width: 32em; }
 .hero-texto strong { color: var(--cobre-oscuro); font-weight: 500; }
