@@ -260,6 +260,8 @@ function _validarPedido(d) {
     direccion:    direccion,
     complemento:  complemento,
     factura:      d.factura === true || d.factura === 'true',
+    // Permiso para el recordatorio de recompra por WhatsApp (casilla sin marcar por defecto)
+    recordatorio: d.recordatorio === true || d.recordatorio === 'true',
     tipoDoc:      _limpiar(d.tipoDoc, 10).replace(/[^A-Za-z]/g, ''),
     numeroDoc:    _limpiar(d.numeroDoc, 20).replace(/[^0-9A-Za-z-]/g, ''),
     razonSocial:  razonSocial
@@ -522,6 +524,7 @@ function guardarPedido(data) {
         }
       }
       if (Object.keys(pedidas).length) CacheService.getScriptCache().remove('cupos');
+      _asegurarEncabezado(hoja, 19, 'Recordatorio WhatsApp');
       _agregarFila(hoja, data);
       _upsertCliente(data);
       if (data.metodo === 'whatsapp' && _correoPedidoOk()) {
@@ -566,8 +569,16 @@ function _agregarFila(hoja, data) {
     safe(data.nombre), safe(data.email), safe(data.telefono),
     safe(data.departamento), safe(data.ciudad), safe(data.direccion), safe(data.complemento),
     safe(data.tipoDoc), safe(data.numeroDoc), safe(data.razonSocial),
-    data.factura ? 'Sí' : 'No', ''
+    data.factura ? 'Sí' : 'No', '',
+    data.recordatorio ? 'Sí' : 'No'
   ]);
+}
+
+// Agrega un encabezado al final de la fila 1 si todavía no existe (hojas creadas
+// antes de que existiera la columna). No mueve ni renombra las demás.
+function _asegurarEncabezado(hoja, columna, titulo) {
+  const celda = hoja.getRange(1, columna);
+  if (!String(celda.getValue())) celda.setValue(titulo).setFontWeight('bold');
 }
 
 // ¿La transacción es de nuestro comercio? 'si' | 'no' | 'desconocido' (Wompi no
@@ -731,6 +742,7 @@ function _upsertCliente(data) {
     hoja.getRange(1,1,1,13).setFontWeight('bold');
   }
 
+  _asegurarEncabezado(hoja, 14, 'Recordatorio WhatsApp');
   const fecha = Utilities.formatDate(new Date(), 'America/Bogota', 'dd/MM/yyyy HH:mm:ss');
   const filas = hoja.getDataRange().getValues();
 
@@ -739,6 +751,10 @@ function _upsertCliente(data) {
       hoja.getRange(i+1, 2).setValue(fecha);
       hoja.getRange(i+1, 12).setValue((Number(filas[i][11]) || 0) + 1);
       hoja.getRange(i+1, 13).setValue((Number(filas[i][12]) || 0) + Number(data.total));
+      // Solo se registra el «sí»: no marcar la casilla en otro pedido no borra un
+      // permiso anterior. Quien responde NO se anota a mano como «No».
+      if (data.recordatorio && !/^no/i.test(String(filas[i][13] || '')))
+        hoja.getRange(i+1, 14).setValue('Sí ' + fecha.slice(0, 10));
       return;
     }
   }
@@ -749,7 +765,8 @@ function _upsertCliente(data) {
     safe(data.nombre), safe(data.email), safe(data.telefono),
     safe(data.departamento), safe(data.ciudad), safe(data.direccion),
     safe(data.tipoDoc), safe(data.numeroDoc), safe(data.razonSocial),
-    1, Number(data.total)
+    1, Number(data.total),
+    data.recordatorio ? 'Sí ' + fecha.slice(0, 10) : ''
   ]);
 }
 

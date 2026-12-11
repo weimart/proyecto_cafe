@@ -405,7 +405,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .campo input.error, .campo select.error { border-color: var(--error); background: #FFF5F4; }
 .fila2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .interruptor { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: 15px; }
-.interruptor input { width: 20px; height: 20px; accent-color: var(--cobre-oscuro); }
+.interruptor input { width: 20px; height: 20px; accent-color: var(--cobre-oscuro); flex: none; }
+.nota-campo { font-size: 13.5px; color: var(--texto-suave); margin: 2px 0 0 30px; }
 .resumen-pago { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px; border-radius: 14px; background: var(--marfil); margin: 6px 0 14px; }
 .resumen-pago strong { font-size: 19px; }
 .modal-acciones { display: grid; gap: 10px; }
