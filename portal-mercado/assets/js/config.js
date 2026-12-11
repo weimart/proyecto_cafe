@@ -190,12 +190,12 @@ window.ET = (function () {
     // Barra de avisos. Se muestra el primero vigente (fechas inclusivas, hora de
     // Colombia). Deja `hasta` vacío para un aviso sin fecha de fin.
     avisos: [
+      { id: 'navidad-limite-2026', desde: '2026-12-11', hasta: '2026-12-16',
+        texto: '🎄 Para que llegue antes del 24: pide hasta el 16 de diciembre (municipios, hasta el 14).',
+        enlace: '#combos', accion: 'Ver combos' },
       { id: 'bourbon-2026-12', desde: '2026-12-07', hasta: '',
         texto: '✨ Café del mes: Bourbon Amarillo de Caicedo, 86,5 puntos. Edición limitada.',
         enlace: '#cafe-del-mes', accion: 'Comprar' },
-      { id: 'navidad-envio-2026', desde: '2026-12-01', hasta: '2026-12-09',
-        texto: '🎄 ¿Café para la Novena? Pide hasta el 9 de diciembre (ciudades principales).',
-        enlace: '#cafes', accion: 'Elegir café' },
       { id: 'navidad-regalo-2026', desde: '2026-12-10', hasta: '2026-12-24',
         texto: '🎁 Regala café de Caicedo esta Navidad. Lo enviamos a toda Colombia.',
         enlace: '#combos', accion: 'Ver combos' },
