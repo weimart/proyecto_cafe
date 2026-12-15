@@ -190,8 +190,11 @@ window.ET = (function () {
     // Barra de avisos. Se muestra el primero vigente (fechas inclusivas, hora de
     // Colombia). Deja `hasta` vacío para un aviso sin fecha de fin.
     avisos: [
-      { id: 'navidad-limite-2026', desde: '2026-12-11', hasta: '2026-12-16',
-        texto: '🎄 Para que llegue antes del 24: pide hasta el 16 de diciembre (municipios, hasta el 14).',
+      { id: 'navidad-limite-ciudades-2026', desde: '2026-12-15', hasta: '2026-12-16',
+        texto: '🎄 Para que llegue antes del 24 a las ciudades principales: pide hasta el 16 de diciembre.',
+        enlace: '#combos', accion: 'Ver combos' },
+      { id: 'navidad-santa-rosa-2026', desde: '2026-12-17', hasta: '2026-12-23',
+        texto: '🎄 En Santa Rosa de Osos todavía llega para Navidad: pide hasta el 23 de diciembre.',
         enlace: '#combos', accion: 'Ver combos' },
       { id: 'bourbon-2026-12', desde: '2026-12-07', hasta: '',
         texto: '✨ Café del mes: Bourbon Amarillo de Caicedo, 86,5 puntos. Edición limitada.',
