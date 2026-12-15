@@ -874,6 +874,7 @@
       m += '📦 *Envío a:* ' + p.ciudad + ', ' + p.departamento + '\n' + p.direccion + (p.complemento ? ', ' + p.complemento : '') + '\n';
       m += '👤 *Nombre:* ' + p.nombre + '\n📱 *Tel:* ' + p.telefono + '\n';
       if (p.factura) m += '🧾 *Factura:* ' + p.tipoDoc + ' ' + p.numeroDoc + (p.razonSocial ? ' — ' + p.razonSocial : '') + '\n';
+      if (p.recordatorio) m += '🔔 Quiero que me avisen cuando se me esté acabando el café.\n';
       return m + '\n¿Me confirman disponibilidad?';
     };
 
@@ -947,7 +948,8 @@
           departamento: limpiar(d.get('departamento'), 60), ciudad: limpiar(d.get('ciudad'), 80),
           direccion: limpiar(d.get('direccion'), 160), complemento: limpiar(d.get('complemento'), 120),
           factura: chk.checked, tipoDoc: limpiar(d.get('tipoDoc'), 5), numeroDoc: limpiar(d.get('numeroDoc'), 20),
-          razonSocial: limpiar(d.get('razonSocial'), 120)
+          razonSocial: limpiar(d.get('razonSocial'), 120),
+          recordatorio: !!($('#co-recordatorio') && $('#co-recordatorio').checked)
         };
         if (metodo === 'whatsapp') {
           guardarParaGracias(pedido);
