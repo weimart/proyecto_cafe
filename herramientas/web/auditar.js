@@ -137,7 +137,7 @@ function servidor() {
 
     // Las demás páginas: cargan sin errores, sin desborde, con cabecera y pie comunes
     const paginas = {};
-    for (const ruta of ['blog.html', 'blog/metodos-preparacion.html', 'blog/tipos-de-cafe.html', 'blog/del-grano-a-la-taza.html', 'novena.html', 'bourbon-amarillo.html', 'link.html', 'privacidad.html', 'terminos.html', 'gracias.html', '404.html']) {
+    for (const ruta of ['blog.html', 'blog/metodos-preparacion.html', 'blog/tipos-de-cafe.html', 'blog/del-grano-a-la-taza.html', 'novena.html', 'bourbon-amarillo.html', 'origen-caicedo.html', 'blog/que-significa-el-puntaje.html', 'blog/cuanto-cafe-por-taza.html', 'blog/cafe-de-especialidad-antioquia.html', 'blog/cafe-para-regalar.html', 'link.html', 'privacidad.html', 'terminos.html', 'gracias.html', '404.html']) {
       const antes = errores.length;
       try {
         await page.goto(new URL(ruta, base).href, { waitUntil: 'networkidle' });
